@@ -51,7 +51,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
 .panel.open{display:flex}
 .sheet{background:linear-gradient(165deg,#2a203e,#171126);border:1px solid #8a6d3b;border-radius:16px;width:min(920px,96vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:22px 26px;box-shadow:0 24px 70px rgba(0,0,0,.8);position:relative}
 .sheet h2{margin:0 0 4px;font-size:27px;font-weight:normal;letter-spacing:.03em;color:#ffe9bb}
-.sheet .sub{color:#b7a8d9;font-style:italic;margin-bottom:16px;font-size:14.5px}
+.sheet .sub{color:#b7a8d9;font-style:italic;margin-bottom:16px;font-size:14.5px;padding-right:42px}
 .xbtn{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:#241a38;border:1px solid #8a6d3b;color:#ffe9bb;font-size:17px}
 .bigbtn{display:block;width:100%;background:linear-gradient(160deg,#3a2c55,#241a38);border:1px solid #8a6d3b;color:#ffe9bb;border-radius:11px;padding:13px 18px;font-size:17px;margin:9px 0;text-align:center;transition:all .15s}
 .bigbtn:hover:not(:disabled){background:linear-gradient(160deg,#4a3870,#2e2147);transform:translateY(-1px)}
@@ -86,6 +86,54 @@ button.card{font-family:inherit;width:100%;text-align:center}
 #muralmsg{min-height:26px;text-align:center;font-style:italic;color:#ffe9bb;font-size:16px;margin:12px 0 4px}
 .ded{background:rgba(0,0,0,.3);border:1px solid #8a6d3b;border-radius:10px;padding:11px 15px;margin-bottom:9px;line-height:1.5;font-size:15.5px}
 .ded b{color:#ffd98a;font-weight:normal}
+/* mural: escolha manual x detetive (fixa no cantinho ao rolar), dicas e narração */
+.muralmodes{position:sticky;top:-6px;z-index:6;display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin:0 0 14px;padding:8px;background:linear-gradient(160deg,#241a38,#1a1428);border:1px solid #463a5e;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#muralwrap{scroll-margin-top:98px}
+.modebtn{background:linear-gradient(160deg,#2b2140,#1a1428);color:#f0e6d2;border:1px solid #5a4a72;border-radius:10px;padding:9px 14px;font-size:15px;text-align:left;line-height:1.3;transition:all .15s}
+.modebtn small{display:block;color:#b7a8d9;font-size:12px;font-style:italic;margin-top:2px}
+.modebtn:hover:not(:disabled){border-color:#d9a441}
+.modebtn.active{border-color:#d9a441;background:linear-gradient(160deg,#4a3870,#2e2147);color:#ffe9bb;box-shadow:inset 0 0 0 1px rgba(217,164,65,.5)}
+.modebtn:disabled{opacity:.55;cursor:default}
+#btnDetectiveAuto{margin-left:auto;border-color:#8a6d3b}
+.hintbar{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin:10px 0 6px}
+#btnHint{background:#241a38;border:1px solid #d9a441;color:#ffe9bb;border-radius:999px;padding:10px 18px;font-size:15px;flex:0 0 auto}
+#btnHint:hover{background:#3a2c55}
+#muralhint{flex:1;min-width:min(240px,100%);display:none;background:rgba(0,0,0,.3);border:1px solid #463a5e;border-radius:10px;padding:11px 15px;font-style:italic;color:#ffe9bb;font-size:15.5px;line-height:1.55}
+#muralhint.show{display:block}
+#muralhint .hlab{display:block;font-family:Verdana,sans-serif;font-style:normal;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#d9a441;margin-bottom:4px}
+.card.linked{border-color:rgba(176,58,58,.7)}
+.card.linked::after{content:'✓';position:absolute;top:5px;right:9px;color:#a11f2e;font-weight:bold;font-size:15px}
+.card.hinted{border-color:#d9a441;animation:hintpulse 1s ease-in-out 3}
+.card.autofocus{border-color:#ffd98a;transform:translateY(-4px) scale(1.03);box-shadow:0 0 0 3px rgba(217,164,65,.55),0 10px 24px rgba(0,0,0,.55);z-index:2}
+.card.autodim{opacity:.42}
+#muralwrap.auto-on .card{pointer-events:none}
+@keyframes hintpulse{0%,100%{box-shadow:0 6px 16px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 5px rgba(217,164,65,.8),0 8px 20px rgba(0,0,0,.5)}}
+#murallines line.weak{stroke-dasharray:5 5;opacity:.5}
+#murallines line.newline{animation:linein .9s ease}
+@keyframes linein{from{opacity:0}to{opacity:.95}}
+#autobox{position:sticky;bottom:6px;z-index:6;display:none;gap:14px;align-items:flex-start;background:linear-gradient(165deg,rgba(42,32,62,.98),rgba(19,14,33,.98));border:1px solid #d9a441;border-radius:13px;padding:14px 16px;margin:12px 0 6px;box-shadow:0 16px 44px rgba(0,0,0,.7);cursor:pointer}
+#autobox.show{display:flex}
+#autobox canvas{width:64px;height:64px;flex:0 0 64px;border:2px solid #8a6d3b;border-radius:10px;background:#241a38;image-rendering:pixelated}
+#autoname{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#d9a441;font-family:Verdana,sans-serif}
+#autotext{font-size:17px;line-height:1.55;margin-top:4px;min-height:52px;color:#fff3d6}
+#autohint{color:#9d8fc0;font-size:12px;font-family:Verdana,sans-serif;margin-top:6px;animation:bob 1.1s ease-in-out infinite}
+.autoactions{display:none;gap:10px;flex-wrap:wrap;margin-top:12px}
+.autoactions.show{display:flex}
+.autoactions .bigbtn{width:auto;flex:1 1 200px;margin:0}
+#btnReveal{font-size:19px;letter-spacing:.12em;padding:16px 18px;animation:revealpulse 1.4s ease-in-out infinite}
+@keyframes revealpulse{0%,100%{box-shadow:0 0 0 0 rgba(217,164,65,.55)}50%{box-shadow:0 0 0 12px rgba(217,164,65,0)}}
+/* legenda dos marcadores de ingredientes no mapa */
+.inglegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px;margin:0 0 14px}
+.ingmark{display:flex;gap:10px;align-items:flex-start;background:rgba(0,0,0,.28);border:1px solid #463a5e;border-radius:10px;padding:9px 12px}
+.ingmark .pinnum{flex:0 0 26px;width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2px solid #fff3d6;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.5);margin-top:2px}
+.ingmark .pinnum span{transform:rotate(45deg);font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#241a38;line-height:1}
+.ingmark.done{opacity:.62}
+.ingmark.done .pinnum{border-color:#9fe8c9}
+.ingmark .imn{color:#ffe9bb;font-size:15.5px;line-height:1.3}
+.ingmark .imn .st{font-family:Verdana,sans-serif;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-left:6px;white-space:nowrap}
+.ingmark .imn .st.miss{color:#ffb3a0}
+.ingmark .imn .st.got{color:#9fe8c9}
+.ingmark .imp{color:#b7a8d9;font-size:13px;font-style:italic;line-height:1.4;margin-top:2px}
 /* puzzle bits */
 .ingrow{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
 .chip{background:#241a38;border:1px solid #8a6d3b;color:#f0e6d2;border-radius:999px;padding:9px 16px;font-size:15px}
@@ -181,6 +229,14 @@ body.touch-device .controls .only-keys{display:none}
  .sheet{padding:18px 16px}.sheet h2{font-size:22px}
  .grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
  #muralgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px}
+ .muralmodes{flex-direction:column}
+ #muralwrap{scroll-margin-top:142px}
+ #btnDetectiveAuto{margin-left:0}
+ .modebtn{min-height:48px}
+ #btnHint{width:100%;min-height:48px}
+ #autobox{padding:12px 13px;gap:11px}
+ #autobox canvas{width:50px;height:50px;flex-basis:50px}
+ #autotext{font-size:15.5px;min-height:46px}
  #locname{display:none}
  #prompt{bottom:calc(var(--joy-size) + 62px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px;max-width:92vw;white-space:normal;text-align:center}
 }
@@ -203,6 +259,14 @@ body.touch-device .controls .only-keys{display:none}
  .grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
  #muralgrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 13px}
  #muralwrap{min-height:0;padding:20px 14px}
+ .muralmodes{margin-bottom:10px;padding:6px}
+ #muralwrap{scroll-margin-top:76px}
+ .modebtn{padding:7px 12px;font-size:14px}
+ .modebtn small{display:none}
+ #autobox{padding:10px 13px}
+ #autobox canvas{width:46px;height:46px;flex-basis:46px}
+ #autotext{font-size:15px;min-height:42px;line-height:1.45}
+ #btnReveal{padding:12px 16px;font-size:17px}
  .card canvas{width:42px;height:42px}
  #title{padding:12px 20px}
  #title .over{font-size:10.5px}
@@ -228,6 +292,8 @@ body.touch-device .controls .only-keys{display:none}
  #btnE.ready{animation:none}
  #dlgnext{animation:none}
  #joy{transition:none}
+ .card.hinted,#btnReveal,#autohint{animation:none}
+ #murallines line.newline{animation:none}
 }
 </style>
 </head>
@@ -343,14 +409,68 @@ const EVIDENCE={
  relogio:{name:'Relógio Parado às 23:47',icon:'watch',where:'Relojoaria do Rafael',desc:'Um relógio de bolso que parou exatamente às 23h47 da noite da festa. Rafael jura que não foi defeito: "Relógios param quando o tempo, para alguém, também para."',note:'23h47. O minuto em que tudo mudou.'},
  carta:{name:'Carta Nunca Enviada',icon:'letter',where:'Porão do Arquivo',desc:'Uma carta escrita e reescrita, guardada numa caixa de madeira junto a mensagens impressas e guardadas com cuidado. Começa assim: "Eu não sei quando você deixou de ser só uma conversa e virou a melhor parte dos meus dias..." Nunca foi enviada.',note:'As cartas que não enviamos são as mais honestas.'}
 };
+/* hints: dicas progressivas do modo manual (1 vaga, 2 direciona, 3 nomeia o par).
+   auto: a linha de raciocínio narrada quando o detetive desvenda sozinho —
+   a terceira fala é o momento em que o fio se liga. recap: revisão rápida
+   quando o mural já está completo. Nenhuma fala entrega o culpado: isso é
+   papel do botão REVELAR CULPADO e da cutscene. */
 const DEDUCTIONS=[
- {a:'pagina',b:'registro',title:'A chegada apagada',text:'A página arrancada cobria exatamente os dias do registro de conversas até tarde. Alguém apagou a própria chegada a Vila Serena — como quem apaga o rastro de ter aparecido do nada na vida de alguém.'},
- {a:'bilhete',b:'carta',title:'O sentimento guardado',text:'"Fica mais um pouco" e a carta nunca enviada têm a mesma letra — e o mesmo medo. Um sentimento guardado por tanto tempo que virou arquivo.'},
- {a:'lanterna',b:'desenho',title:'Presença na praça',text:'A lanterna ainda morna confirma o desenho de Noa: duas figuras na fonte, muito depois da festa acabar. Alguém ficou. E alguém fez questão de ficar junto.'},
- {a:'relogio',b:'partitura',title:'A hora exata',text:'O relógio parou às 23h47 — o compasso circulado na partitura, "aqui ele sorriu". O Coração de Vidro sumiu no exato minuto de um sorriso.'},
- {a:'fita',b:'chave',title:'O caminho do porão',text:'A fita vermelha estava amarrada na grade da escada do porão. Com a chave de latão de Helena, o porão do Arquivo pode ser aberto. O que foi guardado lá embaixo espera por você.',unlock:'basement'},
- {a:'frasco',b:'foto',title:'Lavanda e primeira noite',text:'O frasco de lavanda e mel combina com a foto da "primeira noite": alguém preparou, com as próprias mãos, um jeito de fazer aquela noite durar para sempre.'}
+ {a:'pagina',b:'registro',title:'A chegada apagada',text:'A página arrancada cobria exatamente os dias do registro de conversas até tarde. Alguém apagou a própria chegada a Vila Serena — como quem apaga o rastro de ter aparecido do nada na vida de alguém.',
+  hints:['Pense em datas. Uma página foi arrancada de um livro de registros — o que mais, nesta cidade, anota dias e horas com tanto cuidado?',
+   'A página cobria a semana da festa. Procure o documento que registra conversas noite após noite, naquelas mesmas datas.',
+   'Ligue a Página Arrancada ao Registro de Horários: um apaga a chegada; o outro guarda as noites.'],
+  auto:['Comecemos pelo que foi apagado. A página arrancada cobria a semana da festa — nem um dia a mais, nem um a menos.',
+   'E o registro de horários anota conversas até de madrugada, noite após noite, exatamente naquelas datas.',
+   'Quem arrancou a página queria apagar uma chegada. Mas guardou os horários como quem guarda tesouro. Contradição de quem sente demais.'],
+  recap:'A página apagava uma chegada; o registro guardava as noites. Alguém apareceu do nada — e ficou.'},
+ {a:'bilhete',b:'carta',title:'O sentimento guardado',text:'"Fica mais um pouco" e a carta nunca enviada têm a mesma letra — e o mesmo medo. Um sentimento guardado por tanto tempo que virou arquivo.',
+  hints:['Duas escritas, um mesmo sentimento contido. O que, nesta cidade, foi escrito, dobrado, relido — e nunca entregue?',
+   'O bilhete pede "fica mais um pouco". Procure o texto mais longo que diz a mesma coisa, sem coragem de ser enviado.',
+   'Ligue o Bilhete Sem Assinatura à Carta Nunca Enviada: mesma letra, mesmo medo.'],
+  auto:['Agora, a escrita. Um bilhete dobrado quatro vezes, de tanto ser aberto e relido: "fica mais um pouco".',
+   'E uma carta escrita e reescrita, guardada numa caixa, que nunca foi enviada. Repare na letra. É a mesma.',
+   'O bilhete e a carta dizem a mesma coisa em tamanhos diferentes. Um sentimento guardado por tanto tempo que virou arquivo.'],
+  recap:'"Fica mais um pouco" e a carta nunca enviada: mesma letra, mesmo sentimento guardado.'},
+ {a:'lanterna',b:'desenho',title:'Presença na praça',text:'A lanterna ainda morna confirma o desenho de Noa: duas figuras na fonte, muito depois da festa acabar. Alguém ficou. E alguém fez questão de ficar junto.',
+  hints:['Alguém ficou na praça depois que a festa acabou. Uma evidência prova o calor dessa presença; outra mostra quem estava lá.',
+   'A lanterna ainda estava morna horas depois. Quem desenhou duas figuras sentadas na fonte, debaixo de uma lanterna acesa?',
+   'Ligue a Lanterna Ainda Morna ao Desenho de Noa: o calor confirma a cena que a criança desenhou.'],
+  auto:['A praça, depois da festa. Esta lanterna estava apagada — mas ainda morna, horas depois de todos irem embora.',
+   'E Noa desenhou duas figuras na borda da fonte, debaixo de uma lanterna acesa. Crianças desenham o que os adultos não dizem.',
+   'A lanterna morna confirma o desenho: alguém ficou. E alguém fez questão de ficar junto, sem querer que a noite acabasse.'],
+  recap:'A lanterna ainda morna e o desenho de Noa: duas figuras na fonte, muito depois da festa.'},
+ {a:'relogio',b:'partitura',title:'A hora exata',text:'O relógio parou às 23h47 — o compasso circulado na partitura, "aqui ele sorriu". O Coração de Vidro sumiu no exato minuto de um sorriso.',
+  hints:['Um minuto exato pede uma trilha sonora. Que evidência marca o que estava acontecendo às 23h47?',
+   'O relógio parou às 23h47. Na partitura de Aurora, um compasso foi circulado três vezes: "aqui ele sorriu".',
+   'Ligue o Relógio Parado às 23:47 à Partitura Marcada: o minuto e a música são o mesmo momento.'],
+  auto:['O tempo, agora. Este relógio parou às 23h47 — e Rafael jura que não foi defeito.',
+   'Na partitura que Aurora tocou na festa, um compasso está circulado três vezes, com uma anotação: "aqui ele sorriu".',
+   'O relógio parou no compasso do sorriso. O Coração de Vidro sumiu às 23h47 — no exato minuto em que alguém sorriu para outra pessoa.'],
+  recap:'23h47: o relógio parado e o compasso circulado, "aqui ele sorriu". A hora exata.'},
+ {a:'fita',b:'chave',title:'O caminho do porão',text:'A fita vermelha estava amarrada na grade da escada do porão. Com a chave de latão de Helena, o porão do Arquivo pode ser aberto. O que foi guardado lá embaixo espera por você.',unlock:'basement',
+  hints:['Um caminho marcado e um caminho trancado. O que a fita vermelha estava sinalizando — e o que abre esse lugar?',
+   'A fita estava amarrada na grade da escada do porão. Helena guardava, no bolso do avental, a chave desse mesmo porão.',
+   'Ligue a Fita Vermelha à Chave de Latão: a fita marca o caminho, a chave abre o porão do Arquivo.'],
+  auto:['E há um caminho marcado. Esta fita vermelha estava amarrada na grade da escada do porão, com nó de marinheiro.',
+   'Helena guardava a chave de latão desse mesmo porão — e jura que quem andou lá embaixo não foi ela.',
+   'A fita marca o caminho, a chave abre a porta. O porão do Arquivo guarda o que a cidade não teve coragem de arquivar.'],
+  recap:'A fita vermelha marcava o caminho; a chave de latão abria o porão.'},
+ {a:'frasco',b:'foto',title:'Lavanda e primeira noite',text:'O frasco de lavanda e mel combina com a foto da "primeira noite": alguém preparou, com as próprias mãos, um jeito de fazer aquela noite durar para sempre.',
+  hints:['Um cheiro de lavanda e mel, feito em casa, com receita de família. Preparado para fazer qual noite durar para sempre?',
+   'O frasco não foi comprado na loja da Íris — foi feito à mão, com carinho. A foto antiga guarda uma "primeira noite" na praça.',
+   'Ligue o Frasco de Lavanda à Foto Antiga Desfocada: alguém preparou um jeito de aquela primeira noite nunca acabar.'],
+  auto:['Um fio a mais, antes de fechar. Este frasco de lavanda e mel não saiu da loja da Íris — foi feito em casa, com receita de família.',
+   'E esta foto desfocada guarda uma figura que ninguém reconhece, com uma anotação atrás: "primeira noite".',
+   'Lavanda acalma, mel adoça. Alguém preparou, com as próprias mãos, um jeito de fazer a primeira noite durar para sempre.'],
+  recap:'O frasco de lavanda e a foto da primeira noite: um jeito de fazer aquela noite durar.'}
 ];
+/* o que cada evidência "guarda" — usado no retorno de uma conexão fraca */
+const EVIDENCE_THREAD={pagina:'datas apagadas',registro:'horários guardados como tesouro',
+ bilhete:'um pedido dobrado quatro vezes',carta:'palavras escritas e nunca enviadas',
+ lanterna:'uma presença que ficou até tarde',desenho:'duas figuras na fonte',
+ relogio:'um minuto que parou',partitura:'a música daquele minuto',
+ fita:'um caminho marcado em vermelho',chave:'uma porta trancada no porão',
+ frasco:'lavanda e mel feitos em casa',foto:'uma primeira noite desfocada'};
 /* ---------------- DADOS: NPCs ---------------- */
 const NPCS={
  helena:{name:'Helena',role:'Arquivista do Arquivo Municipal',skin:'#e8b98d',hair:'#3a2a3f',hairStyle:'bun',coat:'#4a3a63',accent:'#d9a441',desc:'Reservada, insone desde o sumiço. Conhece cada página do Arquivo pelo cheiro.'},
@@ -375,6 +495,19 @@ const INGREDIENTS={
  sal:{name:'Sal de Rio',desc:'Cristais da margem do lago. Purifica — ou estraga tudo.'},
  gengibre:{name:'Gengibre Bravo',desc:'Esquenta o sangue. Nada a ver com sono.'}
 };
+/* Marcadores da Poção do Sono no mapa da cidade. x/y são coordenadas da
+   cidade (tiles): para ingredientes dentro de prédios, o pino fica na porta.
+   A numeração é geográfica, não a ordem da receita. */
+const INGREDIENT_MARKERS=[
+ {id:'lavanda',label:'Lavanda',x:4.2,y:18.2,color:'#a98ae0',align:'left',
+  place:'Canteiro na beira da floresta, a oeste da cidade'},
+ {id:'valeriana',label:'Valeriana',x:29.5,y:12.8,color:'#d9c9a8',align:'left',
+  place:'Dentro da Casa Abandonada, ao norte — quintal interno'},
+ {id:'mel',label:'Mel Dourado',x:64.5,y:30.7,color:'#f0b93e',align:'right',
+  place:'Dentro do Café Aurora, a leste — peça ao Bento no balcão'},
+ {id:'petala',label:'Pétala de Luna',x:61.3,y:50.4,color:'#9fd8f0',align:'right',
+  place:'Margem oeste do lago, a sudeste, junto à Marina'}
+];
 /* ---------------- ESTADO / SAVE ---------------- */
 const SAVE_KEY='o-caso-do-coracao-save-v1';
 const SET_KEY='o-caso-do-coracao-settings-v1';
@@ -1148,13 +1281,13 @@ function objectiveText(){const f=S.flags;
  if(!hasEvidence('relogio'))return 'Visite Rafael na relojoaria (sudeste) e examine os relógios.';
  if(!hasEvidence('frasco'))return 'Examine a prateleira de frascos na loja da Íris (oeste).';
  const need=['lavanda','mel','valeriana','petala'].filter(i=>!S.ingredients.includes(i));
- if(need.length)return 'Colete os ingredientes da poção do sono: '+need.map(i=>INGREDIENTS[i].name).join(', ')+'. (Receita no livro da Íris.)';
+ if(need.length)return 'Colete os ingredientes da poção do sono: '+need.map(i=>INGREDIENTS[i].name).join(', ')+'. (Marcadores no Mapa'+(IS_TOUCH?'':' — Tab')+'; receita no livro da Íris.)';
  if(!f.potionMade)return 'Prepare a poção do sono no caldeirão da Íris, seguindo o livro de receitas.';
  if(!hasEvidence('chave'))return 'Leve a poção do sono para Helena, no Arquivo.';
- if(!hasDeduction(4))return 'Abra o Mural'+(IS_TOUCH?'':' (M)')+' e conecte a Fita Vermelha à Chave de Latão.';
+ if(!hasDeduction(4))return 'Abra o Mural'+(IS_TOUCH?'':' (M)')+' e conecte a Fita Vermelha à Chave de Latão — com dicas, ou deixe o detetive desvendar.';
  if(!hasEvidence('carta'))return 'Desça ao porão do Arquivo pelo alçapão e abra a caixa de madeira.';
- if(coreDeductions()<5)return 'No Mural'+(IS_TOUCH?'':' (M)')+', conecte as evidências e forme as 5 deduções centrais. ('+coreDeductions()+'/5)';
- return 'O mural está completo. Abra-o'+(IS_TOUCH?'':' (M)')+' e selecione DESVENDAR ENIGMA.';}
+ if(coreDeductions()<5)return 'No Mural'+(IS_TOUCH?'':' (M)')+', forme as 5 deduções centrais ('+coreDeductions()+'/5): desvende manualmente, com dicas, ou deixe o detetive desvendar.';
+ return 'O mural está completo. Abra-o'+(IS_TOUCH?'':' (M)')+' e revele o culpado.';}
 function updateObjective(){$('objtxt').textContent=objectiveText();}
 /* ---------------- EXAMES DO MUNDO ---------------- */
 function collectIngredient(id,text){if(S.ingredients.includes(id)){say('detective',['Já coletei '+INGREDIENTS[id].name+' suficiente. Íris diz que alquimia também é saber parar.']);return;}
@@ -1299,10 +1432,10 @@ function talkNPC(id){const f=S.flags;const first=!S.talked[id];S.talked[id]=(S.t
    L('detective','Por que cifrar um documento, Tomás?'),
    L('tomas','Porque há coisas que a gente só escreve se puder fingir que não escreveu. Examine o documento na mesa.')]);
   return;}
- if(id==='iris'){
+ if(id==='iris'){S.flags.potionKnown=true;
   talk([L('iris',first?'Entre, entre! Não toque no frasco verde. Nem no roxo. O azul pode, se você for corajoso e estiver apaixonado.':'Detetive! Veio pelo sono da Helena ou pelo seu próprio?'),
    L('iris','Helena não dorme há semanas. A poção do sono dela está no meu livro de receitas — incompleta, como todas as coisas importantes.'),
-   L('iris','Lavanda da floresta, mel do Bento, valeriana da casa abandonada, pétala de luna do lago. A ordem e as etapas estão no livro. O caldeirão é seu.'),
+   L('iris','Lavanda da floresta, mel do Bento, valeriana da casa abandonada, pétala de luna do lago. Deixei marcadores no seu mapa, detetive. A ordem e as etapas estão no livro. O caldeirão é seu.'),
    L('detective','E se eu errar a receita?'),
    L('iris','Aí produzimos um perfume, um xarope ou um pequeno desastre perfumado. Tente de novo. Alquimia perdoa. O coração, nem sempre.')]);
   return;}
@@ -1345,11 +1478,11 @@ function talkNPC(id){const f=S.flags;const first=!S.talked[id];S.talked[id]=(S.t
 }
 /* ---------------- PAINÉIS / INTERFACE ---------------- */
 let currentPanel=null;
-function openPanel(name){initAudio();currentPanel=name;panelOpen=true;$('prompt').style.display='none';
+function openPanel(name){initAudio();stopDetectiveAuto();currentPanel=name;panelOpen=true;$('prompt').style.display='none';
  const p=$('panel');p.classList.add('open');sfx('page');
  ({inv:renderInventory,diary:renderDiary,mural:renderMural,map:renderMapPanel,
    pause:renderPause,settings:()=>renderSettings(false)}[name]||renderPause)();}
-function closePanel(){panelOpen=false;currentPanel=null;$('panel').classList.remove('open');updateObjective();}
+function closePanel(){stopDetectiveAuto();panelOpen=false;currentPanel=null;$('panel').classList.remove('open');updateObjective();}
 $('panel').addEventListener('pointerdown',e=>{if(e.target===$('panel'))closePanel();});
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{initAudio();openPanel(b.dataset.open);}));
 function sheetHead(title,sub){return '<button class="xbtn" onclick="closePanel()" aria-label="Fechar">✕</button><h2>'+title+'</h2><div class="sub">'+sub+'</div>';}
@@ -1381,9 +1514,55 @@ function renderDiary(){const sh=$('sheet');
    '<div class="empty">Você ainda não conversou com ninguém.</div>';
  h+='</div>';sh.innerHTML=h;
  sh.querySelectorAll('canvas[data-portrait]').forEach(c=>drawPortrait(c.getContext('2d'),c.dataset.portrait));}
+/* Os marcadores aparecem quando a parte da poção entra em cena: falar com
+   a Íris, ler a receita, abrir o caldeirão, achar o frasco ou abrir a casa
+   abandonada. Depois que a poção fica pronta, eles saem do mapa. */
+function potionMarkersVisible(){return !S.flags.potionMade&&
+ (!!S.flags.potionKnown||hasEvidence('frasco')||!!S.flags.abandonedOpen||
+  INGREDIENT_MARKERS.some(m=>S.ingredients.includes(m.id)));}
+function drawIngredientPin(c,m,num,sx,sy){
+ const x=m.x*sx,y=m.y*sy,got=S.ingredients.includes(m.id),cy=y-17;
+ c.save();
+ /* sombra e anel de destaque no ponto exato */
+ c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(x,y+2,10,3.6,0,0,7);c.fill();
+ if(!got){c.strokeStyle='rgba(255,217,138,.75)';c.lineWidth=2;
+  c.beginPath();c.ellipse(x,y+1,13,5,0,0,7);c.stroke();}
+ /* pino: ponta no local, cabeça circular numerada */
+ c.globalAlpha=got?.62:1;
+ c.fillStyle=m.color;c.strokeStyle=got?'#9fe8c9':'#fff3d6';c.lineWidth=2.4;
+ c.beginPath();c.moveTo(x,y);
+ c.quadraticCurveTo(x-11,cy+7,x-11.5,cy-1);
+ c.arc(x,cy-2,12,Math.PI*.92,Math.PI*.08);
+ c.quadraticCurveTo(x+11,cy+7,x,y);c.closePath();c.fill();c.stroke();
+ c.globalAlpha=1;c.fillStyle='#241a38';c.font='bold 13px Verdana';
+ c.textAlign='center';c.textBaseline='middle';
+ c.fillText(got?'✓':String(num),x,cy-1);
+ /* nome ao lado do pino, com contorno para ler sobre qualquer fundo */
+ c.font='bold 13px Verdana';c.textBaseline='alphabetic';
+ c.textAlign=m.align==='right'?'right':'left';
+ const lx=m.align==='right'?x-17:x+17,ly=cy+3;
+ c.globalAlpha=got?.7:1;c.strokeStyle='rgba(10,8,20,.88)';c.lineWidth=4;
+ c.strokeText(m.label+(got?' ✓':''),lx,ly);
+ c.fillStyle='#fff3d6';c.fillText(m.label+(got?' ✓':''),lx,ly);
+ c.restore();}
 function renderMapPanel(){const sh=$('sheet');
- sh.innerHTML=sheetHead('Mapa de Vila Serena','Você está em: '+MAPS[curMapId].name)+
- '<canvas id="mapcv" width="860" height="560" style="width:100%;border:1px solid #8a6d3b;border-radius:11px;background:#16241c"></canvas>'+
+ const showMarks=potionMarkersVisible();
+ const gotCount=INGREDIENT_MARKERS.filter(m=>S.ingredients.includes(m.id)).length;
+ let legend='';
+ if(showMarks){
+  legend='<div class="inglegend" aria-label="Marcadores dos ingredientes da Poção do Sono">'+
+   INGREDIENT_MARKERS.map((m,i)=>{const got=S.ingredients.includes(m.id);
+    return '<div class="ingmark'+(got?' done':'')+'">'+
+     '<div class="pinnum" style="background:'+m.color+'"><span>'+(got?'✓':(i+1))+'</span></div>'+
+     '<div><div class="imn">'+INGREDIENTS[m.id].name+
+     '<span class="st '+(got?'got':'miss')+'">'+(got?'coletado':'ainda falta')+'</span></div>'+
+     '<div class="imp">'+m.place+'</div></div></div>';}).join('')+'</div>';}
+ sh.innerHTML=sheetHead('Mapa de Vila Serena','Você está em: '+MAPS[curMapId].name+
+  (showMarks?' · Ingredientes da Poção do Sono: '+gotCount+'/4 coletados':''))+
+ legend+
+ '<canvas id="mapcv" width="860" height="560" role="img" aria-label="Mapa de Vila Serena'+
+ (showMarks?' com marcadores numerados dos ingredientes da Poção do Sono':'')+
+ '" style="width:100%;height:auto;display:block;border:1px solid #8a6d3b;border-radius:11px;background:#16241c"></canvas>'+
  '<div class="sub" style="margin-top:12px">Arquivo e casa abandonada ao norte · Biblioteca a nordeste · Poções a oeste · Café a leste · Relojoaria e lago a sudeste · Casa da Dona Cida a sudoeste · Seu escritório ao sul.</div>';
  const c=$('mapcv').getContext('2d'),sx=860/78,sy=560/54;
  R(c,0,0,860,560,'#22382a');R(c,31*sx,20*sy,15.5*sx,15.5*sy,'#554d63');
@@ -1395,59 +1574,244 @@ function renderMapPanel(){const sh=$('sheet');
  circ(c,38.5*sx,27.5*sy,13,'#2c5a74');c.fillStyle='#ffe9bb';c.font='12px Georgia';
  c.fillText('Fonte',38.5*sx,27.5*sy+26);c.fillText('Lago',70.5*sx,50*sy+4);
  for(let i=0;i<90;i++)circ(c,hash(i,9)*860,hash(9,i)*120,5,'rgba(47,90,62,.8)');
+ if(showMarks)INGREDIENT_MARKERS.forEach((m,i)=>drawIngredientPin(c,m,i+1,sx,sy));
  if(curMapId==='town'){const px=player.x/TILE*sx,py=player.y/TILE*sy;
   circ(c,px,py,9,'rgba(217,164,65,.35)');circ(c,px,py,4.5,'#ffd98a');
-  c.fillStyle='#fff3d6';c.font='bold 12px Verdana';c.fillText('VOCÊ',px,py-14);}}
-/* ---- MURAL ---- */
-let muralSel=null;
-function renderMural(){const sh=$('sheet');muralSel=null;
- let h=sheetHead('Mural Investigativo','Clique em duas evidências para conectá-las com o fio vermelho. Conexões certas viram deduções e abrem caminhos.');
- if(!S.evidence.length){sh.innerHTML=h+'<div class="empty">O mural está vazio. Encontre evidências pela cidade e volte aqui.</div>';return;}
+  c.fillStyle='#fff3d6';c.font='bold 12px Verdana';c.textAlign='center';
+  c.strokeStyle='rgba(10,8,20,.88)';c.lineWidth=4;c.strokeText('VOCÊ',px,py-14);
+  c.fillText('VOCÊ',px,py-14);}}
+/* ---- MURAL ----
+   Dois jeitos de desvendar: manualmente (ligar duas evidências, com dicas
+   progressivas) ou deixando o detetive desvendar — ele liga os pontos
+   sozinho narrando o raciocínio e, com o mural completo, surge o botão
+   REVELAR CULPADO, que dispara a cutscene de sempre. O botão do detetive
+   fica fixo no cantinho (barra grudada no topo) enquanto se joga manual. */
+let muralSel=null,hintLevels={},muralAuto=null;
+const AUTO_ORDER=[0,2,3,5,1,4]; /* ordem narrativa da narração do detetive */
+function deductionIndex(a,b){return DEDUCTIONS.findIndex(d=>(d.a===a&&d.b===b)||(d.a===b&&d.b===a));}
+function deductionOf(id){return DEDUCTIONS.findIndex(d=>d.a===id||d.b===id);}
+function isLinked(id){return S.deductions.some(i=>DEDUCTIONS[i].a===id||DEDUCTIONS[i].b===id);}
+function connectableDeductions(){return DEDUCTIONS.map((d,i)=>i)
+ .filter(i=>!hasDeduction(i)&&hasEvidence(DEDUCTIONS[i].a)&&hasEvidence(DEDUCTIONS[i].b));}
+/* liga o fio e forma a dedução (manual e automático usam o mesmo caminho) */
+function formDeduction(di){const d=DEDUCTIONS[di];
+ if(!S.connections.some(p=>(p[0]===d.a&&p[1]===d.b)||(p[0]===d.b&&p[1]===d.a)))
+  S.connections.push([d.a,d.b]);
+ if(hasDeduction(di)){autosave(true);return false;}
+ S.deductions.push(di);addDiary('Dedução: '+d.title+'.');
+ if(d.unlock==='basement')addDiary('O caminho do porão do Arquivo está aberto.');
+ autosave(true);return true;}
+function dedListInner(){return S.deductions.length?
+ '<div class="diarysec"><h3>Deduções</h3>'+
+ S.deductions.map(i=>'<div class="ded"><b>'+DEDUCTIONS[i].title+'</b> — '+DEDUCTIONS[i].text+'</div>').join('')+'</div>':'';}
+function muralCounterText(){return 'Deduções centrais: '+coreDeductions()+'/5'+
+ (coreDeductions()<5?' — complete o mural para revelar o culpado.':' — o mural está completo.');}
+function renderMural(){stopDetectiveAuto();const sh=$('sheet');muralSel=null;
+ let h=sheetHead('Mural Investigativo','Desvende manualmente ligando duas evidências com o fio vermelho — com dicas se travar — ou deixe o detetive desvendar, no cantinho.');
+ if(!S.evidence.length){sh.innerHTML=h+'<div class="empty">O mural está vazio. Encontre evidências pela cidade e volte aqui: você poderá ligá-las manualmente, pedir dicas ou deixar o detetive desvendar.</div>';return;}
+ h+='<div class="muralmodes" role="group" aria-label="Como desvendar o mural">'+
+  '<button class="modebtn active" id="btnManual" aria-pressed="true">Desvendar manualmente<small>Você liga os fios — com dicas se travar.</small></button>'+
+  '<button class="modebtn" id="btnDetectiveAuto" aria-pressed="false">Deixar o detetive desvendar<small>Ele liga os pontos e narra o raciocínio.</small></button></div>';
  h+='<div id="muralwrap"><svg id="murallines"></svg><div id="muralgrid">'+
   S.evidence.map(id=>{const e=EVIDENCE[id];
-   return '<button class="card" data-mural="'+id+'"><div class="pin"></div><canvas width="72" height="72" data-icon="'+e.icon+'"></canvas><div class="nm">'+e.name+'</div><div class="wh">'+e.where+'</div></button>';}).join('')+
-  '</div></div><div id="muralmsg">Selecione duas evidências para conectar.</div>';
- if(S.deductions.length)h+='<div class="diarysec"><h3>Deduções</h3>'+
-  S.deductions.map(i=>'<div class="ded"><b>'+DEDUCTIONS[i].title+'</b> — '+DEDUCTIONS[i].text+'</div>').join('')+'</div>';
+   return '<button class="card'+(isLinked(id)?' linked':'')+'" data-mural="'+id+'"><div class="pin"></div><canvas width="72" height="72" data-icon="'+e.icon+'"></canvas><div class="nm">'+e.name+'</div><div class="wh">'+e.where+'</div></button>';}).join('')+
+  '</div></div><div id="muralmsg">Selecione duas evidências para conectar — ou peça uma dica.</div>';
+ h+='<div class="hintbar" id="hintbar"><button id="btnHint">Pedir uma dica</button>'+
+  '<div id="muralhint" aria-live="polite"></div></div>';
+ h+='<div id="autobox" aria-live="polite"><canvas id="autoportrait" width="84" height="84"></canvas>'+
+  '<div style="flex:1;min-width:0"><div id="autoname">Detetive</div><div id="autotext"></div>'+
+  '<div id="autohint">'+(IS_TOUCH?'toque para continuar ▸':'clique para continuar ▸')+'</div>'+
+  '<div class="autoactions" id="autoactions"></div></div></div>';
+ h+='<div id="dedlist">'+dedListInner()+'</div>';
+ h+='<div id="muralfoot">';
  if(coreDeductions()>=5&&!S.finished)
   h+='<button class="bigbtn gold" id="btnUnravel" style="font-size:21px;letter-spacing:.14em;padding:18px">DESVENDAR ENIGMA</button>';
- else h+='<div class="sub" style="text-align:center">Deduções centrais: '+coreDeductions()+'/5'+
-  (coreDeductions()<5?' — complete o mural para desvendar o enigma.':'')+'</div>';
+ else h+='<div class="sub" style="text-align:center">'+muralCounterText()+'</div>';
+ h+='</div>';
  sh.innerHTML=h;paintIcons(sh);drawMuralLines();
  sh.querySelectorAll('[data-mural]').forEach(card=>card.onclick=()=>muralClick(card));
+ $('btnHint').onclick=askHint;
+ $('btnDetectiveAuto').onclick=startDetectiveAuto;
+ $('btnManual').onclick=()=>{if(muralAuto){cancelDetectiveAuto();return;}
+  sfx('talk');$('muralmsg').textContent='Modo manual: clique em duas evidências para ligá-las com o fio vermelho. Se travar, peça uma dica — o detetive continua no cantinho.';};
+ $('autobox').addEventListener('click',e=>{if(e.target.closest('button'))return;autoAdvance();});
  const bu=$('btnUnravel');if(bu)bu.onclick=()=>{closePanel();startClimax();};}
-function drawMuralLines(){const svg=$('murallines'),wrap=$('muralwrap');if(!svg||!wrap)return;
+function drawMuralLines(newPair){const svg=$('murallines'),wrap=$('muralwrap');if(!svg||!wrap)return;
  requestAnimationFrame(()=>{const wr=wrap.getBoundingClientRect();let lines='';
   S.connections.forEach(pair=>{const a=document.querySelector('[data-mural="'+pair[0]+'"]'),
    b=document.querySelector('[data-mural="'+pair[1]+'"]');if(!a||!b)return;
    const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
-   lines+='<line x1="'+(ra.left+ra.width/2-wr.left)+'" y1="'+(ra.top+8-wr.top)+'" x2="'+(rb.left+rb.width/2-wr.left)+'" y2="'+(rb.top+8-wr.top)+'" stroke="#d94a5a" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>';});
+   const isDed=deductionIndex(pair[0],pair[1])>=0;
+   const isNew=newPair&&((newPair[0]===pair[0]&&newPair[1]===pair[1])||(newPair[0]===pair[1]&&newPair[1]===pair[0]));
+   lines+='<line class="'+(isDed?'dedline':'weak')+(isNew?' newline':'')+'" x1="'+(ra.left+ra.width/2-wr.left)+'" y1="'+(ra.top+8-wr.top)+'" x2="'+(rb.left+rb.width/2-wr.left)+'" y2="'+(rb.top+8-wr.top)+'" stroke="'+(isDed?'#d94a5a':'#b98a8a')+'" stroke-width="'+(isDed?2.8:2.2)+'" stroke-linecap="round" opacity=".9"/>';});
   svg.setAttribute('viewBox','0 0 '+wr.width+' '+wr.height);svg.innerHTML=lines;});}
-function muralClick(card){const id=card.dataset.mural;sfx('talk');
+function muralClick(card){if(muralAuto)return;const id=card.dataset.mural;sfx('talk');
  if(!muralSel){muralSel=id;card.classList.add('sel');
-  $('muralmsg').textContent=EVIDENCE[id].name+' selecionada. Agora clique na evidência que se conecta a ela.';return;}
+  $('muralmsg').textContent=EVIDENCE[id].name+' selecionada. Agora clique na evidência que se conecta a ela — ou peça uma dica sobre ela.';return;}
  if(muralSel===id){muralSel=null;card.classList.remove('sel');
-  $('muralmsg').textContent='Selecione duas evidências para conectar.';return;}
+  $('muralmsg').textContent='Selecione duas evidências para conectar — ou peça uma dica.';return;}
  const a=muralSel,b=id;muralSel=null;
  document.querySelectorAll('[data-mural]').forEach(c=>c.classList.remove('sel'));
+ const di=deductionIndex(a,b);
+ if(di>=0){
+  if(hasDeduction(di)){formDeduction(di);drawMuralLines();
+   $('muralmsg').textContent='Esse fio já virou dedução: '+DEDUCTIONS[di].title+'. Ele fica.';return;}
+  formDeduction(di);sfx('deduce');
+  toast('Dedução formada',DEDUCTIONS[di].title,coreDeductions()+'/5 deduções centrais');
+  renderMural();
+  $('muralmsg').textContent='Dedução: '+DEDUCTIONS[di].title+'. '+DEDUCTIONS[di].text;return;}
  const exists=S.connections.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a));
  if(exists){S.connections=S.connections.filter(p=>!((p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a)));
   $('muralmsg').textContent='Conexão desfeita. Hipóteses também se revisam.';drawMuralLines();autosave(true);return;}
- S.connections.push([a,b]);
- const di=DEDUCTIONS.findIndex(d=>(d.a===a&&d.b===b)||(d.a===b&&d.b===a));
- if(di>=0&&!hasDeduction(di)){S.deductions.push(di);sfx('deduce');
-  addDiary('Dedução: '+DEDUCTIONS[di].title+'.');
-  toast('Dedução formada',DEDUCTIONS[di].title,coreDeductions()+'/5 deduções centrais');
-  if(DEDUCTIONS[di].unlock==='basement')addDiary('O caminho do porão do Arquivo está aberto.');
-  autosave(true);renderMural();
-  $('muralmsg').textContent='Dedução: '+DEDUCTIONS[di].title+'. '+DEDUCTIONS[di].text;return;}
- if(di>=0){$('muralmsg').textContent='Essa conexão já virou dedução: '+DEDUCTIONS[di].title+'.';}
- else{sfx('bad');
-  const hints=['O fio vermelho fica frouxo. Essas duas evidências não se falam — ainda.',
-   'Inconclusivo. O detetive em você sente que falta uma peça entre essas duas.',
-   'Conexão fraca. Vila Serena guarda segredos melhores que esse. Tente outra combinação.'];
-  $('muralmsg').textContent=hints[Math.floor(Math.random()*hints.length)];}
+ S.connections.push([a,b]);sfx('bad');
+ const weak=['O fio vermelho fica frouxo. Essas duas evidências não se falam — ainda.',
+  'Inconclusivo. O detetive em você sente que falta uma peça entre essas duas.',
+  'Conexão fraca. Vila Serena guarda segredos melhores que esse.'];
+ let msg=weak[Math.floor(Math.random()*weak.length)];
+ /* conexão fraca também ensina: aponta o que uma das peças guarda */
+ const cand=[[a,deductionOf(a)],[b,deductionOf(b)]]
+  .find(([id2,di2])=>di2>=0&&!hasDeduction(di2)&&hasEvidence(DEDUCTIONS[di2].a)&&hasEvidence(DEDUCTIONS[di2].b));
+ if(cand)msg+=' Pense no que '+EVIDENCE[cand[0]].name+' guarda: '+EVIDENCE_THREAD[cand[0]]+
+  '. A peça que conversa com isso já está no mural — peça uma dica se travar.';
+ $('muralmsg').textContent=msg;
  drawMuralLines();autosave(true);}
+/* ---- dicas do modo manual: progressivas, por dedução ---- */
+function nextHintTarget(){
+ if(muralSel){const di=deductionOf(muralSel);
+  if(di>=0&&!hasDeduction(di)&&hasEvidence(DEDUCTIONS[di].a)&&hasEvidence(DEDUCTIONS[di].b))return di;}
+ const core=connectableDeductions().filter(i=>i<5);
+ if(core.length)return core[0];
+ const rest=connectableDeductions();
+ return rest.length?rest[0]:-1;}
+function askHint(){if(muralAuto)return;sfx('talk');
+ const box=$('muralhint');if(!box)return;box.classList.add('show');
+ document.querySelectorAll('[data-mural]').forEach(c=>c.classList.remove('hinted'));
+ const di=nextHintTarget();
+ if(di<0){
+  box.innerHTML='<span class="hlab">Dica</span>'+(S.finished
+   ?'O caso já foi encerrado. O mural guarda a história inteira, fio a fio.'
+   :coreDeductions()>=5
+    ?'O mural central está completo. Quando estiver pronto, revele o culpado pelo botão dourado — ou deixe o detetive revisar os fios, no cantinho.'
+    :'Ainda não há duas peças no mural que se juntem — falta evidência na cidade antes de o fio fechar. Objetivo: '+objectiveText());
+  box.scrollIntoView({block:'nearest'});return;}
+ const lvl=Math.min(3,(hintLevels[di]||0)+1);hintLevels[di]=lvl;
+ box.innerHTML='<span class="hlab">Dica '+lvl+' de 3'+(lvl<3?' — peça de novo para apertar o cerco':'')+'</span>'+
+  DEDUCTIONS[di].hints[lvl-1];
+ /* a dica aperta o cerco visualmente: nível 2 marca uma peça, nível 3 o par */
+ if(lvl>=2){const ca=document.querySelector('[data-mural="'+DEDUCTIONS[di].a+'"]');
+  if(ca)ca.classList.add('hinted');}
+ if(lvl>=3){const cb=document.querySelector('[data-mural="'+DEDUCTIONS[di].b+'"]');
+  if(cb)cb.classList.add('hinted');}
+ box.scrollIntoView({block:'nearest'});}
+/* ---- deixar o detetive desvendar: os pontos se ligam sozinhos,
+        com a narração da linha de raciocínio ---- */
+function stopDetectiveAuto(){if(!muralAuto)return;
+ clearTimeout(muralAuto.timer);clearInterval(muralAuto.typeTimer);muralAuto=null;}
+function cancelDetectiveAuto(){if(!muralAuto)return;stopDetectiveAuto();sfx('page');
+ renderMural();
+ $('muralmsg').textContent='Você assumiu o mural de volta. Os fios que o detetive já ligou ficam ligados — e ele continua no cantinho, se mudar de ideia.';}
+function startDetectiveAuto(){if(muralAuto||currentPanel!=='mural')return;
+ initAudio();sfx('page');muralSel=null;
+ document.querySelectorAll('[data-mural]').forEach(c=>c.classList.remove('sel','hinted'));
+ const remaining=connectableDeductions()
+  .sort((x,y)=>AUTO_ORDER.indexOf(x)-AUTO_ORDER.indexOf(y));
+ const weak=S.connections.filter(p=>deductionIndex(p[0],p[1])<0);
+ const willComplete=coreDeductions()+remaining.filter(i=>i<5).length>=5;
+ const beats=[];
+ if(remaining.length){
+  beats.push({text:S.deductions.length
+   ?'Você já ligou '+S.deductions.length+(S.deductions.length===1?' fio':' fios')+
+    '. Deixe comigo o resto — olhe para o que as peças repetem, não para elas soltas.'
+   :'Então deixe comigo. Não olhe para as peças soltas — olhe para o que elas repetem.',focus:[]});
+  if(weak.length)beats.push({text:'Primeiro, corto os fios que não levam a nada. Hipótese errada também é pista: ela mostra onde a verdade não está.',focus:[],action:'cutWeak'});
+  remaining.forEach(di=>{const d=DEDUCTIONS[di];
+   d.auto.forEach((line,li)=>beats.push({text:line,
+    focus:li===0?[d.a]:[d.a,d.b],form:li===d.auto.length-1?di:-1}));});
+ }else if(coreDeductions()>=5){
+  beats.push({text:'O mural já está completo. Então deixe-me passar os fios um a um, em voz alta, antes do nome.',focus:[]});
+  AUTO_ORDER.filter(i=>hasDeduction(i)).forEach(di=>beats.push(
+   {text:DEDUCTIONS[di].recap,focus:[DEDUCTIONS[di].a,DEDUCTIONS[di].b],form:-1}));
+ }else{
+  beats.push({text:'Deixe-me olhar... Hmm. Com as peças que estão no mural, nenhum fio novo fecha ainda.',focus:[]});
+ }
+ const coreIds=DEDUCTIONS.slice(0,5).reduce((acc,d)=>acc.concat([d.a,d.b]),[])
+  .filter(id=>hasEvidence(id));
+ if(willComplete&&!S.finished){
+  beats.push({text:'Página apagada, lanterna morna, um relógio parado num sorriso, uma carta nunca enviada. Cada fio aponta para a mesma pessoa.',focus:coreIds,form:-1});
+  beats.push({text:'Não falta peça nenhuma. Falta só dizer o nome em voz alta.',focus:coreIds,form:-1,end:'reveal'});
+ }else if(S.finished){
+  beats.push({text:'O caso já foi encerrado. Alguns crimes não precisam ser solucionados — só confessados.',focus:coreIds,form:-1,end:'done'});
+ }else{
+  beats.push({text:()=>'Ainda faltam peças para fechar o desenho. '+objectiveText(),focus:[],form:-1,end:'missing'});
+ }
+ /* interface entra no modo detetive; o manual vira a saída no cantinho */
+ $('muralwrap').classList.add('auto-on');
+ $('hintbar').style.display='none';
+ $('muralmsg').textContent='O detetive assume o mural. Os pontos vão se ligar sozinhos...';
+ const bm=$('btnManual'),bd=$('btnDetectiveAuto');
+ bm.classList.remove('active');bm.setAttribute('aria-pressed','false');
+ bm.innerHTML='Assumir manualmente<small>Você volta a ligar os fios.</small>';
+ bd.classList.add('active');bd.disabled=true;bd.setAttribute('aria-pressed','true');
+ $('muralfoot').innerHTML='<div class="sub" style="text-align:center">'+muralCounterText()+'</div>';
+ const box=$('autobox');box.classList.add('show');
+ drawPortrait($('autoportrait').getContext('2d'),'detective');
+ $('autoactions').className='autoactions';$('autoactions').innerHTML='';
+ $('autohint').style.display='block';
+ const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ $('muralwrap').scrollIntoView({block:'start',behavior:reduced?'auto':'smooth'});
+ muralAuto={beats,i:0,timer:null,typeTimer:null,typing:false,fullText:''};
+ autoBeat();}
+function autoBeat(){if(!muralAuto)return;
+ const beat=muralAuto.beats[muralAuto.i];if(!beat)return;
+ document.querySelectorAll('[data-mural]').forEach(card=>{
+  const on=!beat.focus.length||beat.focus.includes(card.dataset.mural);
+  card.classList.toggle('autofocus',beat.focus.includes(card.dataset.mural));
+  card.classList.toggle('autodim',!on);});
+ if(beat.action==='cutWeak'){
+  S.connections=S.connections.filter(p=>deductionIndex(p[0],p[1])>=0);
+  autosave(true);sfx('page');drawMuralLines();}
+ if(beat.form>=0){const d=DEDUCTIONS[beat.form];
+  formDeduction(beat.form);sfx('deduce');
+  [d.a,d.b].forEach(id=>{const c=document.querySelector('[data-mural="'+id+'"]');
+   if(c)c.classList.add('linked');});
+  $('dedlist').innerHTML=dedListInner();
+  $('muralfoot').innerHTML='<div class="sub" style="text-align:center">'+muralCounterText()+'</div>';
+  drawMuralLines([d.a,d.b]);}
+ else drawMuralLines();
+ const text=typeof beat.text==='function'?beat.text():beat.text;
+ muralAuto.fullText=text;muralAuto.typing=true;
+ const el=$('autotext');el.textContent='';let shown=0;
+ clearInterval(muralAuto.typeTimer);
+ muralAuto.typeTimer=setInterval(()=>{shown+=2;el.textContent=text.slice(0,shown);
+  if(shown>=text.length){clearInterval(muralAuto.typeTimer);muralAuto.typing=false;
+   if(beat.end)showAutoActions(beat.end);}},16);
+ clearTimeout(muralAuto.timer);
+ if(!beat.end)muralAuto.timer=setTimeout(autoAdvance,
+  clamp(text.length*42,2400,5200));}
+function autoAdvance(){if(!muralAuto)return;
+ const beat=muralAuto.beats[muralAuto.i];if(!beat)return;
+ if(muralAuto.typing){clearInterval(muralAuto.typeTimer);muralAuto.typing=false;
+  $('autotext').textContent=muralAuto.fullText;
+  if(beat.end)showAutoActions(beat.end);return;}
+ if(beat.end){showAutoActions(beat.end);return;}
+ clearTimeout(muralAuto.timer);muralAuto.i++;sfx('talk');autoBeat();}
+function showAutoActions(kind){const act=$('autoactions');if(!act||act.classList.contains('show'))return;
+ $('autohint').style.display='none';
+ if(kind==='reveal'){
+  act.innerHTML='<button class="bigbtn gold" id="btnReveal">REVELAR CULPADO</button>'+
+   '<button class="bigbtn" id="btnAutoManual">Revisar o mural manualmente</button>';
+  $('btnReveal').onclick=()=>{stopDetectiveAuto();closePanel();startClimax();};
+ }else{
+  act.innerHTML='<button class="bigbtn gold" id="btnAutoClose">'+
+   (kind==='missing'?'Voltar a investigar':'Fechar o mural')+'</button>'+
+   '<button class="bigbtn" id="btnAutoManual">Continuar manualmente</button>';
+  $('btnAutoClose').onclick=()=>closePanel();
+ }
+ act.classList.add('show');
+ $('btnAutoManual').onclick=()=>{stopDetectiveAuto();sfx('page');renderMural();
+  $('muralmsg').textContent=coreDeductions()>=5&&!S.finished
+   ?'O mural está completo. Quando estiver pronto, revele o culpado.'
+   :'Modo manual: clique em duas evidências para conectá-las — ou peça uma dica.';};}
 window.addEventListener('resize',()=>{if(currentPanel==='mural')drawMuralLines();});
 function renderPause(){const sh=$('sheet');
  sh.innerHTML=sheetHead('Pausa','O caso espera. Vila Serena também. Evidências: '+S.evidence.length+'/12 · Deduções: '+coreDeductions()+'/5')+
@@ -1501,6 +1865,7 @@ function renderSettings(fromPause){currentPanel='settings';panelOpen=true;$('pan
   catch(e){toast('Código inválido','Não foi possível importar','Confira o código e tente de novo.');sfx('bad');}};}
 /* ---------------- PUZZLES ---------------- */
 function openRecipeBook(){panelOpen=true;currentPanel='recipe';$('panel').classList.add('open');sfx('page');
+ S.flags.potionKnown=true;autosave(true);
  $('sheet').innerHTML=sheetHead('Livro de Receitas da Íris','Página 47 — Poção do Sono Profundo (para quem pensa demais à noite)')+
  '<div class="ded" style="line-height:1.75">“Primeiro, <b>moa a raiz de valeriana</b> até virar pó de lua.<br>'+
  'Depois, junte a <b>lavanda</b> — o cheiro precisa chegar antes do sono.<br>'+
@@ -1510,9 +1875,11 @@ function openRecipeBook(){panelOpen=true;currentPanel='recipe';$('panel').classL
  'Sal de rio e gengibre são para outras dores. Não confunda.”</div>'+
  '<div class="sub">Ingredientes que você já tem: '+(S.ingredients.length?S.ingredients.map(i=>INGREDIENTS[i].name).join(', '):'nenhum ainda')+'.</div>'+
  '<button class="bigbtn gold" onclick="openPotion()">Ir ao Caldeirão</button>'+
+ '<button class="bigbtn" onclick="openPanel(\'map\')">Ver Marcadores dos Ingredientes no Mapa</button>'+
  '<button class="bigbtn" onclick="closePanel()">Fechar o Livro</button>';}
 let potionIng=[],potionSteps=[];
 function openPotion(){panelOpen=true;currentPanel='potion';$('panel').classList.add('open');
+ S.flags.potionKnown=true;autosave(true);
  potionIng=[];potionSteps=[];renderPotion();}
 function renderPotion(){const sh=$('sheet');
  const ingBtns=Object.keys(INGREDIENTS).map(id=>{
@@ -1529,10 +1896,12 @@ function renderPotion(){const sh=$('sheet');
  '<div class="seqbox" id="stepSeq">'+(potionSteps.length?potionSteps.join(' → '):'Nenhuma etapa ainda.')+'</div>'+
  '<div id="potionMsg" class="cauldron"></div>'+
  '<button class="bigbtn gold" id="btnBrew">Preparar a Poção</button>'+
+ (INGREDIENT_MARKERS.some(m=>!S.ingredients.includes(m.id))
+  ?'<button class="bigbtn" onclick="openPanel(\'map\')">Ver Onde Estão os Ingredientes no Mapa</button>':'')+
  '<button class="bigbtn" onclick="openRecipeBook()">Consultar o Livro de Receitas</button>'+
  '<button class="bigbtn" onclick="closePanel()">Afastar-se do Caldeirão</button>';
  sh.querySelectorAll('[data-ing]').forEach(b=>b.onclick=()=>{const id=b.dataset.ing;
-  if(!S.ingredients.includes(id)){$('potionMsg').textContent='Você ainda não coletou '+INGREDIENTS[id].name+'. Íris aponta para a porta com a colher.';sfx('bad');return;}
+  if(!S.ingredients.includes(id)){$('potionMsg').textContent='Você ainda não coletou '+INGREDIENTS[id].name+'. Íris aponta para a porta com a colher — o marcador está no seu mapa.';sfx('bad');return;}
   if(potionIng.length>=4)return;potionIng.push(id);sfx('bubble');renderPotionKeep();});
  sh.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{if(potionSteps.length>=4)return;
   potionSteps.push(b.dataset.step);sfx('bubble');renderPotionKeep();});
@@ -1816,6 +2185,7 @@ showTitle();updateObjective();
 if(isPhonePortrait())openGate(); /* celular em pé: recomenda deitar antes de começar */
 window.__game={get state(){return S;},get mode(){return mode;},get gateOpen(){return gateOpen;},
  IS_TOUCH,startGame,openPanel,addEvidence,talkNPC,gotoMap,startClimax,
+ startDetectiveAuto,askHint,formDeduction,connectableDeductions,
  player,objectiveText,DEDUCTIONS,EVIDENCE};
 requestAnimationFrame(loop);
 </script>
