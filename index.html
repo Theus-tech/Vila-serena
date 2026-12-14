@@ -4,13 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0e1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:,">
 <title>O Caso do Coração — Vila Serena</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1a;color:#f0e6d2;font-family:Georgia,'Times New Roman',serif}
-button{font-family:inherit;cursor:pointer;min-height:36px}
-#game{position:fixed;inset:0}
+:root{--ctl-scale:1;--joy-size:calc(clamp(96px,30vmin,142px)*var(--ctl-scale));--e-size:calc(clamp(66px,20vmin,90px)*var(--ctl-scale))}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#0b0e1a;color:#f0e6d2;font-family:Georgia,'Times New Roman',serif}
+button{font-family:inherit;cursor:pointer;min-height:36px;touch-action:manipulation}
+#game{position:fixed;inset:0;height:100%;height:100dvh;touch-action:none;-webkit-touch-callout:none}
 canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,3,10,.55) 100%);z-index:3}
 /* ---------- HUD ---------- */
@@ -44,7 +49,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
 /* ---------- Panels ---------- */
 .panel{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(4,4,12,.8);padding:14px}
 .panel.open{display:flex}
-.sheet{background:linear-gradient(165deg,#2a203e,#171126);border:1px solid #8a6d3b;border-radius:16px;width:min(920px,96vw);max-height:92dvh;overflow:auto;padding:22px 26px;box-shadow:0 24px 70px rgba(0,0,0,.8);position:relative}
+.sheet{background:linear-gradient(165deg,#2a203e,#171126);border:1px solid #8a6d3b;border-radius:16px;width:min(920px,96vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:22px 26px;box-shadow:0 24px 70px rgba(0,0,0,.8);position:relative}
 .sheet h2{margin:0 0 4px;font-size:27px;font-weight:normal;letter-spacing:.03em;color:#ffe9bb}
 .sheet .sub{color:#b7a8d9;font-style:italic;margin-bottom:16px;font-size:14.5px}
 .xbtn{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:#241a38;border:1px solid #8a6d3b;color:#ffe9bb;font-size:17px}
@@ -98,7 +103,7 @@ input[type=range]{width:100%;accent-color:#d9a441;height:36px}
 .evcard.done{opacity:.55;border-color:#7fae6d}
 .evcard .tm{font-family:monospace;font-weight:bold;color:#8a4a1f;white-space:nowrap}
 /* ---------- Title ---------- */
-#title{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,5,16,.25),rgba(5,5,16,.78) 78%);padding:20px;text-align:center}
+#title{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;touch-action:pan-y;background:linear-gradient(180deg,rgba(5,5,16,.25),rgba(5,5,16,.78) 78%);padding:20px;text-align:center}
 #title .over{letter-spacing:.42em;font-size:12px;color:#d9a441;font-family:Verdana,sans-serif;text-transform:uppercase}
 #title h1{font-size:clamp(42px,9vw,92px);margin:10px 0 2px;font-weight:normal;color:#fff3d6;text-shadow:0 4px 34px rgba(0,0,0,.85),0 0 70px rgba(217,164,65,.35);line-height:1.05}
 #title .tag{font-style:italic;color:#cfc3e8;font-size:clamp(15px,2.6vw,20px);margin-bottom:30px;text-shadow:0 2px 12px #000}
@@ -110,23 +115,119 @@ input[type=range]{width:100%;accent-color:#d9a441;height:36px}
 #climax canvas{position:absolute;inset:0;width:100%;height:100%}
 #climtext{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(7% + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(820px,92vw);text-align:center;font-size:clamp(20px,3.6vw,31px);line-height:1.55;color:#fff3d6;text-shadow:0 3px 18px #000;min-height:96px}
 #climhint{position:absolute;bottom:calc(3% + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);color:#8d7fb5;font-size:13px;font-family:Verdana,sans-serif;display:none}
-#ending{position:absolute;inset:0;z-index:32;display:none;flex-direction:column;align-items:center;justify-content:center;background:#07050c;text-align:center;padding:26px}
+#ending{position:absolute;inset:0;z-index:32;display:none;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;touch-action:pan-y;background:#07050c;text-align:center;padding:26px}
 #ending h1{font-size:clamp(52px,11vw,110px);font-weight:normal;letter-spacing:.28em;margin:0 0 22px;color:#fff3d6}
 #ending .msg{font-style:italic;font-size:clamp(17px,3vw,23px);color:#cfc3e8;max-width:640px;line-height:1.65}
 #ending .sign{margin-top:34px;color:#8d7fb5;font-size:14.5px}
 #ending .menu{margin-top:36px;width:min(320px,84vw)}
-/* touch */
-#touch{position:absolute;inset:0;z-index:6;pointer-events:none;display:none}
-#joy{position:absolute;left:22px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:124px;height:124px;border-radius:50%;background:rgba(20,14,36,.45);border:1px solid rgba(217,164,65,.55);pointer-events:auto;touch-action:none}
-#joystick{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(217,164,65,.75);transform:translate(-50%,-50%)}
-#btnE{position:absolute;right:24px;bottom:calc(46px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:78px;height:78px;border-radius:50%;background:rgba(58,44,85,.8);border:2px solid #d9a441;color:#ffe9bb;font-size:24px;pointer-events:auto;touch-action:none}
+/* ---------- touch: joystick flutuante + botão de ação ----------
+   Tamanhos em vmin: acompanham a menor dimensão da tela, então funcionam
+   em pé, deitado, em celular pequeno ou grande. --ctl-scale vem das
+   configurações (controles pequenos/médios/grandes). */
+#touch{position:absolute;inset:0;z-index:6;pointer-events:none;display:none;user-select:none;-webkit-user-select:none}
+#joyZone{position:absolute;left:0;top:0;width:46%;height:100%;pointer-events:auto;touch-action:none}
+body.swap-sides #joyZone{left:auto;right:0}
+#joy{position:absolute;left:calc(20px + env(safe-area-inset-left,0px));bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:var(--joy-size);height:var(--joy-size);border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(58,44,85,.34),rgba(20,14,36,.5) 72%);border:1.5px solid rgba(217,164,65,.55);pointer-events:none;transition:left .22s ease,top .22s ease,bottom .22s ease,opacity .2s}
+body.swap-sides #joy{left:auto;right:calc(20px + env(safe-area-inset-right,0px))}
+#joy::before{content:'';position:absolute;inset:17%;border-radius:50%;border:1px dashed rgba(217,164,65,.35)}
+#joy.floating{transition:opacity .2s;border-color:rgba(255,217,138,.9)}
+#joystick{position:absolute;left:50%;top:50%;width:44%;height:44%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffe9bb,#d9a441 58%,#8a6d3b);box-shadow:0 4px 14px rgba(0,0,0,.55);transform:translate(-50%,-50%)}
+#btnE{position:absolute;right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(38px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:var(--e-size);height:var(--e-size);border-radius:50%;background:radial-gradient(circle at 50% 38%,rgba(90,70,128,.92),rgba(42,31,64,.92) 75%);border:2px solid #d9a441;color:#ffe9bb;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.55);transition:opacity .2s,transform .12s}
+body.swap-sides #btnE{right:auto;left:calc(22px + env(safe-area-inset-left,0px))}
+#btnE span{font-size:calc(var(--e-size)*.34)}
+#btnE small{font-size:min(9.5px,calc(var(--e-size)*.12));letter-spacing:.08em;text-transform:uppercase;color:#d9c9a8;font-family:Verdana,sans-serif;margin-top:3px}
+#btnE:active{transform:scale(.94)}
+#btnE.ready{animation:epulse 1.15s ease-in-out infinite;border-color:#ffe9bb}
+@keyframes epulse{0%,100%{box-shadow:0 0 0 0 rgba(217,164,65,.55),0 6px 20px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 13px rgba(217,164,65,0),0 6px 20px rgba(0,0,0,.55)}}
+body.dlg-open #joy,body.dlg-open #btnE,body.panel-open #joy,body.panel-open #btnE{opacity:0;pointer-events:none}
+body.dlg-open #joyZone,body.panel-open #joyZone{pointer-events:none}
+/* botão de tela cheia (some quando já está em tela cheia) */
+#btnFullscreen{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:7;width:46px;height:46px;border-radius:50%;background:rgba(24,17,38,.82);border:1px solid #8a6d3b;color:#ffe9bb;font-size:19px;display:none;align-items:center;justify-content:center;touch-action:none}
+body.touch-device.fs-supported.mode-play:not(.is-fullscreen):not(.dlg-open):not(.panel-open) #btnFullscreen{display:flex}
+/* dica discreta ao voltar para o modo em pé */
+#rotateHint{position:absolute;left:12px;top:calc(118px + env(safe-area-inset-top,0px));z-index:7;max-width:60vw;background:rgba(14,12,26,.9);border:1px solid #8a6d3b;border-radius:999px;padding:7px 14px;font-size:12.5px;color:#ffe9bb;display:none;pointer-events:none}
+/* ---------- tela de recomendação: jogar deitado ---------- */
+#rotateGate{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(4,4,12,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:18px}
+#rotateGate.open{display:flex}
+.gatecard{width:min(430px,94vw);max-height:94dvh;overflow-y:auto;touch-action:pan-y;text-align:center;background:linear-gradient(165deg,rgba(42,32,62,.97),rgba(19,14,33,.97));border:1px solid #8a6d3b;border-radius:18px;padding:26px 24px 20px;box-shadow:0 24px 70px rgba(0,0,0,.85)}
+.gatecard .over{letter-spacing:.34em;font-size:10.5px;color:#d9a441;font-family:Verdana,sans-serif;text-transform:uppercase}
+.gatecard h2{margin:8px 0 6px;font-size:27px;font-weight:normal;color:#fff3d6;line-height:1.2}
+.gatecard p{margin:0 0 6px;color:#cfc3e8;font-size:15px;line-height:1.55}
+.gatephone{margin:14px auto 8px;width:104px;height:104px}
+.gatephone svg{width:100%;height:100%;overflow:visible}
+.gatephone .ph{transform-origin:50px 50px;animation:phrot 2.6s ease-in-out infinite}
+@keyframes phrot{0%,28%{transform:rotate(0deg)}58%,86%{transform:rotate(-90deg)}100%{transform:rotate(0deg)}}
+#gateNote{min-height:22px;font-size:13.5px;color:#ffd98a;font-style:italic;margin:8px 0 2px;line-height:1.45}
+.gatecard .bigbtn{min-height:52px}
+#btnGateCancel{background:none;border:none;color:#a99cc9;font-size:14px;padding:10px 14px;text-decoration:underline;text-underline-offset:3px}
+.controls .only-touch{display:none}
+body.touch-device .controls .only-touch{display:inline}
+body.touch-device .controls .only-keys{display:none}
+#hud{user-select:none;-webkit-user-select:none}
+/* ---------- ajustes por tamanho/orientação ---------- */
+@media (pointer:coarse){
+ .hbtn{min-height:42px}
+ .hbtn b{display:none}
+ .choice{min-height:48px}
+ textarea{font-size:16px}
+ input[type=range]{height:44px}
+ .xbtn{width:44px;height:44px}
+}
 @media (max-width:640px){
- #objective{max-width:58vw}#objective .txt{font-size:13.5px}
- .hbtn{padding:8px 9px;font-size:12px}
+ #objective{max-width:calc(100vw - 132px)}#objective .txt{font-size:13.5px}
+ #hudbtns{right:calc(10px + env(safe-area-inset-right,0px))}
+ .hbtn{padding:8px 11px;font-size:12.5px;min-width:82px;text-align:center}
  #dlgtext{font-size:16.5px;min-height:50px}#portrait{width:60px;height:60px;flex-basis:60px}
  .sheet{padding:18px 16px}.sheet h2{font-size:22px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+ #muralgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px}
  #locname{display:none}
- #prompt{bottom:calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px;max-width:92vw;white-space:normal;text-align:center}
+ #prompt{bottom:calc(var(--joy-size) + 62px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px;max-width:92vw;white-space:normal;text-align:center}
+}
+/* celular deitado: altura curta, largura de sobra.
+   HUD vira uma fileira no topo, diálogo e painéis encolhem. */
+@media (orientation:landscape) and (max-height:540px){
+ #objective{max-width:min(320px,40vw);padding:7px 11px}
+ #objective .txt{font-size:13px}
+ #locname{display:none}
+ #hudbtns{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:56vw;gap:6px}
+ .hbtn{padding:7px 10px;font-size:12.5px;min-width:0}
+ #prompt{bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px;max-width:48vw;white-space:normal;text-align:center}
+ #toast{top:12%}
+ #dlg{bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(820px,calc(100vw - 24px));padding:11px 16px 9px}
+ #portrait{width:54px;height:54px;flex-basis:54px}
+ #dlgtext{font-size:16px;min-height:42px;line-height:1.42}
+ .sheet{padding:15px 20px;max-height:95dvh}
+ .sheet h2{font-size:21px}.sheet .sub{margin-bottom:10px}
+ .bigbtn{padding:10px 16px;margin:7px 0;font-size:15.5px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+ #muralgrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 13px}
+ #muralwrap{min-height:0;padding:20px 14px}
+ .card canvas{width:42px;height:42px}
+ #title{padding:12px 20px}
+ #title .over{font-size:10.5px}
+ #title h1{font-size:clamp(34px,10.5vh,54px);margin:5px 0 0}
+ #title h1 br{display:none}
+ #title .tag{font-size:14px;margin-bottom:13px}
+ #title .menu{width:min(430px,80vw);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #title .menu .bigbtn{margin:0;padding:11px 10px;font-size:15px}
+ #title .menu .bigbtn.gold{grid-column:1/-1}
+ #title .controls{margin-top:11px;font-size:12px;line-height:1.5}
+ #climtext{font-size:clamp(18px,4.6vh,27px);min-height:64px;bottom:calc(11% + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #ending h1{font-size:clamp(40px,12vh,72px);margin-bottom:12px}
+ #ending .msg{font-size:16.5px}
+ #ending .sign{margin-top:16px}
+ #ending .menu{margin-top:18px;display:flex;gap:10px;width:min(520px,90vw)}
+ #ending .menu .bigbtn{margin:0}
+ .gatecard{padding:18px 22px 14px}
+ .gatephone{width:76px;height:76px;margin:8px auto 4px}
+ .gatecard h2{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){
+ .gatephone .ph{animation:none;transform:rotate(-90deg)}
+ #btnE.ready{animation:none}
+ #dlgnext{animation:none}
+ #joy{transition:none}
 }
 </style>
 </head>
@@ -139,17 +240,19 @@ input[type=range]{width:100%;accent-color:#d9a441;height:36px}
   <div id="objective"><div class="lab">Objetivo</div><div class="txt" id="objtxt">—</div></div>
   <div id="locname">Vila Serena</div>
   <div id="hudbtns">
-    <button class="hbtn" data-open="mural"><b>M</b>Mural</button>
-    <button class="hbtn" data-open="inv"><b>I</b>Evidências</button>
-    <button class="hbtn" data-open="diary"><b>J</b>Diário</button>
-    <button class="hbtn" data-open="map"><b>Tab</b>Mapa</button>
-    <button class="hbtn" data-open="pause"><b>Esc</b>Menu</button>
+    <button class="hbtn" data-open="mural"><b aria-hidden="true">M</b>Mural</button>
+    <button class="hbtn" data-open="inv"><b aria-hidden="true">I</b>Evidências</button>
+    <button class="hbtn" data-open="diary"><b aria-hidden="true">J</b>Diário</button>
+    <button class="hbtn" data-open="map"><b aria-hidden="true">Tab</b>Mapa</button>
+    <button class="hbtn" data-open="pause"><b aria-hidden="true">Esc</b>Menu</button>
   </div>
   <div id="prompt"></div>
   <div id="toast"><div class="t1" id="toast1"></div><div class="t2" id="toast2"></div><div class="t3" id="toast3"></div></div>
 </div>
 
-<div id="touch"><div id="joy"><div id="joystick"></div></div><button id="btnE">E</button></div>
+<div id="touch"><div id="joyZone"></div><div id="joy"><div id="joystick"></div></div><button id="btnE" aria-label="Interagir"><span>E</span><small>interagir</small></button></div>
+<button id="btnFullscreen" aria-label="Entrar em tela cheia" title="Tela cheia">⛶</button>
+<div id="rotateHint">↻ Deitado você vê mais da cidade — e a barra do navegador some.</div>
 
 <div id="dlg">
   <div class="row"><canvas id="portrait" width="84" height="84"></canvas>
@@ -161,17 +264,40 @@ input[type=range]{width:100%;accent-color:#d9a441;height:36px}
 
 <div id="title">
   <div class="over">Vila Serena · Noite da Festa das Lanternas</div>
-  <h1>O Caso<br>do Coração</h1>
+  <h1>O Caso <br>do Coração</h1>
   <div class="tag">O Coração de Vidro desapareceu. Sem arrombamento. Sem testemunhas.<br>Uma página inteira do Livro de Registros foi arrancada.</div>
   <div class="menu">
     <button class="bigbtn gold" id="btnNew">Novo Jogo</button>
     <button class="bigbtn" id="btnContinue">Continuar Investigação</button>
     <button class="bigbtn" id="btnSettings">Configurações</button>
   </div>
-  <div class="controls"><b>W A S D</b> mover &nbsp; <b>E</b> interagir &nbsp; <b>M</b> mural &nbsp; <b>I</b> evidências &nbsp; <b>J</b> diário &nbsp; <b>Esc</b> menu<br>No celular: joystick e botão E na tela.</div>
+  <div class="controls"><span class="only-keys"><b>W A S D</b> mover &nbsp; <b>E</b> interagir &nbsp; <b>M</b> mural &nbsp; <b>I</b> evidências &nbsp; <b>J</b> diário &nbsp; <b>Esc</b> menu</span><span class="only-touch">Joystick onde seu polegar pousar, botão <b>E</b> para interagir.<br>Deitado e em tela cheia, Vila Serena cabe inteira no olhar.</span></div>
 </div>
 
 <div id="climax"><canvas id="climcv"></canvas><div id="climtext"></div><div id="climhint">clique / E para continuar</div></div>
+
+<div id="rotateGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gatecard">
+    <div class="over">O Caso do Coração</div>
+    <h2 id="gateTitle">Deitado fica muito melhor</h2>
+    <div class="gatephone" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none">
+      <path d="M78 22a34 34 0 0 1 8 20" stroke="#8a6d3b" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 6"/>
+      <path d="M22 78a34 34 0 0 1-8-20" stroke="#8a6d3b" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 6"/>
+      <g class="ph">
+        <rect x="34" y="14" width="32" height="72" rx="7" fill="#1d1530" stroke="#d9a441" stroke-width="2.6"/>
+        <rect x="39" y="22" width="22" height="50" rx="3" fill="#2c4055"/>
+        <circle cx="50" cy="38" r="5" fill="#ffe9bb"/>
+        <path d="M39 72l8-14 6 8 4-5 4 11z" fill="#1e3a2e"/>
+        <circle cx="50" cy="79" r="2.4" fill="#d9a441"/>
+      </g>
+    </svg></div>
+    <p>Vila Serena foi desenhada para a tela deitada: você enxerga mais da cidade, os controles ficam sob os polegares e o jogo entra em <b>tela cheia</b>, sem a barra do navegador.</p>
+    <div id="gateNote" aria-live="polite"></div>
+    <button class="bigbtn gold" id="btnGateLandscape">Jogar deitado em tela cheia</button>
+    <button class="bigbtn" id="btnGatePortrait">Jogar em pé mesmo assim</button>
+    <button id="btnGateCancel">Agora não</button>
+  </div>
+</div>
 
 <div id="ending">
   <h1>FIM.</h1>
@@ -189,11 +315,18 @@ input[type=range]{width:100%;accent-color:#d9a441;height:36px}
    mural de deduções · puzzles · alquimia · save · áudio · clímax
    ================================================================ */
 const $=id=>document.getElementById(id);
+const escHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h);}
 const TILE=36;
+/* celular/tablet de toque (ponteiro impreciso). Mouse em tela pequena não conta. */
+const IS_TOUCH=(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||
+ (('ontouchstart' in window)&&Math.min(screen.width,screen.height)<=820);
+const FS_SUPPORTED=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+if(IS_TOUCH)document.body.classList.add('touch-device');
+if(FS_SUPPORTED)document.body.classList.add('fs-supported');
 
 /* ---------------- DADOS: evidências ---------------- */
 const EVIDENCE={
@@ -249,9 +382,14 @@ function freshState(){return{v:1,started:false,finished:false,map:'town',px:39,p
  evidence:[],deductions:[],connections:[],ingredients:[],items:[],flags:{},talked:{},diary:[],
  lanternSeq:[],reconStep:0,playSeconds:0};}
 let S=freshState();
-let settings={volume:.8,textSpeed:28,muted:false};
+let settings={volume:.8,textSpeed:28,muted:false,controlSize:1,swapSides:false};
 try{const st=JSON.parse(localStorage.getItem(SET_KEY));if(st&&typeof st==='object')settings=Object.assign(settings,st);}catch(e){}
 settings.volume=clamp(isFinite(settings.volume)?settings.volume:.8,0,1);settings.textSpeed=clamp(isFinite(settings.textSpeed)?settings.textSpeed:28,6,44);settings.muted=!!settings.muted;
+if(![.85,1,1.18].includes(settings.controlSize))settings.controlSize=1;
+settings.swapSides=!!settings.swapSides;
+function applyControlSettings(){document.documentElement.style.setProperty('--ctl-scale',settings.controlSize);
+ document.body.classList.toggle('swap-sides',settings.swapSides);}
+applyControlSettings();
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings));}catch(e){}}
 function validSave(d){return d&&d.v===1&&typeof d.map==='string'&&Array.isArray(d.evidence)&&d.flags&&typeof d.flags==='object';}
 function normalizeSave(d){if(!validSave(d))return null;const s=Object.assign(freshState(),d);
@@ -280,7 +418,7 @@ function toast(t1,t2,t3){$('toast1').textContent=t1;$('toast2').textContent=t2;$
  const el=$('toast');el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),3400);}
 function addEvidence(id){if(hasEvidence(id))return false;S.evidence.push(id);const e=EVIDENCE[id];
  addDiary('Evidência encontrada: '+e.name+' ('+e.where+').');sfx('evidence');
- toast('Evidência encontrada',e.name,e.where+' · pressione I para examinar');updateObjective();autosave(true);return true;}
+ toast('Evidência encontrada',e.name,e.where+(IS_TOUCH?' · toque em Evidências para examinar':' · pressione I para examinar'));updateObjective();autosave(true);return true;}
 function addIngredient(id){if(S.ingredients.includes(id))return false;S.ingredients.push(id);
  toast('Ingrediente coletado',INGREDIENTS[id].name,INGREDIENTS[id].desc);sfx('pickup');addDiary('Ingrediente coletado: '+INGREDIENTS[id].name+'.');autosave(true);return true;}
 function setFlag(k,v){S.flags[k]=v===undefined?true:v;updateObjective();autosave(true);}
@@ -488,10 +626,28 @@ function buildInteriors(){
 buildTown();buildInteriors();
 /* ---------------- RENDERIZAÇÃO ---------------- */
 const cv=$('cv'),ctx=cv.getContext('2d');
-let VW=0,VH=0,DPR=1;
-function resize(){DPR=Math.min(window.devicePixelRatio||1,1.25);VW=window.innerWidth;VH=window.innerHeight;
- cv.width=VW*DPR;cv.height=VH*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
-window.addEventListener('resize',resize);resize();
+let VW=0,VH=0,DPR=1,VIEW_SCALE=1,LW=0,LH=0,needsRender=true;
+/* VW/VH = pixels CSS visíveis (visualViewport acompanha a barra do navegador
+   aparecendo/sumindo e a rotação). LW/LH = tamanho lógico do mundo na tela:
+   em telas pequenas afastamos um pouco a câmera para caber mais cidade,
+   em vez de mostrar o mesmo zoom de um monitor. */
+function resize(){DPR=Math.min(window.devicePixelRatio||1,1.25);
+ const vv=window.visualViewport;
+ VW=Math.round(vv?vv.width:window.innerWidth);VH=Math.round(vv?vv.height:window.innerHeight);
+ if(VW<=980||VH<=560)VIEW_SCALE=VW<VH?clamp(VW/470,.72,.95):clamp(VH/430,.78,1);
+ else VIEW_SCALE=1;
+ LW=VW/VIEW_SCALE;LH=VH/VIEW_SCALE;
+ cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
+ ctx.setTransform(DPR*VIEW_SCALE,0,0,DPR*VIEW_SCALE,0,0);
+ needsRender=true;}
+let resizeQueued=false;
+function queueResize(){if(resizeQueued)return;resizeQueued=true;
+ requestAnimationFrame(()=>{resizeQueued=false;resize();});}
+window.addEventListener('resize',queueResize);
+window.addEventListener('orientationchange',()=>{queueResize();setTimeout(queueResize,250);});
+if(window.visualViewport){visualViewport.addEventListener('resize',queueResize);}
+document.addEventListener('fullscreenchange',queueResize);
+resize();
 let curMapId='town',mode='title'; /* title | play | climax | ending */
 const player={x:39*TILE,y:33*TILE,dir:'down',phase:0,moving:false,speed:185};
 const cam={x:player.x,y:player.y,shake:0};
@@ -612,7 +768,7 @@ function groundCanvas(m){if(!groundCache[m.id]){const c=document.createElement('
  c.width=m.w*TILE;c.height=m.h*TILE;drawGroundTo(c.getContext('2d'),m);groundCache[m.id]=c;}
  return groundCache[m.id];}
 function drawBuilding(b,ox,oy){const x=b.x*TILE-ox,y=b.y*TILE-oy,w=b.w*TILE,h=b.h*TILE;
- if(x+w<-80||y+h<-80||x>VW+80||y>VH+80)return;
+ if(x+w<-80||y+h<-80||x>LW+80||y>LH+80)return;
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+w/2,y+h+8,w*.52,14,0,0,7);ctx.fill();
  R(ctx,x,y+h*.34,w,h*.66,b.wall);
  for(let i=0;i<Math.floor(w/26);i++)R(ctx,x+i*26+4,y+h*.34,2,h*.66,'rgba(0,0,0,.07)');
@@ -641,7 +797,7 @@ function drawBuilding(b,ox,oy){const x=b.x*TILE-ox,y=b.y*TILE-oy,w=b.w*TILE,h=b.
  ctx.font='bold 13px Georgia';const tw=ctx.measureText(b.name).width+22;
  R(ctx,x+w/2-tw/2,y+h*.4,tw,22,'rgba(24,17,34,.92)');ctx.strokeStyle='#8a6d3b';ctx.lineWidth=1.4;ctx.strokeRect(x+w/2-tw/2,y+h*.4,tw,22);
  ctx.fillStyle='#ffe9bb';ctx.textAlign='center';ctx.fillText(b.name,x+w/2,y+h*.4+15);}
-function drawTree(t,ox,oy){const x=t.x*TILE-ox,y=t.y*TILE-oy,s=t.s;if(x<-90||y<-120||x>VW+90||y>VH+60)return;
+function drawTree(t,ox,oy){const x=t.x*TILE-ox,y=t.y*TILE-oy,s=t.s;if(x<-90||y<-120||x>LW+90||y>LH+60)return;
  const sway=Math.sin(timeNow*1.3+t.x*2+t.y)*2.4;
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+14,y+34*s,26*s,7*s,0,0,7);ctx.fill();
  R(ctx,x+9*s,y+8*s,9*s,28*s,'#3c2a1a');
@@ -655,7 +811,7 @@ function drawLamp(x,y,color,big){const flick=.9+Math.sin(timeNow*9+x)*0.06+Math.
  R(ctx,x-2.4,y,4.8,34,'#22202e');R(ctx,x-8,y-16,16,18,'#2c2c38');R(ctx,x-5.5,y-13,11,12,color||'#ffd98a');
  circ(ctx,x,y-7,3.6,'#fff6dd');R(ctx,x-9,y-19,18,4,'#1a1826');}
 function drawDecor(d,ox,oy){const x=d.x*TILE-ox,y=d.y*TILE-oy,w=(d.w||1)*TILE,h=(d.h||1)*TILE;
- if(x+w<-70||y+h<-70||x>VW+70||y>VH+70)return;const t=d.type;
+ if(x+w<-70||y+h<-70||x>LW+70||y>LH+70)return;const t=d.type;
  if(t==='rug'){R(ctx,x,y,w,h,'#5c2e3e');R(ctx,x+7,y+7,w-14,h-14,'#6e3850');R(ctx,x+16,y+16,w-32,h-32,'#5c2e3e');
   ctx.strokeStyle='#d9a441';ctx.lineWidth=1.6;ctx.strokeRect(x+11,y+11,w-22,h-22);}
  else if(t==='flowers'){for(let i=0;i<16;i++){const fx=x+hash(d.x,i)*w,fy=y+hash(i,d.y)*h;
@@ -772,17 +928,18 @@ function drawDecor(d,ox,oy){const x=d.x*TILE-ox,y=d.y*TILE-oy,w=(d.w||1)*TILE,h=
  else if(t==='seqlantern'){drawLamp(x+w/2,y+h-6,d.color,true);}
 }
 function renderWorld(dt){const m=MAPS[curMapId];
+ ctx.setTransform(DPR*VIEW_SCALE,0,0,DPR*VIEW_SCALE,0,0);needsRender=false;
  /* câmera */
  let tx=player.x,ty=player.y;
  if(mode==='title'){tx=38.5*TILE+Math.sin(timeNow*.07)*130;ty=27.5*TILE+Math.cos(timeNow*.05)*80;}
  cam.x=lerp(cam.x,tx,1-Math.pow(.0015,dt));cam.y=lerp(cam.y,ty,1-Math.pow(.0015,dt));
  const mw=m.w*TILE,mh=m.h*TILE;
- const cx=mw<=VW?mw/2:clamp(cam.x,VW/2,mw-VW/2),cy=mh<=VH?mh/2:clamp(cam.y,VH/2,mh-VH/2);
- let ox=cx-VW/2,oy=cy-VH/2;
+ const cx=mw<=LW?mw/2:clamp(cam.x,LW/2,mw-LW/2),cy=mh<=LH?mh/2:clamp(cam.y,LH/2,mh-LH/2);
+ let ox=cx-LW/2,oy=cy-LH/2;
  if(cam.shake>0){ox+=(Math.random()-.5)*cam.shake;oy+=(Math.random()-.5)*cam.shake;cam.shake*=.88;if(cam.shake<.4)cam.shake=0;}
- ctx.fillStyle=m.theme==='town'?'#16241c':'#100c18';ctx.fillRect(0,0,VW,VH);
+ ctx.fillStyle=m.theme==='town'?'#16241c':'#100c18';ctx.fillRect(0,0,LW,LH);
  {const gc=groundCanvas(m),sx=Math.max(0,ox),sy=Math.max(0,oy),
-  ex=Math.min(mw,ox+VW),ey=Math.min(mh,oy+VH);
+  ex=Math.min(mw,ox+LW),ey=Math.min(mh,oy+LH);
   if(ex>sx&&ey>sy)ctx.drawImage(gc,sx,sy,ex-sx,ey-sy,sx-ox,sy-oy,ex-sx,ey-sy);}
  if(m.theme!=='town'){/* parede superior */
   R(ctx,-ox,-oy,mw,2.2*TILE,m.wall);
@@ -794,7 +951,7 @@ function renderWorld(dt){const m=MAPS[curMapId];
  m.buildings.forEach(b=>drawBuilding(b,ox,oy));
  /* entidades ordenadas por Y */
  const ents=[];
- const inView=(x,y,pad)=>x>ox-pad&&x<ox+VW+pad&&y>oy-pad&&y<oy+VH+pad;
+ const inView=(x,y,pad)=>x>ox-pad&&x<ox+LW+pad&&y>oy-pad&&y<oy+LH+pad;
  m.decors.filter(d=>!flat.includes(d.type)&&inView(d.x*TILE,d.y*TILE,220)).forEach(d=>ents.push({y:(d.y+(d.h||1))*TILE,f:()=>drawDecor(d,ox,oy)}));
  m.trees.forEach(t=>{if(inView(t.x*TILE,t.y*TILE,180))ents.push({y:(t.y+1.1)*TILE,f:()=>drawTree(t,ox,oy)});});
  m.lamps.forEach(l=>{if(inView(l.x*TILE,l.y*TILE,180))ents.push({y:(l.y+1)*TILE,f:()=>drawLamp(l.x*TILE-ox,l.y*TILE-oy)});});
@@ -813,17 +970,17 @@ function renderWorld(dt){const m=MAPS[curMapId];
   ctx.fillStyle='#ffe9bb';ctx.font='bold 14px Verdana';ctx.textAlign='center';ctx.fillText('E',ix,iy+5);}
  /* atmosfera: noite, névoa, chuva, vaga-lumes */
  ctx.fillStyle=m.theme==='town'?'rgba(16,18,48,.20)':m.theme==='basement'?'rgba(8,6,20,.34)':'rgba(20,14,40,.13)';
- ctx.fillRect(0,0,VW,VH);
+ ctx.fillRect(0,0,LW,LH);
  if(m.theme==='town'){
-  for(let i=0;i<4;i++){const fy=((i*197+timeNow*9)%(VH+160))-80;
-   ctx.drawImage(fogSprite(),0,fy-46,VW,92);}
+  for(let i=0;i<4;i++){const fy=((i*197+timeNow*9)%(LH+160))-80;
+   ctx.drawImage(fogSprite(),0,fy-46,LW,92);}
   ctx.strokeStyle='rgba(180,205,255,.4)';ctx.lineWidth=1.3;ctx.beginPath();
   rain.forEach(r=>{r.y+=dt*r.s*.85;r.x+=dt*.06;if(r.y>1.05){r.y=-.05;r.x=Math.random();}
-   const rx=r.x*VW,ry=r.y*VH;ctx.moveTo(rx,ry);ctx.lineTo(rx-4,ry+13);});ctx.stroke();
-  fireflies.forEach(f=>{const fx=((f.x+Math.sin(timeNow*.3+f.p)*.02)%1)*VW,fy=((f.y+Math.cos(timeNow*.24+f.p)*.02)%1)*VH;
+   const rx=r.x*LW,ry=r.y*LH;ctx.moveTo(rx,ry);ctx.lineTo(rx-4,ry+13);});ctx.stroke();
+  fireflies.forEach(f=>{const fx=((f.x+Math.sin(timeNow*.3+f.p)*.02)%1)*LW,fy=((f.y+Math.cos(timeNow*.24+f.p)*.02)%1)*LH;
    const a=.25+.6*Math.abs(Math.sin(timeNow*1.8+f.p));circ(ctx,fx,fy,2,'rgba(255,230,150,'+a+')');});
  }else if(m.theme==='basement'){
-  for(let i=0;i<36;i++){const px=(hash(i,3)+Math.sin(timeNow*.2+i)*.01)*VW,py=((hash(3,i)+timeNow*.008)%1)*VH;
+  for(let i=0;i<36;i++){const px=(hash(i,3)+Math.sin(timeNow*.2+i)*.01)*LW,py=((hash(3,i)+timeNow*.008)%1)*LH;
    circ(ctx,px,py,1.6,'rgba(220,210,240,.35)');}}
 }
 /* ---------------- INPUT / MOVIMENTO / COLISÃO ---------------- */
@@ -861,7 +1018,9 @@ function updatePlayer(dt){if(mode!=='play'||dlgOpen||panelOpen){player.moving=fa
  player.moving=len>.12;
  if(player.moving){dx/=Math.max(1,len);dy/=Math.max(1,len);
   player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
-  const sp=player.speed*dt;
+  /* joystick analógico: empurrar até a borda faz o detetive apertar o passo */
+  const joyMag=Math.hypot(joyVec.x,joyVec.y);
+  const sp=player.speed*(joyMag>.93?1.22:1)*dt;
   if(!collides(player.x+dx*sp,player.y))player.x+=dx*sp;
   if(!collides(player.x,player.y+dy*sp))player.y+=dy*sp;
   player.phase+=dt*11;stepTimer-=dt;
@@ -907,19 +1066,35 @@ function gotoMap(id,tx,ty){curMapId=id;player.x=tx*TILE;player.y=ty*TILE;warpCoo
  if(!S.flags['visited_'+id]){S.flags['visited_'+id]=true;addDiary('Local visitado: '+MAPS[id].name+'.');}
  autosave(true);updateObjective();}
 function tryInteract(){if(currentInteract&&currentInteract.fn){initAudio();currentInteract.fn();}}
-/* joystick */
-(function(){const joy=$('joy'),stick=$('joystick');let active=false;
- function set(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
-  const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}
-  joyVec.x=dx;joyVec.y=dy;stick.style.transform='translate(calc(-50% + '+(dx*36)+'px),calc(-50% + '+(dy*36)+'px))';}
- joy.addEventListener('pointerdown',e=>{active=true;joy.setPointerCapture(e.pointerId);set(e);initAudio();e.preventDefault();});
- joy.addEventListener('pointermove',e=>{if(active)set(e);});
- const end=()=>{active=false;joyVec.x=0;joyVec.y=0;stick.style.transform='translate(-50%,-50%)';};
- joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
+/* joystick flutuante: nasce onde o polegar pousa no lado do joystick,
+   com zona morta e velocidade analógica. Volta para casa ao soltar. */
+(function(){const joy=$('joy'),stick=$('joystick'),zone=$('joyZone');
+ let activeId=null,cx=0,cy=0,radius=60;
+ function place(x,y){radius=joy.offsetWidth/2;
+  cx=clamp(x,radius+6,VW-radius-6);cy=clamp(y,radius+70,VH-radius-10);
+  joy.style.left=(cx-radius)+'px';joy.style.top=(cy-radius)+'px';
+  joy.style.right='auto';joy.style.bottom='auto';}
+ function setVec(e){let dx=(e.clientX-cx)/radius,dy=(e.clientY-cy)/radius;
+  const l=Math.hypot(dx,dy),dead=.16;
+  if(l<=dead){joyVec.x=0;joyVec.y=0;}
+  else{const mag=Math.min(1,(l-dead)/(1-dead));joyVec.x=dx/l*mag;joyVec.y=dy/l*mag;}
+  const off=radius*.4;
+  stick.style.transform='translate(calc(-50% + '+(joyVec.x*off)+'px),calc(-50% + '+(joyVec.y*off)+'px))';}
+ zone.addEventListener('pointerdown',e=>{
+  if(activeId!==null||mode!=='play'||dlgOpen||panelOpen)return;
+  activeId=e.pointerId;try{zone.setPointerCapture(e.pointerId);}catch(err){}
+  joy.classList.add('floating');place(e.clientX,e.clientY);setVec(e);
+  initAudio();e.preventDefault();});
+ zone.addEventListener('pointermove',e=>{if(e.pointerId===activeId)setVec(e);});
+ const end=e=>{if(e.pointerId!==activeId)return;activeId=null;
+  joyVec.x=0;joyVec.y=0;stick.style.transform='translate(-50%,-50%)';
+  joy.classList.remove('floating');
+  joy.style.left='';joy.style.top='';joy.style.right='';joy.style.bottom='';};
+ zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);
  $('btnE').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();
-  if(mode==='climax')climaxAdvance();else if(dlgOpen)advanceDialogue();else tryInteract();});
- if('ontouchstart' in window)$('touch').style.display='block';
+  if(mode==='climax')climaxAdvance();
+  else if(dlgOpen)advanceDialogue();
+  else{if(currentInteract&&navigator.vibrate)navigator.vibrate(12);tryInteract();}});
 })();
 /* ---------------- DIÁLOGO ---------------- */
 let dlgQueue=[],dlgIdx=0,dlgCallback=null,typeTimer=null,dlgFull='',dlgShown=0,dlgChoosing=false;
@@ -951,6 +1126,7 @@ function advanceDialogue(){if(dlgChoosing)return;
 function endDialogue(){dlgOpen=false;$('dlg').style.display='none';clearInterval(typeTimer);
  const cb=dlgCallback;dlgCallback=null;if(cb)cb();updateObjective();autosave(true);}
 $('dlg').addEventListener('click',()=>{initAudio();advanceDialogue();});
+if(IS_TOUCH)$('dlgnext').textContent='toque para continuar ▾';
 /* ---------------- OBJETIVOS / PROGRESSÃO ---------------- */
 function objectiveText(){const f=S.flags;
  if(S.finished)return 'Caso encerrado.';
@@ -972,10 +1148,10 @@ function objectiveText(){const f=S.flags;
  if(need.length)return 'Colete os ingredientes da poção do sono: '+need.map(i=>INGREDIENTS[i].name).join(', ')+'. (Receita no livro da Íris.)';
  if(!f.potionMade)return 'Prepare a poção do sono no caldeirão da Íris, seguindo o livro de receitas.';
  if(!hasEvidence('chave'))return 'Leve a poção do sono para Helena, no Arquivo.';
- if(!hasDeduction(4))return 'Abra o Mural (M) e conecte a Fita Vermelha à Chave de Latão.';
+ if(!hasDeduction(4))return 'Abra o Mural'+(IS_TOUCH?'':' (M)')+' e conecte a Fita Vermelha à Chave de Latão.';
  if(!hasEvidence('carta'))return 'Desça ao porão do Arquivo pelo alçapão e abra a caixa de madeira.';
- if(coreDeductions()<5)return 'No Mural (M), conecte as evidências e forme as 5 deduções centrais. ('+coreDeductions()+'/5)';
- return 'O mural está completo. Abra-o (M) e selecione DESVENDAR ENIGMA.';}
+ if(coreDeductions()<5)return 'No Mural'+(IS_TOUCH?'':' (M)')+', conecte as evidências e forme as 5 deduções centrais. ('+coreDeductions()+'/5)';
+ return 'O mural está completo. Abra-o'+(IS_TOUCH?'':' (M)')+' e selecione DESVENDAR ENIGMA.';}
 function updateObjective(){$('objtxt').textContent=objectiveText();}
 /* ---------------- EXAMES DO MUNDO ---------------- */
 function collectIngredient(id,text){if(S.ingredients.includes(id)){say('detective',['Já coletei '+INGREDIENTS[id].name+' suficiente. Íris diz que alquimia também é saber parar.']);return;}
@@ -1192,10 +1368,10 @@ function paintIcons(root){root.querySelectorAll('canvas[data-icon]').forEach(c=>
 function renderDiary(){const sh=$('sheet');
  let h=sheetHead('Diário do Detetive','Acontecimentos, depoimentos e hipóteses. Objetivo atual: '+objectiveText());
  h+='<div class="diarysec"><h3>Registro da investigação</h3>';
- h+=S.diary.length?'<ul>'+S.diary.map(d=>'<li>'+d+'</li>').join('')+'</ul>':'<div class="empty">Página em branco. Por enquanto.</div>';
+ h+=S.diary.length?'<ul>'+S.diary.map(d=>'<li>'+escHtml(d)+'</li>').join('')+'</ul>':'<div class="empty">Página em branco. Por enquanto.</div>';
  h+='</div><div class="diarysec"><h3>Deduções do mural ('+coreDeductions()+'/5 centrais)</h3>';
  h+=S.deductions.length?S.deductions.map(i=>'<div class="ded"><b>'+DEDUCTIONS[i].title+'</b> — '+DEDUCTIONS[i].text+'</div>').join(''):
-   '<div class="empty">Nenhuma dedução ainda. Conecte evidências no mural (M).</div>';
+   '<div class="empty">Nenhuma dedução ainda. Conecte evidências no mural.</div>';
  h+='</div><div class="diarysec"><h3>Moradores conhecidos</h3>';
  const known=Object.keys(S.talked);
  h+=known.length?known.map(id=>'<div class="suspect"><canvas width="64" height="64" data-portrait="'+id+'"></canvas><div><div class="sn">'+NPCS[id].name+'</div><div class="sd">'+NPCS[id].role+' — '+NPCS[id].desc+'</div></div></div>').join(''):
@@ -1290,7 +1466,10 @@ function renderSettings(fromPause){currentPanel='settings';panelOpen=true;$('pan
  '<label class="sl">Velocidade do texto dos diálogos</label>'+
  '<input type="range" id="setTxt" min="6" max="44" value="'+settings.textSpeed+'">'+
  '<button class="bigbtn" id="btnMute">'+(settings.muted?'Ativar Som':'Silenciar')+'</button>'+
- '<button class="bigbtn" id="btnFull">Tela Cheia</button>'+
+ '<button class="bigbtn" id="btnFull">'+(document.fullscreenElement?'Sair da Tela Cheia':'Tela Cheia')+'</button>'+
+ '<label class="sl">Controles no celular</label>'+
+ '<button class="bigbtn" id="btnCtlSize">Tamanho dos controles: '+({0.85:'Pequenos',1:'Médios',1.18:'Grandes'})[settings.controlSize]+'</button>'+
+ '<button class="bigbtn" id="btnSwapSides">'+(settings.swapSides?'Joystick à direita (canhoto)':'Joystick à esquerda')+'</button>'+
  '<label class="sl">Exportar progresso (copie o código)</label>'+
  '<textarea id="exportCode" readonly>'+(function(){const sv=loadSave();return sv?btoa(unescape(encodeURIComponent(JSON.stringify(sv)))):'Sem progresso salvo ainda.';})()+'</textarea>'+
  '<label class="sl">Importar progresso (cole um código)</label>'+
@@ -1300,8 +1479,15 @@ function renderSettings(fromPause){currentPanel='settings';panelOpen=true;$('pan
  $('setVol').oninput=e=>{settings.volume=e.target.value/100;settings.muted=false;applyVolume();initAudio();sfx('talk');};
  $('setTxt').oninput=e=>{settings.textSpeed=+e.target.value;saveSettings();};
  $('btnMute').onclick=()=>{settings.muted=!settings.muted;applyVolume();renderSettings(fromPause);};
- $('btnFull').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();
-  else document.documentElement.requestFullscreen();}catch(e){}};
+ $('btnFull').onclick=()=>{initAudio();
+  if(document.fullscreenElement){try{document.exitFullscreen();}catch(e){}}
+  else enterFullscreen(isPhone()&&!portraitChoice&&!gateCancelled);
+  setTimeout(()=>renderSettings(fromPause),450);};
+ $('btnCtlSize').onclick=()=>{const sizes=[.85,1,1.18];
+  settings.controlSize=sizes[(sizes.indexOf(settings.controlSize)+1)%sizes.length];
+  applyControlSettings();saveSettings();sfx('talk');renderSettings(fromPause);};
+ $('btnSwapSides').onclick=()=>{settings.swapSides=!settings.swapSides;
+  applyControlSettings();saveSettings();sfx('talk');renderSettings(fromPause);};
  $('btnImport').onclick=()=>{try{
    const code=$('importCode').value.replace(/\s+/g,'');
    if(!code)throw 0;
@@ -1435,7 +1621,7 @@ const CLIM_LINES=[
  {stage:5,text:'O culpado por roubar o coração do Matheus…',wait:3600},
  {stage:6,text:'É VOCÊ.',wait:3000}];
 function startClimax(){mode='climax';climStage=0;climT=0;climWalk=0;shotT=0;
- $('hud').style.display='none';$('touch').style.display='none';
+ $('hud').style.display='none';
  $('climax').style.display='block';setMusic('climax');sfx('deduce');
  climShow(0);}
 let climIdx=0;
@@ -1446,6 +1632,8 @@ function climShow(i){climIdx=i;const L=CLIM_LINES[i];if(!L){climaxShot();return;
   if(shown>=L.text.length)clearInterval(climShow._t);},26);
  $('climhint').style.display='block';
  clearTimeout(climAuto);climAuto=setTimeout(()=>climShow(i+1),L.wait+1400);}
+$('climax').addEventListener('pointerdown',()=>{initAudio();if(mode==='climax')climaxAdvance();});
+if(IS_TOUCH)$('climhint').textContent='toque para continuar';
 function climaxAdvance(){const L=CLIM_LINES[climIdx];if(!L)return;
  if($('climtext').textContent.length<L.text.length){clearInterval(climShow._t);
   $('climtext').textContent=L.text;return;}
@@ -1465,13 +1653,14 @@ function renderClimax(dt){const c=$('climcv'),g=c.getContext('2d');
  g.fillStyle=grad;g.fillRect(0,0,VW,VH);
  /* mural ao fundo, esmaecendo */
  if(climStage<7){g.globalAlpha=.55*(1-dark*.75);
-  R(g,VW/2-300,VH*.12,600,330,'#3a2a1c');g.strokeStyle='#1d130a';g.lineWidth=8;g.strokeRect(VW/2-300,VH*.12,600,330);
-  const pts=S.evidence.slice(0,10).map((id,i)=>[VW/2-250+(i%5)*122,VH*.12+52+Math.floor(i/5)*150]);
+  const bw=Math.min(600,VW*.94),bh=Math.min(330,VH*.46),bs=bw/600,by0=Math.max(14,VH*.1);
+  R(g,VW/2-bw/2,by0,bw,bh,'#3a2a1c');g.strokeStyle='#1d130a';g.lineWidth=8;g.strokeRect(VW/2-bw/2,by0,bw,bh);
+  const pts=S.evidence.slice(0,10).map((id,i)=>[VW/2-250*bs+(i%5)*122*bs,by0+52*(bh/330)+Math.floor(i/5)*150*(bh/330)]);
   g.strokeStyle='rgba(217,74,90,.9)';g.lineWidth=2;
   S.connections.forEach(p=>{const ia=S.evidence.indexOf(p[0]),ib=S.evidence.indexOf(p[1]);
    if(pts[ia]&&pts[ib]){g.beginPath();g.moveTo(pts[ia][0],pts[ia][1]);g.lineTo(pts[ib][0],pts[ib][1]);g.stroke();}});
-  pts.forEach((p,i)=>{R(g,p[0]-42,p[1]-34,84,104,'#f3e7c9');circ(g,p[0],p[1]-36,6,'#d94a5a');
-   drawIcon(g,EVIDENCE[S.evidence[i]].icon,p[0],p[1]+8,1.15);});
+  pts.forEach((p,i)=>{R(g,p[0]-42*bs,p[1]-34*bs,84*bs,104*bs,'#f3e7c9');circ(g,p[0],p[1]-36*bs,6*bs,'#d94a5a');
+   drawIcon(g,EVIDENCE[S.evidence[i]].icon,p[0],p[1]+8*bs,1.15*bs);});
   g.globalAlpha=1;}
  /* detetive caminhando em direção à câmera */
  climWalk=lerp(climWalk,clamp(climStage/5,0,1),1-Math.pow(.25,dt));const walk=climWalk;
@@ -1510,7 +1699,6 @@ function showEnding(){mode='ending';S.finished=true;autosave(true);
 /* ---------------- FLUXO PRINCIPAL ---------------- */
 function showTitle(){mode='title';curMapId='town';
  $('title').style.display='flex';$('hud').style.display='none';$('ending').style.display='none';
- if('ontouchstart' in window)$('touch').style.display='none';
  const sv=loadSave();$('btnContinue').disabled=!sv;
  $('btnContinue').textContent=sv?'Continuar Investigação ('+sv.evidence.length+'/12 evidências)':'Continuar Investigação';}
 function startGame(save){initAudio();dlgOpen=false;dlgQueue=[];$('dlg').style.display='none';clearInterval(typeTimer);
@@ -1519,37 +1707,112 @@ function startGame(save){initAudio();dlgOpen=false;dlgQueue=[];$('dlg').style.di
  player.x=(S.px||39)*TILE;player.y=(S.py||33)*TILE;player.dir=S.dir||'down';
  cam.x=player.x;cam.y=player.y;mode='play';
  $('title').style.display='none';$('ending').style.display='none';$('hud').style.display='block';
- if('ontouchstart' in window)$('touch').style.display='block';
  $('locname').textContent=MAPS[curMapId].name;
  setMusic(curMapId==='porao'||curMapId==='abandonada'?'mystery':'town');
  updateObjective();autosave(true);
  if(!save){addDiary('Cheguei a Vila Serena para investigar o desaparecimento do Coração de Vidro.');
   talk([L('detective','Vila Serena. Festa das Lanternas, uma relíquia desaparecida e uma página arrancada do Livro de Registros.'),
    L('detective','Sem arrombamento. Sem testemunhas. Só uma cidade inteira acordada até tarde — e alguém que não queria que a noite acabasse.'),
-   L('detective','Primeiro passo: o Arquivo Municipal, a noroeste. Helena, a arquivista, está me esperando. (WASD para andar, E para interagir.)')]);}}
-$('btnNew').onclick=()=>{initAudio();const sv=loadSave();
+   L('detective','Primeiro passo: o Arquivo Municipal, a noroeste. Helena, a arquivista, está me esperando. '+(IS_TOUCH?'(Joystick para andar, botão E para interagir.)':'(WASD para andar, E para interagir.)'))]);}}
+/* ---------------- MOBILE: tela cheia, orientação e recomendação ----------
+   No celular, começar o jogo pede tela cheia (some a barra do navegador)
+   e, em aparelho deitado, trava a orientação como um jogo de verdade.
+   Quem preferir jogar em pé escolhe isso na tela de recomendação e o
+   jogo se adapta ao formato, sem insistir de novo na mesma sessão. */
+let gateOpen=false,gateDismissed=false,gateCancelled=false,portraitChoice=false,
+ pendingStart=null,fullscreenWanted=false,hintShown=false,wakeLock=null;
+function isPhonePortrait(){return IS_TOUCH&&VH>VW&&Math.min(VW,VH)<=560;}
+function isPhone(){return IS_TOUCH&&Math.min(VW,VH)<=560;}
+async function requestWakeLock(){try{
+ if('wakeLock' in navigator&&!wakeLock&&document.visibilityState==='visible'){
+  wakeLock=await navigator.wakeLock.request('screen');
+  wakeLock.addEventListener('release',()=>{wakeLock=null;});}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&fullscreenWanted&&mode==='play')requestWakeLock();});
+async function enterFullscreen(lockLandscape){fullscreenWanted=true;requestWakeLock();
+ const el=document.documentElement;
+ try{
+  if(!document.fullscreenElement){
+   if(el.requestFullscreen){
+    try{await el.requestFullscreen({navigationUI:'hide'});}
+    catch(e){await el.requestFullscreen();}
+   }else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+   else return false;
+  }
+ }catch(e){return false;}
+ if(lockLandscape&&screen.orientation&&screen.orientation.lock){
+  try{await screen.orientation.lock('landscape');}catch(e){/* navegador não trava: girar na mão resolve */}}
+ queueResize();return true;}
+function enterGameDisplay(){if(!IS_TOUCH)return;
+ enterFullscreen(isPhone()&&!portraitChoice&&!gateCancelled);}
+function openGate(){$('gateNote').textContent='';$('rotateGate').classList.add('open');gateOpen=true;}
+function closeGate(){$('rotateGate').classList.remove('open');gateOpen=false;}
+function proceedPending(){const a=pendingStart;pendingStart=null;if(a)a();}
+function requestStart(action){initAudio();
+ if(isPhonePortrait()&&!gateDismissed){pendingStart=action;openGate();return;}
+ enterGameDisplay();action();}
+$('btnGateLandscape').onclick=async()=>{initAudio();
+ $('gateNote').textContent='Entrando em tela cheia…';
+ const ok=await enterFullscreen(true);
+ setTimeout(()=>{if(!gateOpen)return;
+  if(VW>VH){gateDismissed=true;closeGate();proceedPending();}
+  else $('gateNote').textContent=ok
+   ?'Vire o aparelho deitado — assim que girar, o jogo entra sozinho.'
+   :'Este navegador não gira o jogo sozinho. Vire o aparelho deitado e ele se adapta na hora — ou jogue em pé mesmo assim.';
+ },400);};
+$('btnGatePortrait').onclick=()=>{initAudio();portraitChoice=true;gateDismissed=true;
+ closeGate();enterFullscreen(false);proceedPending();};
+$('btnGateCancel').onclick=()=>{initAudio();gateCancelled=true;gateDismissed=true;
+ pendingStart=null;closeGate();};
+$('btnFullscreen').onclick=()=>{initAudio();
+ enterFullscreen(isPhone()&&!portraitChoice&&!gateCancelled);};
+function checkOrientation(){
+ if(gateOpen&&VW>VH){gateDismissed=true;closeGate();
+  if(fullscreenWanted&&!document.fullscreenElement)enterFullscreen(true);
+  proceedPending();return;}
+ if(mode==='play'&&isPhonePortrait()&&!portraitChoice&&!gateCancelled&&!hintShown){
+  hintShown=true;const h=$('rotateHint');h.style.display='block';
+  setTimeout(()=>{h.style.display='none';},4400);}}
+window.addEventListener('resize',()=>setTimeout(checkOrientation,80));
+window.addEventListener('orientationchange',()=>setTimeout(checkOrientation,320));
+document.addEventListener('fullscreenchange',()=>setTimeout(checkOrientation,320));
+document.addEventListener('contextmenu',e=>{
+ if(e.target.closest&&e.target.closest('#game')&&!e.target.matches('input,textarea'))e.preventDefault();});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+/* estado da interface refletido em classes no body (controles, botão de tela cheia) */
+let uiKey='';
+function syncUiState(){
+ const key=[mode,dlgOpen,panelOpen,!!document.fullscreenElement].join('|');
+ if(key!==uiKey){uiKey=key;const b=document.body.classList;
+  b.toggle('mode-play',mode==='play');b.toggle('dlg-open',dlgOpen);
+  b.toggle('panel-open',panelOpen);b.toggle('is-fullscreen',!!document.fullscreenElement);
+  $('touch').style.display=(IS_TOUCH&&mode==='play')?'block':'none';}
+ $('btnE').classList.toggle('ready',mode==='play'&&!!currentInteract&&!dlgOpen&&!panelOpen);}
+$('btnNew').onclick=()=>requestStart(()=>{const sv=loadSave();
  if(sv&&sv.evidence.length){panelOpen=true;$('panel').classList.add('open');
   $('sheet').innerHTML=sheetHead('Começar um novo caso?','Existe uma investigação em andamento com '+sv.evidence.length+' evidências. Começar de novo apaga esse progresso.')+
   '<button class="bigbtn gold" id="confirmNew">Sim, Novo Jogo</button>'+
   '<button class="bigbtn" onclick="closePanel()">Cancelar</button>';
   $('confirmNew').onclick=()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}closePanel();startGame(null);};
- }else startGame(null);};
-$('btnContinue').onclick=()=>{const sv=loadSave();if(sv)startGame(sv);};
+ }else startGame(null);});
+$('btnContinue').onclick=()=>requestStart(()=>{const sv=loadSave();if(sv)startGame(sv);});
 $('btnSettings').onclick=()=>{initAudio();renderSettings(false);};
-$('btnAgain').onclick=()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}startGame(null);};
+$('btnAgain').onclick=()=>requestStart(()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}startGame(null);});
 $('btnMenu').onclick=()=>showTitle();
 document.addEventListener('pointerdown',()=>initAudio(),{once:true});
 /* loop */
 let lastT=performance.now();
 function loop(now){requestAnimationFrame(loop);
- const dt=Math.min(.05,(now-lastT)/1000);lastT=now;timeNow+=dt;
+ const dt=Math.min(.05,(now-lastT)/1000);lastT=now;timeNow+=dt;syncUiState();
  if(mode==='climax'){renderClimax(dt);return;}
- if(mode==='ending'){ctx.fillStyle='#07050c';ctx.fillRect(0,0,VW,VH);return;}
- if(panelOpen)return; /* painel aberto cobre a tela: não repintar o mundo atrás dele */
+ if(mode==='ending'){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#07050c';ctx.fillRect(0,0,VW,VH);return;}
+ if(panelOpen){if(needsRender)renderWorld(0);return;} /* painel aberto: só repinta após girar/redimensionar */
  updatePlayer(dt);updateNPCs(dt);renderWorld(dt);
  if(mode==='play')S.playSeconds+=dt;}
 showTitle();updateObjective();
-window.__game={get state(){return S;},get mode(){return mode;},startGame,openPanel,addEvidence,talkNPC,gotoMap,startClimax,
+if(isPhonePortrait())openGate(); /* celular em pé: recomenda deitar antes de começar */
+window.__game={get state(){return S;},get mode(){return mode;},get gateOpen(){return gateOpen;},
+ IS_TOUCH,startGame,openPanel,addEvidence,talkNPC,gotoMap,startClimax,
  player,objectiveText,DEDUCTIONS,EVIDENCE};
 requestAnimationFrame(loop);
 </script>
