@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>O Caso do Coração — Vila Serena</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0e1a;color:#f0e6d2;font-family:Georgia,'Times New Roman',serif}
+button{font-family:inherit;cursor:pointer;min-height:36px}
+#game{position:fixed;inset:0}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,3,10,.55) 100%);z-index:3}
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:5;display:none}
+#objective{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;max-width:min(420px,72vw);background:linear-gradient(160deg,rgba(24,18,34,.92),rgba(14,12,26,.92));border:1px solid #8a6d3b;border-radius:10px;padding:9px 13px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#objective .lab{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#d9a441;font-family:Verdana,sans-serif}
+#objective .txt{font-size:15px;line-height:1.35;margin-top:2px}
+#locname{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;background:rgba(14,12,26,.85);border:1px solid #5a4a72;border-radius:999px;padding:6px 14px;font-size:13px;letter-spacing:.06em;color:#cfc3e8}
+#hudbtns{position:absolute;right:12px;top:calc(52px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:7px;pointer-events:auto}
+.hbtn{background:linear-gradient(160deg,#2b2140,#1a1428);color:#f0e6d2;border:1px solid #8a6d3b;border-radius:9px;padding:8px 12px;font-size:13px;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .12s,background .12s}
+.hbtn:hover{background:linear-gradient(160deg,#3a2c55,#241a38);transform:translateX(-2px)}
+.hbtn b{color:#d9a441;font-family:Verdana,sans-serif;font-size:11px;margin-right:6px}
+#prompt{position:absolute;left:50%;bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);background:rgba(10,8,20,.92);border:1px solid #d9a441;color:#ffe9bb;border-radius:999px;padding:8px 18px;font-size:15px;display:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+#prompt b{background:#d9a441;color:#1a1428;border-radius:5px;padding:1px 8px;margin-right:8px;font-family:Verdana,sans-serif;font-size:13px}
+#toast{position:absolute;left:50%;top:16%;transform:translate(-50%,-8px);background:linear-gradient(160deg,#33254d,#1d1530);border:1px solid #d9a441;border-radius:12px;padding:14px 22px;text-align:center;opacity:0;transition:all .35s;pointer-events:none;max-width:88vw;box-shadow:0 12px 40px rgba(0,0,0,.65);z-index:8}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast .t1{font-size:11px;letter-spacing:.25em;color:#d9a441;text-transform:uppercase;font-family:Verdana,sans-serif}
+#toast .t2{font-size:21px;margin-top:3px}
+#toast .t3{font-size:13.5px;color:#cfc3e8;margin-top:3px;font-style:italic}
+/* ---------- Dialogue ---------- */
+#dlg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(860px,94vw);background:linear-gradient(165deg,rgba(30,22,44,.97),rgba(16,12,28,.97));border:1px solid #8a6d3b;border-radius:14px;padding:16px 20px 14px;display:none;z-index:9;box-shadow:0 16px 50px rgba(0,0,0,.7);cursor:pointer}
+#dlg .row{display:flex;gap:16px;align-items:flex-start}
+#portrait{width:84px;height:84px;flex:0 0 84px;border:2px solid #8a6d3b;border-radius:10px;background:#241a38;image-rendering:pixelated}
+#dlgname{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#d9a441;font-family:Verdana,sans-serif}
+#dlgtext{font-size:19px;line-height:1.5;margin-top:5px;min-height:57px}
+#dlgnext{text-align:right;color:#9d8fc0;font-size:12.5px;font-family:Verdana,sans-serif;animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+#dlgchoices{display:none;flex-direction:column;gap:8px;margin-top:10px}
+.choice{background:#241a38;border:1px solid #8a6d3b;color:#ffe9bb;border-radius:9px;padding:10px 16px;font-size:16px;text-align:left}
+.choice:hover{background:#3a2c55}
+/* ---------- Panels ---------- */
+.panel{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(4,4,12,.8);padding:14px}
+.panel.open{display:flex}
+.sheet{background:linear-gradient(165deg,#2a203e,#171126);border:1px solid #8a6d3b;border-radius:16px;width:min(920px,96vw);max-height:92dvh;overflow:auto;padding:22px 26px;box-shadow:0 24px 70px rgba(0,0,0,.8);position:relative}
+.sheet h2{margin:0 0 4px;font-size:27px;font-weight:normal;letter-spacing:.03em;color:#ffe9bb}
+.sheet .sub{color:#b7a8d9;font-style:italic;margin-bottom:16px;font-size:14.5px}
+.xbtn{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:#241a38;border:1px solid #8a6d3b;color:#ffe9bb;font-size:17px}
+.bigbtn{display:block;width:100%;background:linear-gradient(160deg,#3a2c55,#241a38);border:1px solid #8a6d3b;color:#ffe9bb;border-radius:11px;padding:13px 18px;font-size:17px;margin:9px 0;text-align:center;transition:all .15s}
+.bigbtn:hover:not(:disabled){background:linear-gradient(160deg,#4a3870,#2e2147);transform:translateY(-1px)}
+.bigbtn:disabled{opacity:.38;cursor:default}
+.bigbtn.gold{background:linear-gradient(160deg,#8a6d3b,#6b5226);color:#fff6dd;border-color:#d9a441}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+button.card{font-family:inherit;width:100%;text-align:center}
+.card{background:linear-gradient(165deg,#f3e7c9,#e2d0a8);color:#2b2118;border-radius:8px;padding:12px;cursor:pointer;border:2px solid transparent;box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .12s;position:relative}
+.card:hover{transform:translateY(-3px) rotate(-.5deg)}
+.card.sel{border-color:#b03a3a;transform:translateY(-4px)}
+.card canvas{width:52px;height:52px;image-rendering:pixelated;display:block;margin:0 auto 6px}
+.card .nm{font-size:15px;text-align:center;line-height:1.25}
+.card .wh{font-size:11.5px;text-align:center;color:#6b5a3e;font-style:italic;margin-top:3px}
+.card .pin{position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8a,#a11f2e);box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.empty{color:#b7a8d9;font-style:italic;padding:26px;text-align:center;font-size:16px}
+#evdetail{margin-top:16px;background:rgba(0,0,0,.28);border:1px solid #5a4a72;border-radius:11px;padding:15px 18px;display:none}
+#evdetail h3{margin:0 0 6px;color:#ffe9bb;font-weight:normal;font-size:20px}
+#evdetail p{margin:4px 0;line-height:1.55;font-size:15.5px}
+#evdetail .meta{color:#b7a8d9;font-style:italic;font-size:13.5px}
+.diarysec{margin-bottom:18px}
+.diarysec h3{color:#d9a441;font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-family:Verdana,sans-serif;margin:0 0 8px;border-bottom:1px solid #5a4a72;padding-bottom:5px}
+.diarysec li{line-height:1.55;font-size:15.5px;margin-bottom:5px}
+.diarysec ul{margin:0;padding-left:20px}
+.suspect{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.25);border:1px solid #463a5e;border-radius:10px;padding:9px 13px;margin-bottom:8px}
+.suspect canvas{width:46px;height:46px;image-rendering:pixelated;border-radius:7px;background:#241a38}
+.suspect .sn{color:#ffe9bb;font-size:16px}
+.suspect .sd{color:#b7a8d9;font-size:13.5px;font-style:italic}
+/* mural */
+#muralwrap{position:relative;background:radial-gradient(ellipse at 30% 20%,#4a3421,#2e2013 70%);border:6px solid #1d130a;border-radius:10px;padding:26px 18px;min-height:340px}
+#murallines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#muralgrid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:20px 16px}
+#muralmsg{min-height:26px;text-align:center;font-style:italic;color:#ffe9bb;font-size:16px;margin:12px 0 4px}
+.ded{background:rgba(0,0,0,.3);border:1px solid #8a6d3b;border-radius:10px;padding:11px 15px;margin-bottom:9px;line-height:1.5;font-size:15.5px}
+.ded b{color:#ffd98a;font-weight:normal}
+/* puzzle bits */
+.ingrow{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+.chip{background:#241a38;border:1px solid #8a6d3b;color:#f0e6d2;border-radius:999px;padding:9px 16px;font-size:15px}
+.chip:hover{background:#3a2c55}.chip.used{opacity:.35}
+.chip.have{border-color:#7fae6d}
+.seqbox{background:rgba(0,0,0,.3);border:1px dashed #8a6d3b;border-radius:10px;padding:12px 16px;min-height:52px;font-size:16px;line-height:1.6}
+.cauldron{text-align:center;font-size:15px;color:#b7a8d9;font-style:italic;margin:8px 0}
+input[type=text],textarea{background:#120d20;border:1px solid #8a6d3b;color:#ffe9bb;border-radius:9px;padding:12px 15px;font-size:17px;font-family:inherit;width:100%}
+textarea{font-size:12px;min-height:74px;font-family:monospace}
+label.sl{display:block;margin:14px 0 5px;font-size:15px;color:#cfc3e8}
+input[type=range]{width:100%;accent-color:#d9a441;height:36px}
+.cipher{font-family:monospace;font-size:21px;letter-spacing:.14em;text-align:center;background:rgba(0,0,0,.35);border-radius:10px;padding:16px;margin:12px 0;color:#ffd98a;word-break:break-all}
+.evcard{display:flex;justify-content:space-between;gap:12px;align-items:center;background:linear-gradient(165deg,#f3e7c9,#e2d0a8);color:#2b2118;border-radius:9px;padding:13px 17px;margin-bottom:10px;cursor:pointer;border:2px solid transparent;font-size:16px;width:100%;text-align:left}
+.evcard:hover{transform:translateX(3px)}
+.evcard.done{opacity:.55;border-color:#7fae6d}
+.evcard .tm{font-family:monospace;font-weight:bold;color:#8a4a1f;white-space:nowrap}
+/* ---------- Title ---------- */
+#title{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,5,16,.25),rgba(5,5,16,.78) 78%);padding:20px;text-align:center}
+#title .over{letter-spacing:.42em;font-size:12px;color:#d9a441;font-family:Verdana,sans-serif;text-transform:uppercase}
+#title h1{font-size:clamp(42px,9vw,92px);margin:10px 0 2px;font-weight:normal;color:#fff3d6;text-shadow:0 4px 34px rgba(0,0,0,.85),0 0 70px rgba(217,164,65,.35);line-height:1.05}
+#title .tag{font-style:italic;color:#cfc3e8;font-size:clamp(15px,2.6vw,20px);margin-bottom:30px;text-shadow:0 2px 12px #000}
+#title .menu{width:min(340px,86vw)}
+#title .controls{margin-top:24px;color:#a99cc9;font-size:13.5px;line-height:1.8;font-family:Verdana,sans-serif;text-shadow:0 2px 8px #000}
+#title .controls b{color:#ffe9bb;background:rgba(36,26,56,.85);border:1px solid #5a4a72;border-radius:5px;padding:1px 7px}
+/* ---------- Climax / ending ---------- */
+#climax{position:absolute;inset:0;z-index:30;display:none;background:#05050f}
+#climax canvas{position:absolute;inset:0;width:100%;height:100%}
+#climtext{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(7% + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(820px,92vw);text-align:center;font-size:clamp(20px,3.6vw,31px);line-height:1.55;color:#fff3d6;text-shadow:0 3px 18px #000;min-height:96px}
+#climhint{position:absolute;bottom:calc(3% + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);color:#8d7fb5;font-size:13px;font-family:Verdana,sans-serif;display:none}
+#ending{position:absolute;inset:0;z-index:32;display:none;flex-direction:column;align-items:center;justify-content:center;background:#07050c;text-align:center;padding:26px}
+#ending h1{font-size:clamp(52px,11vw,110px);font-weight:normal;letter-spacing:.28em;margin:0 0 22px;color:#fff3d6}
+#ending .msg{font-style:italic;font-size:clamp(17px,3vw,23px);color:#cfc3e8;max-width:640px;line-height:1.65}
+#ending .sign{margin-top:34px;color:#8d7fb5;font-size:14.5px}
+#ending .menu{margin-top:36px;width:min(320px,84vw)}
+/* touch */
+#touch{position:absolute;inset:0;z-index:6;pointer-events:none;display:none}
+#joy{position:absolute;left:22px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:124px;height:124px;border-radius:50%;background:rgba(20,14,36,.45);border:1px solid rgba(217,164,65,.55);pointer-events:auto;touch-action:none}
+#joystick{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(217,164,65,.75);transform:translate(-50%,-50%)}
+#btnE{position:absolute;right:24px;bottom:calc(46px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:78px;height:78px;border-radius:50%;background:rgba(58,44,85,.8);border:2px solid #d9a441;color:#ffe9bb;font-size:24px;pointer-events:auto;touch-action:none}
+@media (max-width:640px){
+ #objective{max-width:58vw}#objective .txt{font-size:13.5px}
+ .hbtn{padding:8px 9px;font-size:12px}
+ #dlgtext{font-size:16.5px;min-height:50px}#portrait{width:60px;height:60px;flex-basis:60px}
+ .sheet{padding:18px 16px}.sheet h2{font-size:22px}
+ #locname{display:none}
+ #prompt{bottom:calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px;max-width:92vw;white-space:normal;text-align:center}
+}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="cv"></canvas>
+<div class="vignette"></div>
+
+<div id="hud">
+  <div id="objective"><div class="lab">Objetivo</div><div class="txt" id="objtxt">—</div></div>
+  <div id="locname">Vila Serena</div>
+  <div id="hudbtns">
+    <button class="hbtn" data-open="mural"><b>M</b>Mural</button>
+    <button class="hbtn" data-open="inv"><b>I</b>Evidências</button>
+    <button class="hbtn" data-open="diary"><b>J</b>Diário</button>
+    <button class="hbtn" data-open="map"><b>Tab</b>Mapa</button>
+    <button class="hbtn" data-open="pause"><b>Esc</b>Menu</button>
+  </div>
+  <div id="prompt"></div>
+  <div id="toast"><div class="t1" id="toast1"></div><div class="t2" id="toast2"></div><div class="t3" id="toast3"></div></div>
+</div>
+
+<div id="touch"><div id="joy"><div id="joystick"></div></div><button id="btnE">E</button></div>
+
+<div id="dlg">
+  <div class="row"><canvas id="portrait" width="84" height="84"></canvas>
+  <div style="flex:1"><div id="dlgname"></div><div id="dlgtext"></div>
+  <div id="dlgchoices"></div><div id="dlgnext">E / clique ▾</div></div></div>
+</div>
+
+<div class="panel" id="panel"><div class="sheet" id="sheet"></div></div>
+
+<div id="title">
+  <div class="over">Vila Serena · Noite da Festa das Lanternas</div>
+  <h1>O Caso<br>do Coração</h1>
+  <div class="tag">O Coração de Vidro desapareceu. Sem arrombamento. Sem testemunhas.<br>Uma página inteira do Livro de Registros foi arrancada.</div>
+  <div class="menu">
+    <button class="bigbtn gold" id="btnNew">Novo Jogo</button>
+    <button class="bigbtn" id="btnContinue">Continuar Investigação</button>
+    <button class="bigbtn" id="btnSettings">Configurações</button>
+  </div>
+  <div class="controls"><b>W A S D</b> mover &nbsp; <b>E</b> interagir &nbsp; <b>M</b> mural &nbsp; <b>I</b> evidências &nbsp; <b>J</b> diário &nbsp; <b>Esc</b> menu<br>No celular: joystick e botão E na tela.</div>
+</div>
+
+<div id="climax"><canvas id="climcv"></canvas><div id="climtext"></div><div id="climhint">clique / E para continuar</div></div>
+
+<div id="ending">
+  <h1>FIM.</h1>
+  <div class="msg">Alguns crimes não precisam ser solucionados.<br>Alguns só precisam ser confessados.</div>
+  <div class="sign">Desenvolvido com carinho, especialmente para Eduardo.</div>
+  <div class="menu"><button class="bigbtn gold" id="btnAgain">Jogar de Novo</button>
+  <button class="bigbtn" id="btnMenu">Voltar ao Menu</button></div>
+</div>
+</div>
+<script>
+'use strict';
+/* ================================================================
+   O CASO DO CORAÇÃO — RPG de investigação em Canvas
+   Sistemas: mundo/colisão/câmera · NPCs/diálogo · evidências ·
+   mural de deduções · puzzles · alquimia · save · áudio · clímax
+   ================================================================ */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
+function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h);}
+const TILE=36;
+
+/* ---------------- DADOS: evidências ---------------- */
+const EVIDENCE={
+ pagina:{name:'Página Arrancada',icon:'page',where:'Arquivo Municipal',desc:'A página do Livro de Registros referente à semana da festa. Foi arrancada com pressa — mas sem raiva. Há uma marca circular de xícara no canto, como se alguém tivesse passado horas relendo esta página.',note:'Quem arranca uma página não quer esconder um crime. Quer apagar uma chegada.'},
+ lanterna:{name:'Lanterna Ainda Morna',icon:'lantern',where:'Praça, junto à fonte',desc:'Uma lanterna da festa, apagada — mas ainda morna ao toque, horas depois. Alguém ficou aqui muito depois de todos irem embora, olhando a fonte.',note:'Presença recente. Alguém não queria que a noite acabasse.'},
+ bilhete:{name:'Bilhete Sem Assinatura',icon:'note',where:'Com Léo, o mensageiro',desc:'Um bilhete dobrado quatro vezes, de tanto ser aberto e fechado. Só três palavras, em letra cuidadosa: "fica mais um pouco".',note:'Três palavras. Nenhuma assinatura. Nenhuma dúvida.'},
+ desenho:{name:'Desenho de Noa',icon:'drawing',where:'Praça, com Noa',desc:'Um desenho de giz de cera: duas figuras sentadas na borda da fonte, debaixo de uma lanterna acesa. Uma delas não tem rosto — "porque ele ainda não chegou de verdade", explicou Noa.',note:'Crianças desenham o que os adultos não dizem.'},
+ registro:{name:'Registro de Horários',icon:'clocklist',where:'Biblioteca, documento cifrado',desc:'Um registro meticuloso de conversas: 22h14, 23h02, 23h47, 00h31, 01h15... Noites inteiras de conversa, anotadas como quem guarda tesouro. Ao lado de vários horários, um coração desenhado e apagado.',note:'Ninguém anota horários de conversas comuns. Só das que importam.'},
+ chave:{name:'Chave de Latão',icon:'key',where:'Entregue por Helena',desc:'Chave antiga do porão do Arquivo. Helena a guardava no bolso do avental. "Alguém andou lá embaixo", ela disse. "E não fui eu."',note:'O porão guarda o que a cidade não teve coragem de arquivar.'},
+ frasco:{name:'Frasco de Lavanda',icon:'flask',where:'Loja de Poções da Íris',desc:'Frasco vazio com cheiro forte de lavanda e mel. Íris garante que não vendeu nada assim na noite da festa. "Quem fez isso, fez em casa. Com carinho e com receita de família."',note:'Lavanda acalma. Mel adoça. Alguém preparava um sono — ou um sonho.'},
+ partitura:{name:'Partitura Marcada',icon:'score',where:'Com Aurora, na praça',desc:'A partitura que Aurora tocou na festa. Um compasso está circulado três vezes, com a anotação: "aqui ele sorriu". A ordem das notas marca: Sol, Lua, Rio, Vento.',note:'A música lembra o que a memória tenta esconder.'},
+ foto:{name:'Foto Antiga Desfocada',icon:'photo',where:'Casa abandonada',desc:'Fotografia antiga da praça em festa. No canto, desfocada, uma figura que ninguém reconhece — como se tivesse acabado de chegar à cidade, vinda do nada. Atrás, a lápis: "primeira noite".',note:'Toda história de amor começa com alguém chegando do nada.'},
+ fita:{name:'Fita Vermelha',icon:'ribbon',where:'Fonte da praça / floresta',desc:'Uma fita vermelha de cetim, amarrada com um nó de marinheiro. Marina diz que fitas assim marcam caminho na floresta — ou marcam alguém para não se perder de vista.',note:'Vermelho não é cor de quem quer passar despercebido.'},
+ relogio:{name:'Relógio Parado às 23:47',icon:'watch',where:'Relojoaria do Rafael',desc:'Um relógio de bolso que parou exatamente às 23h47 da noite da festa. Rafael jura que não foi defeito: "Relógios param quando o tempo, para alguém, também para."',note:'23h47. O minuto em que tudo mudou.'},
+ carta:{name:'Carta Nunca Enviada',icon:'letter',where:'Porão do Arquivo',desc:'Uma carta escrita e reescrita, guardada numa caixa de madeira junto a mensagens impressas e guardadas com cuidado. Começa assim: "Eu não sei quando você deixou de ser só uma conversa e virou a melhor parte dos meus dias..." Nunca foi enviada.',note:'As cartas que não enviamos são as mais honestas.'}
+};
+const DEDUCTIONS=[
+ {a:'pagina',b:'registro',title:'A chegada apagada',text:'A página arrancada cobria exatamente os dias do registro de conversas até tarde. Alguém apagou a própria chegada a Vila Serena — como quem apaga o rastro de ter aparecido do nada na vida de alguém.'},
+ {a:'bilhete',b:'carta',title:'O sentimento guardado',text:'"Fica mais um pouco" e a carta nunca enviada têm a mesma letra — e o mesmo medo. Um sentimento guardado por tanto tempo que virou arquivo.'},
+ {a:'lanterna',b:'desenho',title:'Presença na praça',text:'A lanterna ainda morna confirma o desenho de Noa: duas figuras na fonte, muito depois da festa acabar. Alguém ficou. E alguém fez questão de ficar junto.'},
+ {a:'relogio',b:'partitura',title:'A hora exata',text:'O relógio parou às 23h47 — o compasso circulado na partitura, "aqui ele sorriu". O Coração de Vidro sumiu no exato minuto de um sorriso.'},
+ {a:'fita',b:'chave',title:'O caminho do porão',text:'A fita vermelha estava amarrada na grade da escada do porão. Com a chave de latão de Helena, o porão do Arquivo pode ser aberto. O que foi guardado lá embaixo espera por você.',unlock:'basement'},
+ {a:'frasco',b:'foto',title:'Lavanda e primeira noite',text:'O frasco de lavanda e mel combina com a foto da "primeira noite": alguém preparou, com as próprias mãos, um jeito de fazer aquela noite durar para sempre.'}
+];
+/* ---------------- DADOS: NPCs ---------------- */
+const NPCS={
+ helena:{name:'Helena',role:'Arquivista do Arquivo Municipal',skin:'#e8b98d',hair:'#3a2a3f',hairStyle:'bun',coat:'#4a3a63',accent:'#d9a441',desc:'Reservada, insone desde o sumiço. Conhece cada página do Arquivo pelo cheiro.'},
+ tomas:{name:'Tomás',role:'Bibliotecário',skin:'#c98d5f',hair:'#1f1a24',hairStyle:'short',coat:'#2e4a4a',accent:'#cfc3e8',desc:'Fala em citações. Conhece registros, cifras e o silêncio entre as estantes.'},
+ iris:{name:'Íris',role:'Dona da Loja de Poções',skin:'#f0c8a0',hair:'#7a3a6b',hairStyle:'long',coat:'#5b2a4a',accent:'#9fe8c9',desc:'Excêntrica e precisa. Mede sentimentos em mililitros.'},
+ bento:{name:'Bento',role:'Padeiro do Café Aurora',skin:'#a66a42',hair:'#241a12',hairStyle:'cap',coat:'#8a5a2b',accent:'#ffe9bb',desc:'Fofoqueiro profissional. Sabe de tudo antes de acontecer.'},
+ marina:{name:'Marina',role:'Guarda do lago e da floresta',skin:'#8a5636',hair:'#12222e',hairStyle:'pony',coat:'#274b5c',accent:'#ffd98a',desc:'Conhece cada trilha e cada maré. Fala pouco, observa tudo.'},
+ rafael:{name:'Rafael',role:'Relojoeiro',skin:'#e0aa7e',hair:'#5c4632',hairStyle:'short',coat:'#3c3c4c',accent:'#d9a441',desc:'Obcecado por horários e sequências. Acredita que o tempo confessa.'},
+ cida:{name:'Dona Cida',role:'Moradora mais antiga de Vila Serena',skin:'#d99e73',hair:'#cfcfcf',hairStyle:'bun',coat:'#6b3a4a',accent:'#f3e7c9',desc:'Lembra de tudo. Principalmente de quem chegou do nada.'},
+ leo:{name:'Léo',role:'Entregador e mensageiro',skin:'#b87a4e',hair:'#2b1c10',hairStyle:'messy',coat:'#7a4a21',accent:'#9fe8c9',desc:'Guarda bilhetes, horários e segredos. Entrega tudo, menos o que sente.'},
+ vera:{name:'Vera',role:'Prefeita de Vila Serena',skin:'#f0c8a0',hair:'#8a2f2f',hairStyle:'bob',coat:'#5c2438',accent:'#ffd98a',desc:'Preocupada com a reputação da cidade — e, secretamente, com o coração dela.'},
+ noa:{name:'Noa',role:'Artista mirim da praça',skin:'#e8b98d',hair:'#1f1a24',hairStyle:'messy',coat:'#c96f2e',accent:'#ffe9bb',desc:'Desenha o que os adultos não dizem. Geralmente acerta.'},
+ silas:{name:'Silas',role:'Zelador da casa abandonada',skin:'#c9a37e',hair:'#3c3c3c',hairStyle:'hood',coat:'#2e3328',accent:'#8a9a7a',desc:'O suspeito óbvio. Calado, noturno, sempre por perto. Talvez óbvio demais.'},
+ aurora:{name:'Aurora',role:'Musicista da praça',skin:'#a66a42',hair:'#101018',hairStyle:'long',coat:'#27405c',accent:'#ffd98a',desc:'Toca violino para a fonte. Diz que a cidade tem uma melodia própria.'},
+ detective:{name:'Detetive',role:'Você',skin:'#e0aa7e',hair:'#241a2e',hairStyle:'short',coat:'#33254d',accent:'#d9a441',desc:'Chegou a Vila Serena para resolver um caso. Só um caso.'}
+};
+const INGREDIENTS={
+ lavanda:{name:'Lavanda',desc:'Flores roxas da beira da floresta. Acalma.'},
+ mel:{name:'Mel Dourado',desc:'Do café do Bento. Adoça e conserva.'},
+ valeriana:{name:'Raiz de Valeriana',desc:'Raiz amarga do quintal da casa abandonada. Induz sono profundo.'},
+ petala:{name:'Pétala de Luna',desc:'Flor que só abre perto do lago, à noite. Guia sonhos.'},
+ sal:{name:'Sal de Rio',desc:'Cristais da margem do lago. Purifica — ou estraga tudo.'},
+ gengibre:{name:'Gengibre Bravo',desc:'Esquenta o sangue. Nada a ver com sono.'}
+};
+/* ---------------- ESTADO / SAVE ---------------- */
+const SAVE_KEY='o-caso-do-coracao-save-v1';
+const SET_KEY='o-caso-do-coracao-settings-v1';
+function freshState(){return{v:1,started:false,finished:false,map:'town',px:39,py:33,dir:'down',
+ evidence:[],deductions:[],connections:[],ingredients:[],items:[],flags:{},talked:{},diary:[],
+ lanternSeq:[],reconStep:0,playSeconds:0};}
+let S=freshState();
+let settings={volume:.8,textSpeed:28,muted:false};
+try{const st=JSON.parse(localStorage.getItem(SET_KEY));if(st&&typeof st==='object')settings=Object.assign(settings,st);}catch(e){}
+settings.volume=clamp(isFinite(settings.volume)?settings.volume:.8,0,1);settings.textSpeed=clamp(isFinite(settings.textSpeed)?settings.textSpeed:28,6,44);settings.muted=!!settings.muted;
+function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings));}catch(e){}}
+function validSave(d){return d&&d.v===1&&typeof d.map==='string'&&Array.isArray(d.evidence)&&d.flags&&typeof d.flags==='object';}
+function normalizeSave(d){if(!validSave(d))return null;const s=Object.assign(freshState(),d);
+ s.map=MAPS[s.map]?s.map:'town';const m=MAPS[s.map];
+ s.px=clamp(isFinite(s.px)?s.px:39,1,m.w-1);s.py=clamp(isFinite(s.py)?s.py:33,1,m.h-1);
+ if(!['up','down','left','right'].includes(s.dir))s.dir='down';
+ s.evidence=[...new Set(s.evidence.filter(id=>EVIDENCE[id]))];
+ s.ingredients=Array.isArray(s.ingredients)?[...new Set(s.ingredients.filter(id=>INGREDIENTS[id]))]:[];
+ s.deductions=Array.isArray(s.deductions)?[...new Set(s.deductions.filter(i=>Number.isInteger(i)&&i>=0&&i<DEDUCTIONS.length))]:[];
+ s.connections=Array.isArray(s.connections)?s.connections.filter(p=>Array.isArray(p)&&EVIDENCE[p[0]]&&EVIDENCE[p[1]]&&p[0]!==p[1]).map(p=>[p[0],p[1]]):[];
+ s.diary=Array.isArray(s.diary)?s.diary.filter(x=>typeof x==='string').slice(-200):[];
+ s.talked=(s.talked&&typeof s.talked==='object')?Object.fromEntries(Object.keys(s.talked).filter(id=>NPCS[id]).map(id=>[id,true])):{};
+ s.items=Array.isArray(s.items)?s.items.filter(x=>typeof x==='string'):[];
+ s.lanternSeq=Array.isArray(s.lanternSeq)?s.lanternSeq.filter(x=>typeof x==='string'):[];
+ s.reconStep=isFinite(s.reconStep)?s.reconStep:0;s.playSeconds=isFinite(s.playSeconds)?s.playSeconds:0;
+ s.started=!!s.started;s.finished=!!s.finished;return s;}
+function loadSave(){try{return normalizeSave(JSON.parse(localStorage.getItem(SAVE_KEY)));}catch(e){return null;}}
+function autosave(silent){if(!S.started)return;S.px=player.x/TILE;S.py=player.y/TILE;S.map=curMapId;S.dir=player.dir;
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}
+ if(!silent)toast('Progresso salvo','Diário atualizado','Vila Serena lembra de você.');}
+function hasEvidence(id){return S.evidence.includes(id);}
+function hasDeduction(i){return S.deductions.includes(i);}
+function coreDeductions(){return S.deductions.filter(i=>i<5).length;}
+function addDiary(txt){if(!S.diary.includes(txt))S.diary.push(txt);}
+function toast(t1,t2,t3){$('toast1').textContent=t1;$('toast2').textContent=t2;$('toast3').textContent=t3||'';
+ const el=$('toast');el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),3400);}
+function addEvidence(id){if(hasEvidence(id))return false;S.evidence.push(id);const e=EVIDENCE[id];
+ addDiary('Evidência encontrada: '+e.name+' ('+e.where+').');sfx('evidence');
+ toast('Evidência encontrada',e.name,e.where+' · pressione I para examinar');updateObjective();autosave(true);return true;}
+function addIngredient(id){if(S.ingredients.includes(id))return false;S.ingredients.push(id);
+ toast('Ingrediente coletado',INGREDIENTS[id].name,INGREDIENTS[id].desc);sfx('pickup');addDiary('Ingrediente coletado: '+INGREDIENTS[id].name+'.');autosave(true);return true;}
+function setFlag(k,v){S.flags[k]=v===undefined?true:v;updateObjective();autosave(true);}
+/* ---------------- ÁUDIO (Web Audio, tudo sintetizado) ---------------- */
+let AC=null,masterGain=null,musicTimer=null,musicMode='town',chordStep=0;
+function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return;}
+ try{AC=new(window.AudioContext||window.webkitAudioContext)();masterGain=AC.createGain();
+ masterGain.gain.value=settings.muted?0:settings.volume*.9;masterGain.connect(AC.destination);startMusic();}catch(e){}}
+function applyVolume(){if(masterGain)masterGain.gain.value=settings.muted?0:settings.volume*.9;saveSettings();}
+function tone(freq,dur,type,vol,when,slideTo){if(!AC)return;const t=AC.currentTime+(when||0);
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.12,t+.02);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+dur+.05);}
+function noiseBurst(dur,vol,freq){if(!AC)return;const n=AC.sampleRate*dur,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=freq||800;
+ const g=AC.createGain();g.gain.value=vol||.15;src.connect(f);f.connect(g);g.connect(masterGain);src.start();}
+function sfx(name){if(!AC)return;switch(name){
+ case 'step':noiseBurst(.05,.025,500);break;
+ case 'door':tone(140,.35,'triangle',.1,0,90);noiseBurst(.18,.05,600);break;
+ case 'talk':tone(660,.07,'sine',.05);break;
+ case 'evidence':[523,659,784,1046].forEach((f,i)=>tone(f,.5,'sine',.09,i*.11));break;
+ case 'pickup':tone(880,.18,'sine',.08);tone(1174,.25,'sine',.07,.09);break;
+ case 'good':[440,554,659].forEach((f,i)=>tone(f,.45,'triangle',.1,i*.1));break;
+ case 'bad':tone(196,.35,'sawtooth',.05,0,147);break;
+ case 'bubble':tone(300+Math.random()*500,.22,'sine',.07,0,900);break;
+ case 'bell':tone(1318,1.1,'sine',.12);tone(1975,.7,'sine',.05,.01);break;
+ case 'unlock':tone(392,.2,'square',.05);tone(587,.35,'square',.05,.12);noiseBurst(.1,.06,2000);break;
+ case 'deduce':[392,523,659,784].forEach((f,i)=>tone(f,.7,'triangle',.1,i*.13));break;
+ case 'shot':noiseBurst(.5,.5,3500);tone(70,.6,'sine',.4,0,40);break;
+ case 'page':noiseBurst(.14,.06,2400);break;
+}}
+const CHORDS={town:[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,261.6]],
+ mystery:[[146.8,220,261.6],[138.6,207.7,246.9],[130.8,196,261.6],[123.5,185,233.1]],
+ climax:[[220,329.6],[174.6,261.6],[196,293.7],[164.8,246.9]]};
+function startMusic(){if(musicTimer)clearInterval(musicTimer);
+ const play=()=>{if(!AC||settings.muted)return;const chords=CHORDS[musicMode]||CHORDS.town;
+  const ch=chords[chordStep%chords.length];chordStep++;
+  ch.forEach(f=>{tone(f,4.4,'triangle',.028);tone(f*2,4.4,'sine',.008);});
+  if(Math.random()<.75)tone(ch[Math.floor(Math.random()*ch.length)]*2,1.6,'sine',.035,1.2+Math.random()*2);};
+ play();musicTimer=setInterval(play,4200);}
+function setMusic(mode){if(musicMode!==mode){musicMode=mode;chordStep=0;if(AC)startMusic();}}
+/* ---------------- MUNDO / MAPAS ---------------- */
+const MAPS={};
+function newMap(id,name,w,h,theme){const m={id,name,w,h,theme,solids:[],decors:[],interacts:[],warps:[],npcs:[],buildings:[],trees:[],lamps:[]};MAPS[id]=m;return m;}
+function solid(m,x,y,w,h,type){m.solids.push({x,y,w,h,type:type||'block'});}
+function decor(m,type,x,y,w,h,extra){m.decors.push(Object.assign({type,x,y,w:w||1,h:h||1},extra||{}));}
+function interact(m,id,x,y,label,fn){m.interacts.push({id,x,y,label,fn});}
+function warp(m,x,y,w,h,to,tx,ty,label){m.warps.push({x,y,w,h,to,tx,ty,label});}
+function npcAt(m,id,x,y,wander){m.npcs.push({id,x:x*TILE,y:y*TILE,homeX:x*TILE,homeY:y*TILE,wander:wander||0,dir:'down',phase:Math.random()*6,tx:x*TILE,ty:y*TILE,wait:Math.random()*3,moving:false});}
+function building(m,x,y,w,h,name,roof,wall,to,tx,ty,opts){opts=opts||{};
+ m.buildings.push({x,y,w,h,name,roof,wall,ruined:!!opts.ruined,doorSide:opts.doorSide||'south'});
+ solid(m,x,y,w,h,'building');
+ const dx=opts.doorX!==undefined?opts.doorX:x+w/2;
+ if((opts.doorSide||'south')==='south')warp(m,dx-.55,y+h-.1,1.1,.75,to,tx,ty,'Entrar: '+name);
+ else warp(m,dx-.55,y-.65,1.1,.75,to,tx,ty,'Entrar: '+name);
+ decor(m,'sign',dx+1.6,(opts.doorSide==='north'?y-1.1:y+h+.25),1,1,{text:name});}
+function fenceRun(m,x,y,w,h){solid(m,x,y,w,h,'fence');decor(m,'fence',x,y,w,h);}
+
+function buildTown(){const m=newMap('town','Vila Serena',78,54,'town');
+ /* prédios */
+ building(m,7,6,13,8,'Arquivo Municipal','#4a3a63','#c9b18c','arquivo',13,14.6);
+ building(m,57,6,13,8,'Biblioteca','#2e4a4a','#b8a888','biblioteca',13,14.6);
+ building(m,7,22,11,8,'Poções da Íris','#5b2a4a','#c4a0b0','pocoes',13,14.6);
+ building(m,59,22,11,8,'Café Aurora','#8a4a21','#e0c090','cafe',13,14.6);
+ building(m,59,37,11,8,'Relojoaria','#3c3c4c','#b0a898','relojoaria',13,14.6);
+ building(m,7,38,11,8,'Casa da Dona Cida','#6b3a4a','#d8b898','casaCida',13,14.6);
+ building(m,20,42,12,8,'Escritório do Detetive','#33254d','#a89880','escritorio',13,14.6);
+ building(m,24,4,11,8,'Casa Abandonada','#3a3a3a','#8a8078','abandonada',13,14.6,{ruined:true});
+ /* cerca da casa abandonada, portão em x=29.5 */
+ fenceRun(m,21.5,13,7,.4);fenceRun(m,30.5,13,7,.4);fenceRun(m,21.5,3.6,.4,9.4);fenceRun(m,37.1,3.6,.4,9.4);fenceRun(m,21.5,3.6,16,.4);
+ interact(m,'gate',29.5,13.6,'Portão da casa abandonada',()=>talkSilasGate());
+ /* fonte */
+ solid(m,36.6,25.6,3.8,3.8,'fountain');decor(m,'fountain',36.6,25.6,3.8,3.8);
+ /* lago */
+ solid(m,63,43.5,13,8,'water');decor(m,'lake',61.5,42.5,15.5,9.5);
+ /* lanternas da sequência */
+ const seq=[['sol','Lanterna do Sol',38.5,23.6,'#ffd98a'],['lua','Lanterna da Lua',41.8,27.5,'#cfd8ff'],['rio','Lanterna do Rio',38.5,31.4,'#8ae0d9'],['vento','Lanterna do Vento',35.2,27.5,'#d9a8ff']];
+ seq.forEach(s=>{decor(m,'seqlantern',s[2]-.3,s[3]-.3,.6,.6,{color:s[4],key:s[0]});solid(m,s[2]-.25,s[3]-.1,.5,.5,'lamp');
+  interact(m,'seq-'+s[0],s[2],s[3],s[1],()=>lanternPuzzle(s[0]));});
+ /* postes e decoração da praça/ruas */
+ [[32,21],[45,21],[32,34],[45,34],[22,27],[55,27],[38,16],[38,39],[14,17],[64,17],[14,34],[64,34]].forEach(p=>{m.lamps.push({x:p[0],y:p[1]});solid(m,p[0]-.2,p[1]-.1,.4,.4,'lamp');});
+ [[33,24],[43.5,24],[33,31.5],[43.5,31.5]].forEach(p=>{decor(m,'bench',p[0],p[1],1.8,.7);solid(m,p[0],p[1]+.15,1.8,.5,'bench');});
+ [[30,20.5],[44,20.5],[30,33.5],[44,33.5],[10,32],[66,32]].forEach(p=>decor(m,'flowers',p[0],p[1],2.4,1));
+ [[24,24],[51,24],[24,32],[51,32]].forEach(p=>{decor(m,'stall',p[0],p[1],2.6,1.8);solid(m,p[0],p[1]+.6,2.6,1.1,'stall');});
+ decor(m,'noticeboard',46.8,26.5,1.4,1);solid(m,46.8,26.9,1.4,.5,'board');
+ interact(m,'board',47.5,27.6,'Quadro de avisos da festa',()=>examineBoard());
+ interact(m,'benchlantern',34,32.6,'Lanterna apagada no banco',()=>examineBenchLantern());
+ interact(m,'fountain',38.5,29.9,'Fonte das Lanternas',()=>examineFountain());
+ /* ingredientes e natureza */
+ decor(m,'lavanda',3.4,17.4,1.6,1.2);interact(m,'lavanda',4.2,18.2,'Canteiro de lavanda',()=>collectIngredient('lavanda','Você colhe flores de lavanda na beira da floresta. O cheiro acalma até o detetive.'));
+ decor(m,'lunaflower',60.6,49.6,1.4,1.1);interact(m,'petala',61.3,50.4,'Flor de luna do lago',()=>collectIngredient('petala','A pétala de luna brilha fraquinho na sua mão, como um sonho acordado.'));
+ decor(m,'salt',72.6,42.6,1.3,.9);interact(m,'sal',73.2,43.4,'Cristais de sal de rio',()=>collectIngredient('sal','Cristais de sal de rio, frios e perfeitos. Íris aprovaria a coleta.'));
+ interact(m,'lake',63,46,'Margem do lago',()=>say('detective',['A água do lago reflete as lanternas da cidade. Na noite da festa, alguém esteve aqui — há pegadas na lama, duas pegadas lado a lado, paradas por muito tempo.']));
+ decor(m,'boat',66,49.5,2.6,1.2);solid(m,66,49.7,2.6,.9,'boat');
+ [[4,32],[72,20],[48,44],[16,48],[52,10],[4,8]].forEach(p=>{decor(m,'crate',p[0],p[1],1,1);solid(m,p[0],p[1],1,1,'crate');});
+ [[18,18],[50,18],[18,36],[50,36],[44,47]].forEach(p=>decor(m,'flowers',p[0],p[1],2,1));
+ /* árvores: bordas e bosque, evitando ruas/prédios/praça */
+ for(let x=1;x<77;x++)for(let y=1;y<53;y++){
+   const edge=(x<3||y<3||x>74||y>51),grove=(x>44&&x<56&&y>40&&y<50)||(x>2&&x<6&&y>12&&y<21)||(x>71&&y>12&&y<21);
+   if(!edge&&!grove)continue;if(hash(x,y)<.42)continue;
+   if(m.buildings.some(b=>x>b.x-2&&x<b.x+b.w+2&&y>b.y-2&&y<b.y+b.h+2))continue;
+   if(x>30&&x<47&&y>19&&y<36)continue;if(x>60&&y>41)continue;
+   m.trees.push({x:x+hash(y,x)*.5,y:y+hash(x*3,y)*.5,s:.85+hash(x,y*7)*.5,pine:hash(y,x*2)>.45});
+   solid(m,x+.25,y+.55,.5,.45,'tree');}
+ /* limites */
+ solid(m,-2,-2,82,2,'edge');solid(m,-2,54,82,2,'edge');solid(m,-2,-2,2,58,'edge');solid(m,78,-2,2,58,'edge');
+ /* NPCs da cidade */
+ npcAt(m,'vera',42.5,22.8,1.6);npcAt(m,'noa',33.8,30.2,.9);npcAt(m,'aurora',43.6,30.6,.5);
+ npcAt(m,'leo',55.5,28.6,2.6);npcAt(m,'marina',62.4,45.2,1.2);npcAt(m,'silas',31.8,14.8,1.4);
+ npcAt(m,'cida',13.5,48.6,1.8);
+ return m;}
+function interior(id,name,floor,wall,exitTo,ex,ey){const m=newMap(id,name,26,17,'interior');
+ m.floor=floor;m.wall=wall;
+ solid(m,0,0,26,2.2,'wall');solid(m,0,16.4,26,.6,'wall');solid(m,0,0,.6,17,'wall');solid(m,25.4,0,.6,17,'wall');
+ decor(m,'rug',9.5,8,7,4.4);
+ warp(m,12.1,15.9,1.8,1.1,exitTo,ex,ey,'Sair');
+ decor(m,'door',12.2,15.7,1.6,1.3);
+ return m;}
+function furn(m,type,x,y,w,h){decor(m,type,x,y,w||1,h||1);if(type!=='rug'&&type!=='painting'&&type!=='window')solid(m,x,y+.25,w||1,(h||1)-.2,type);}
+function buildInteriors(){
+ /* ARQUIVO */
+ let m=interior('arquivo','Arquivo Municipal','#5c4632','#3a2c4c','town',13.5,15.2);
+ furn(m,'shelf',1.2,2.4,6,1.6);furn(m,'shelf',18.8,2.4,6,1.6);furn(m,'shelf',1.2,6,1.6,6);furn(m,'shelf',23.2,6,1.6,6);
+ furn(m,'pedestal',12.1,5.2,1.8,1.8);decor(m,'glassheart',12.55,4.7,.9,1.1);
+ furn(m,'desk',9,10.5,3.4,1.5);furn(m,'table',16,10.5,3,1.5);furn(m,'plant',3,13.5,1,1);furn(m,'plant',22,13.5,1,1);
+ furn(m,'painting',8,1.1,2,1);furn(m,'painting',16,1.1,2,1);furn(m,'window',12,1,2,1.1);
+ furn(m,'trapdoor',20.6,13.6,1.9,1.6);
+ interact(m,'vitrine',13,7.6,'Vitrine do Coração de Vidro',()=>examineVitrine());
+ interact(m,'livro',10.6,11.6,'Livro de Registros',()=>examineLedger());
+ interact(m,'shelfpage',4.2,4.6,'Estante dos registros antigos',()=>examineArchiveShelf());
+ interact(m,'trapdoor',21.5,14.9,'Alçapão do porão',()=>tryBasement());
+ npcAt(m,'helena',15.2,9.2,1.1);
+ /* BIBLIOTECA */
+ m=interior('biblioteca','Biblioteca de Vila Serena','#4a3828','#27403c','town',63.5,15.2);
+ furn(m,'shelf',1.2,2.4,7,1.6);furn(m,'shelf',17.8,2.4,7,1.6);furn(m,'shelf',1.2,6,1.6,7);furn(m,'shelf',23.2,6,1.6,7);
+ furn(m,'shelf',7,6.5,4.5,1.4);furn(m,'shelf',14.5,6.5,4.5,1.4);
+ furn(m,'table',8,10.8,4,1.6);furn(m,'table',15,10.8,4,1.6);furn(m,'desk',11.2,3.2,3.6,1.5);
+ furn(m,'plant',3.4,14,1,1);furn(m,'globe',21,12.5,1.2,1.2);furn(m,'painting',12,1.1,2,1);
+ interact(m,'cipherdoc',10,11.9,'Documento cifrado sobre a mesa',()=>openCipher());
+ interact(m,'poetry',17,11.9,'Livro de poemas aberto',()=>say('detective',['Um livro de poemas, aberto numa página marcada com uma fita. O verso sublinhado diz: "chegaste do nada e ficaste em tudo." Alguém lê isto com frequência.']));
+ npcAt(m,'tomas',13,5.6,.8);
+ /* POÇÕES */
+ m=interior('pocoes','Loja de Poções da Íris','#46304a','#3c2240','town',12.5,31.2);
+ furn(m,'shelf',1.2,2.4,6,1.6);furn(m,'shelf',18.8,2.4,6,1.6);furn(m,'shelf',23.2,6,1.6,6);
+ furn(m,'cauldron',12,7.6,2.1,1.9);furn(m,'counter',8.6,11,3.6,1.4);furn(m,'table',16,11,3.4,1.5);
+ furn(m,'plant',2.6,11,1.2,1.2);furn(m,'plant',3.8,13,1,1);furn(m,'plant',21.5,13.5,1,1);
+ furn(m,'painting',12,1.1,2,1);furn(m,'window',5,1,2,1.1);furn(m,'window',19,1,2,1.1);
+ decor(m,'bottles',1.5,4.4,5,1);decor(m,'bottles',19.1,4.4,5,1);
+ interact(m,'cauldron',13,9.9,'Caldeirão de alquimia',()=>openPotion());
+ interact(m,'recipebook',10.4,12,'Livro de Receitas da Íris',()=>openRecipeBook());
+ interact(m,'flaskshelf',21.8,4.6,'Prateleira de frascos',()=>examineFlask());
+ npcAt(m,'iris',15.6,9.6,1.3);
+ /* CAFÉ */
+ m=interior('cafe','Café Aurora','#6b4a2e','#5c3428','town',64.5,31.2);
+ furn(m,'counter',7,4.6,12,1.6);furn(m,'shelf',1.2,2.4,5,1.6);furn(m,'shelf',19.8,2.4,5,1.6);
+ [[5,9],[10.5,9],[16,9],[21,9],[7.5,12.5],[18,12.5]].forEach(p=>furn(m,'table',p[0],p[1],2,1.5));
+ furn(m,'plant',2.6,14,1,1);furn(m,'plant',22.4,14,1,1);furn(m,'painting',12,1.1,2,1);
+ decor(m,'cakes',8,3.9,10,.8);
+ interact(m,'countercafe',13,6.8,'Balcão do café',()=>examineCafeCounter());
+ interact(m,'mesacafe',11.5,10.6,'Mesa junto à janela',()=>say('detective',['A mesa da janela tem duas marcas de xícara, uma de frente para a outra. Bento diz que "os dois" ficavam aqui até fechar. Ele não diz quem são os dois. Sorri quando pergunto.']));
+ npcAt(m,'bento',13,3.9,2.2);
+ /* RELOJOARIA */
+ m=interior('relojoaria','Relojoaria do Rafael','#3c3a44','#2c2c38','town',64.5,46.2);
+ furn(m,'counter',8,9.5,10,1.5);furn(m,'shelf',1.2,2.4,6,1.6);furn(m,'shelf',18.8,2.4,6,1.6);
+ furn(m,'clock',4,6,1.4,3);furn(m,'clock',20.6,6,1.4,3);furn(m,'desk',11,4.6,4,1.5);
+ furn(m,'plant',22.4,13.5,1,1);decor(m,'wallclocks',8,1.2,10,1);
+ interact(m,'clocks',13,6.6,'Mesa de relógios do Rafael',()=>examineClocks());
+ npcAt(m,'rafael',13,8.2,1.4);
+ /* CASA DA CIDA */
+ m=interior('casaCida','Casa da Dona Cida','#6b4a3a','#5c3040','town',12.5,47.2);
+ furn(m,'sofa',8,8,4.4,1.8);furn(m,'table',15,8.6,3,1.5);furn(m,'shelf',1.2,2.4,5,1.6);
+ furn(m,'stove',20,3,2.4,2);furn(m,'bed',2,11,3,4);furn(m,'plant',22,12,1.2,1.2);
+ furn(m,'painting',10,1.1,2,1);furn(m,'painting',14,1.1,2,1);decor(m,'photos',8,2.6,8,1);
+ interact(m,'photos',12,3.9,'Parede de fotografias',()=>say('detective',['Décadas de Vila Serena em fotografias. Nas mais recentes, sempre no canto, uma figura nova que Dona Cida faz questão de manter na parede. "Família a gente escolhe", ela diz.']));
+ interact(m,'cha',16.5,10.4,'Bule de chá de ervas',()=>say('detective',['Chá de lavanda com mel. A receita da Dona Cida, que ela ensina "só para quem vai ficar".']));
+ /* ESCRITÓRIO */
+ m=interior('escritorio','Escritório do Detetive','#443628','#2c2440','town',26,51.2);
+ furn(m,'desk',9.5,6.5,7,2);furn(m,'shelf',1.2,2.4,6,1.6);furn(m,'shelf',18.8,2.4,6,1.6);
+ furn(m,'bed',2,11,3,4);furn(m,'sofa',17,11,4.4,1.8);furn(m,'plant',22.4,7,1,1);
+ decor(m,'boardmini',10,2.3,6,1.6);
+ interact(m,'desk',13,9.1,'Mesa de investigação',()=>openReconstruction());
+ interact(m,'boardmini',13,4.4,'Mural do escritório',()=>openPanel('mural'));
+ interact(m,'bed',3.5,13,'Cama de campanha',()=>{say('detective',['Descansar um pouco e organizar as ideias no diário. (Progresso salvo.)']);autosave(true);});
+ /* CASA ABANDONADA */
+ m=interior('abandonada','Casa Abandonada','#3a3630','#2a2a30','town',29.5,14.1);
+ furn(m,'table',10,8,4,1.8);furn(m,'shelf',1.2,2.4,6,1.6);furn(m,'sofa',18,9,4.4,1.8);
+ furn(m,'crate',4,11,1.4,1.4);furn(m,'crate',20,12.5,1.4,1.4);furn(m,'plant',22,5,1.2,1.2);
+ decor(m,'cobweb',1,2.3,3,2);decor(m,'cobweb',22,2.3,3,2);decor(m,'valeriana',6.4,13.6,1.6,1.1);
+ interact(m,'foto',12,10.3,'Caixa de fotografias empoeirada',()=>examinePhoto());
+ interact(m,'valeriana',7.2,14.9,'Raiz de valeriana no quintal interno',()=>collectIngredient('valeriana','Raiz de valeriana, amarga e potente. Helena dormiria até na Festa das Lanternas com isto.'));
+ interact(m,'janela',20,10.9,'Sofá coberto por lençol',()=>say('detective',['Debaixo do lençol, o sofá guarda a marca de duas pessoas sentadas lado a lado, muitas vezes. Esta casa não está abandonada há tanto tempo assim.']));
+ /* PORÃO */
+ m=newMap('porao','Porão do Arquivo',26,17,'basement');m.floor='#2c2833';m.wall='#1c1a26';
+ solid(m,0,0,26,2.2,'wall');solid(m,0,16.4,26,.6,'wall');solid(m,0,0,.6,17,'wall');solid(m,25.4,0,.6,17,'wall');
+ decor(m,'rug',9.5,8,7,4.4);warp(m,12.1,15.9,1.8,1.1,'arquivo',21.5,12.9,'Subir ao Arquivo');decor(m,'door',12.2,15.7,1.6,1.3);
+ furn(m,'shelf',1.2,2.4,7,1.6);furn(m,'shelf',17.8,2.4,7,1.6);furn(m,'crate',3,8,1.6,1.6);furn(m,'crate',21,8,1.6,1.6);
+ furn(m,'crate',4.8,9.8,1.3,1.3);furn(m,'chest',11.9,5.4,2.2,1.7);furn(m,'pedestal',12.1,10.5,1.8,1.8);
+ decor(m,'candles',8,7,1,1);decor(m,'candles',17,7,1,1);decor(m,'cobweb',1,2.3,3,2);decor(m,'cobweb',22,2.3,3,2);
+ interact(m,'chest',13,7.6,'Caixa de madeira lacrada com fita',()=>examineChest());
+ interact(m,'pedestal2',13,12.9,'Pedestal vazio',()=>say('detective',['Um pedestal igual ao da vitrine, aqui embaixo, coberto de poeira — exceto um círculo limpo no centro, do tamanho exato do Coração de Vidro. Ele esteve aqui. Recentemente.']));
+ interact(m,'arquivos',4.5,4.6,'Caixas de arquivo antigas',()=>say('detective',['Registros de décadas de Vila Serena. Numa caixa recente, sem etiqueta, mensagens impressas e guardadas uma a uma, em ordem. Quem guarda conversas assim não está escondendo um crime. Está guardando um tesouro.']));
+}
+buildTown();buildInteriors();
+/* ---------------- RENDERIZAÇÃO ---------------- */
+const cv=$('cv'),ctx=cv.getContext('2d');
+let VW=0,VH=0,DPR=1;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,1.25);VW=window.innerWidth;VH=window.innerHeight;
+ cv.width=VW*DPR;cv.height=VH*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener('resize',resize);resize();
+let curMapId='town',mode='title'; /* title | play | climax | ending */
+const player={x:39*TILE,y:33*TILE,dir:'down',phase:0,moving:false,speed:185};
+const cam={x:player.x,y:player.y,shake:0};
+let timeNow=0,warpCooldown=0,stepTimer=0;
+let _fogSprite=null;
+function fogSprite(){if(_fogSprite)return _fogSprite;
+ _fogSprite=document.createElement('canvas');_fogSprite.width=2;_fogSprite.height=92;
+ const g=_fogSprite.getContext('2d'),gr=g.createLinearGradient(0,0,0,92);
+ gr.addColorStop(0,'rgba(190,200,235,0)');gr.addColorStop(.5,'rgba(190,200,235,.075)');gr.addColorStop(1,'rgba(190,200,235,0)');
+ g.fillStyle=gr;g.fillRect(0,0,2,92);return _fogSprite;}
+const rain=[];for(let i=0;i<130;i++)rain.push({x:Math.random(),y:Math.random(),s:.5+Math.random()});
+const fireflies=[];for(let i=0;i<42;i++)fireflies.push({x:Math.random(),y:Math.random(),p:Math.random()*9});
+function R(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h);}
+function circ(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+/* brilho radial pré-renderizado: criar gradiente por lâmpada a cada frame satura a thread principal */
+const glowCache={};
+function glowSprite(rgb){if(glowCache[rgb])return glowCache[rgb];
+ const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ const gr=g.createRadialGradient(64,64,2,64,64,64);
+ gr.addColorStop(0,'rgba('+rgb+',.5)');gr.addColorStop(.4,'rgba('+rgb+',.16)');gr.addColorStop(1,'rgba('+rgb+',0)');
+ g.fillStyle=gr;g.fillRect(0,0,128,128);glowCache[rgb]=c;return c;}
+function drawGlow(c,x,y,r,rgb,alpha){c.save();if(alpha!==undefined)c.globalAlpha=alpha;
+ c.drawImage(glowSprite(rgb),x-r,y-r,r*2,r*2);c.restore();}
+
+function drawChar(c,x,y,s,pal,dir,phase,moving){
+ /* sombra */
+ c.fillStyle='rgba(0,0,0,.32)';c.beginPath();c.ellipse(x,y+2*s,11*s,4*s,0,0,7);c.fill();
+ const bob=moving?Math.abs(Math.sin(phase))*2.2*s:Math.sin(timeNow*2+phase)*.7*s;
+ const leg=moving?Math.sin(phase)*5*s:0;
+ const by=y-34*s-bob;
+ /* pernas */
+ R(c,x-7*s,by+24*s,5.5*s,11*s-Math.max(0,leg)*.5,'#26202e');
+ R(c,x+1.5*s,by+24*s,5.5*s,11*s-Math.max(0,-leg)*.5,'#1d1826');
+ R(c,x-8*s,by+34*s-Math.max(0,leg)*.5,7*s,3*s,'#14101c');
+ R(c,x+1*s,by+34*s-Math.max(0,-leg)*.5,7*s,3*s,'#14101c');
+ /* corpo / casaco */
+ R(c,x-10*s,by+11*s,20*s,15*s,pal.coat);
+ R(c,x-10*s,by+11*s,20*s,3*s,'rgba(255,255,255,.14)');
+ R(c,x-10*s,by+23*s,20*s,3*s,'rgba(0,0,0,.28)');
+ R(c,x-1.2*s,by+13*s,2.4*s,12*s,pal.accent);
+ /* braços */
+ const arm=moving?Math.sin(phase)*4*s:Math.sin(timeNow*2+phase)*1*s;
+ R(c,x-14*s,by+12*s+arm*.5,4.5*s,13*s,pal.coat);
+ R(c,x+9.5*s,by+12*s-arm*.5,4.5*s,13*s,pal.coat);
+ circ(c,x-11.7*s,by+26*s+arm*.5,2.6*s,pal.skin);circ(c,x+11.7*s,by+26*s-arm*.5,2.6*s,pal.skin);
+ /* cabeça */
+ R(c,x-8*s,by-6*s,16*s,17*s,pal.skin);
+ R(c,x-8*s,by+8*s,16*s,3*s,'rgba(0,0,0,.12)');
+ const ex=dir==='left'?-2.4*s:dir==='right'?2.4*s:0;
+ if(dir!=='up'){R(c,x-5*s+ex,by+2*s,2.6*s,3.6*s,'#1c1420');R(c,x+2.6*s+ex,by+2*s,2.6*s,3.6*s,'#1c1420');
+  R(c,x-4.2*s+ex,by+2.4*s,1*s,1.2*s,'#fff');R(c,x+3.4*s+ex,by+2.4*s,1*s,1.2*s,'#fff');
+  c.fillStyle='rgba(232,120,130,.45)';c.beginPath();c.ellipse(x-6*s,by+6.5*s,2.6*s,1.6*s,0,0,7);c.ellipse(x+6*s,by+6.5*s,2.6*s,1.6*s,0,0,7);c.fill();
+  R(c,x-1.6*s+ex,by+7.6*s,3.2*s,1.4*s,'#9a5a4a');}
+ /* cabelo por estilo */
+ const H=pal.hair;
+ if(pal.hairStyle==='bun'){R(c,x-9*s,by-9*s,18*s,7*s,H);circ(c,x,by-11*s,5*s,H);R(c,x-9*s,by-9*s,3*s,12*s,H);R(c,x+6*s,by-9*s,3*s,12*s,H);}
+ else if(pal.hairStyle==='long'){R(c,x-10*s,by-9*s,20*s,8*s,H);R(c,x-11*s,by-8*s,4.5*s,24*s,H);R(c,x+6.5*s,by-8*s,4.5*s,24*s,H);R(c,x-10*s,by-10*s,20*s,3*s,'rgba(255,255,255,.16)');}
+ else if(pal.hairStyle==='pony'){R(c,x-9*s,by-9*s,18*s,7*s,H);R(c,x+7*s,by-8*s,4*s,18*s,H);circ(c,x+8.5*s,by-8*s,3*s,pal.accent);}
+ else if(pal.hairStyle==='bob'){R(c,x-10*s,by-9*s,20*s,8*s,H);R(c,x-10.5*s,by-8*s,4*s,14*s,H);R(c,x+6.5*s,by-8*s,4*s,14*s,H);}
+ else if(pal.hairStyle==='cap'){R(c,x-9*s,by-9*s,18*s,6*s,H);R(c,x-10*s,by-4*s,20*s,3*s,pal.accent);}
+ else if(pal.hairStyle==='hood'){R(c,x-11*s,by-11*s,22*s,20*s,pal.coat);R(c,x-8*s,by-6*s,16*s,15*s,pal.skin);
+  if(dir!=='up'){R(c,x-5*s+ex,by+1*s,2.6*s,3.6*s,'#1c1420');R(c,x+2.6*s+ex,by+1*s,2.6*s,3.6*s,'#1c1420');}}
+ else if(pal.hairStyle==='messy'){R(c,x-9*s,by-9*s,18*s,6*s,H);R(c,x-11*s,by-12*s,6*s,6*s,H);R(c,x+2*s,by-13*s,7*s,7*s,H);R(c,x-4*s,by-13*s,6*s,6*s,H);}
+ else{R(c,x-9*s,by-9*s,18*s,6.5*s,H);R(c,x-9*s,by-9*s,18*s,2.5*s,'rgba(255,255,255,.15)');}
+}
+function drawPortrait(c,id){const p=NPCS[id]||NPCS.detective;const W=c.canvas.width,Hh=c.canvas.height;
+ const g=c.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#3a2c55');g.addColorStop(1,'#1d1530');
+ c.fillStyle=g;c.fillRect(0,0,W,Hh);
+ for(let i=0;i<14;i++)circ(c,hash(i,id.length)*W,hash(id.length,i)*Hh,1.3,'rgba(255,233,187,.5)');
+ /* ombros e cabeça ampliados */
+ R(c,W*.14,Hh*.78,W*.72,Hh*.3,p.coat);R(c,W*.46,Hh*.8,W*.08,Hh*.22,p.accent);
+ const s=W/46;drawChar(c,W/2,Hh*1.06,s,p,'down',1.2,false);}
+function drawIcon(c,type,x,y,s){c.save();c.translate(x,y);c.scale(s,s);
+ const paper='#f7ecd2',ink='#5a4632';
+ if(type==='page'||type==='note'||type==='letter'||type==='score'||type==='drawing'||type==='photo'||type==='clocklist'){
+  R(c,-13,-16,26,32,paper);R(c,-13,-16,26,3,'rgba(0,0,0,.12)');
+  if(type==='photo'){R(c,-10,-13,20,18,'#7a90a8');circ(c,4,-7,4,'#ffe9bb');R(c,-10,0,20,5,'#3c5a44');R(c,6,-2,3,7,'rgba(20,16,30,.75)');}
+  else if(type==='drawing'){circ(c,-5,-4,4,'#e8b98d');circ(c,6,-4,4,'#f3e7c9');R(c,-9,0,8,9,'#c96f2e');R(c,2,0,8,9,'#8a8a8a');circ(c,0,-12,3,'#ffd98a');}
+  else if(type==='score'){for(let i=0;i<5;i++)R(c,-10,-10+i*5,20,1,ink);[-7,-2,3,8].forEach((nx,i)=>{circ(c,nx,6-i*4,2.4,'#2b2118');R(c,nx+2,-4-i*4,1.2,10,'#2b2118');});circ(c,3,-2,7,'rgba(176,58,58,0)');c.strokeStyle='#b03a3a';c.lineWidth=1.6;c.beginPath();c.arc(3,-2,7,0,7);c.stroke();}
+  else{for(let i=0;i<5;i++)R(c,-9,-10+i*5.4,18-(i%2)*5,1.6,'rgba(90,70,50,.65)');}
+  if(type==='page'){c.strokeStyle='rgba(122,74,33,.8)';c.lineWidth=2;c.beginPath();c.arc(7,9,5,0,7);c.stroke();}
+  if(type==='letter'){R(c,-13,4,26,12,'#e8d5ae');c.strokeStyle=ink;c.beginPath();c.moveTo(-13,4);c.lineTo(0,12);c.lineTo(13,4);c.stroke();circ(c,0,11,3,'#b03a3a');}
+  if(type==='note'){c.fillStyle='#8a2f2f';c.font='italic 8px Georgia';c.textAlign='center';c.fillText('fica mais',0,2);c.fillText('um pouco',0,11);}
+  if(type==='clocklist'){circ(c,-6,-9,4,'#fff');c.strokeStyle=ink;c.beginPath();c.arc(-6,-9,4,0,7);c.stroke();R(c,-6,-12,1,4,ink);c.fillStyle='#b03a3a';c.font='9px Georgia';c.fillText('♥',7,13);}
+ }else if(type==='lantern'){R(c,-4,-17,8,4,'#3c3c4c');R(c,-10,-13,20,25,'#2c2c38');R(c,-7,-10,14,19,'#ffd98a');circ(c,0,0,4.5,'#fff3d6');R(c,-11,12,22,3,'#3c3c4c');}
+ else if(type==='key'){circ(c,-8,0,6.5,'rgba(0,0,0,0)');c.strokeStyle='#c9973f';c.lineWidth=4;c.beginPath();c.arc(-8,0,6,0,7);c.stroke();R(c,-3,-2,17,4,'#c9973f');R(c,9,2,3.4,7,'#c9973f');R(c,4,2,3,5,'#c9973f');}
+ else if(type==='flask'){R(c,-3,-16,6,7,'#8a6d3b');c.fillStyle='rgba(160,120,220,.85)';c.beginPath();c.moveTo(-3,-9);c.lineTo(3,-9);c.lineTo(11,10);c.quadraticCurveTo(11,16,5,16);c.lineTo(-5,16);c.quadraticCurveTo(-11,16,-11,10);c.closePath();c.fill();circ(c,-3,8,2.4,'rgba(255,255,255,.7)');circ(c,4,12,1.8,'rgba(255,255,255,.7)');}
+ else if(type==='ribbon'){c.strokeStyle='#b03a3a';c.lineWidth=5;c.beginPath();c.moveTo(-12,-12);c.quadraticCurveTo(0,4,10,-8);c.quadraticCurveTo(16,2,6,14);c.stroke();circ(c,-12,-12,4,'#d94a5a');}
+ else if(type==='watch'){circ(c,0,2,13,'#e8d5ae');c.strokeStyle='#c9973f';c.lineWidth=3.4;c.beginPath();c.arc(0,2,13,0,7);c.stroke();R(c,-1,-11,2,13,'#2b2118');R(c,0,1,8,2,'#2b2118');circ(c,0,-15,3.4,'rgba(0,0,0,0)');c.strokeStyle='#c9973f';c.lineWidth=2.4;c.beginPath();c.arc(0,-15,3.4,0,7);c.stroke();}
+ c.restore();}
+function tileKind(m,tx,ty){if(m.theme!=='town')return 'floor';
+ if(tx>=31&&tx<46.5&&ty>=20&&ty<35.5)return 'plaza';
+ if((tx>=36.8&&tx<40.2)||(ty>=26.2&&ty<29.4))return 'path';
+ if(tx>=21&&tx<38&&ty>=3&&ty<13.6)return 'dirt';
+ if(tx>=60&&ty>=41.5)return 'sand';
+ return 'grass';}
+function drawGroundTo(c,m){
+ for(let ty=0;ty<m.h;ty++)for(let tx=0;tx<m.w;tx++){const px=tx*TILE,py=ty*TILE,h=hash(tx,ty);
+  if(m.theme!=='town'){const base=m.theme==='basement'?['#2e2a38','#282430']:null;
+   R(c,px,py,TILE+1,TILE+1,base?base[(tx+ty)%2]:((tx+ty)%2?'#6b4c30':'#755434'));
+   if(m.theme!=='basement'){R(c,px,py+TILE-3,TILE,2,'rgba(0,0,0,.18)');if(h>.6)R(c,px+6+h*18,py+8+h*16,9,2,'rgba(0,0,0,.13)');}
+   else if(h>.7)R(c,px+8+h*14,py+10+h*12,7,2,'rgba(255,255,255,.05)');
+   continue;}
+  const k=tileKind(m,tx,ty);
+  if(k==='grass'){R(c,px,py,TILE+1,TILE+1,h>.5?'#2e4a34':'#2a4430');
+   if(h>.35){c.strokeStyle='rgba(120,180,110,.5)';c.lineWidth=1.6;const sway=Math.sin(timeNow*1.6+tx+ty)*1.6;
+    for(let i=0;i<3;i++){const gx=px+6+hash(tx+i,ty)*24,gy=py+12+hash(tx,ty+i)*20;
+     c.beginPath();c.moveTo(gx,gy);c.quadraticCurveTo(gx+sway,gy-6,gx+sway*1.6,gy-10);c.stroke();}}
+   if(h>.93)circ(c,px+10+h*14,py+12+h*10,2.2,h>.965?'#e8a8c8':'#ffd98a');}
+  else if(k==='plaza'||k==='path'){R(c,px,py,TILE+1,TILE+1,(tx+ty)%2?'#5c5468':'#554d63');
+   R(c,px+2,py+2,TILE-4,2,'rgba(255,255,255,.07)');R(c,px,py+TILE-2,TILE,2,'rgba(0,0,0,.22)');
+   if(h>.8)circ(c,px+9+h*16,py+10+h*14,2.6,'rgba(0,0,0,.16)');}
+  else if(k==='dirt'){R(c,px,py,TILE+1,TILE+1,h>.5?'#4c3d2c':'#46382a');if(h>.6)circ(c,px+8+h*18,py+9+h*16,2.4,'rgba(0,0,0,.2)');}
+  else{R(c,px,py,TILE+1,TILE+1,h>.5?'#8a7a56':'#827252');if(h>.7)circ(c,px+8+h*18,py+10+h*14,2,'rgba(255,255,255,.14)');}
+ }}
+const groundCache={};
+function groundCanvas(m){if(!groundCache[m.id]){const c=document.createElement('canvas');
+ c.width=m.w*TILE;c.height=m.h*TILE;drawGroundTo(c.getContext('2d'),m);groundCache[m.id]=c;}
+ return groundCache[m.id];}
+function drawBuilding(b,ox,oy){const x=b.x*TILE-ox,y=b.y*TILE-oy,w=b.w*TILE,h=b.h*TILE;
+ if(x+w<-80||y+h<-80||x>VW+80||y>VH+80)return;
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+w/2,y+h+8,w*.52,14,0,0,7);ctx.fill();
+ R(ctx,x,y+h*.34,w,h*.66,b.wall);
+ for(let i=0;i<Math.floor(w/26);i++)R(ctx,x+i*26+4,y+h*.34,2,h*.66,'rgba(0,0,0,.07)');
+ R(ctx,x,y+h*.94,w,h*.06,'rgba(0,0,0,.3)');
+ /* telhado */
+ ctx.fillStyle=b.roof;ctx.beginPath();ctx.moveTo(x-14,y+h*.42);ctx.lineTo(x+w*.16,y-8);ctx.lineTo(x+w*.84,y-8);ctx.lineTo(x+w+14,y+h*.42);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=2;
+ for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(x-10+i*3,y+h*.42-i*h*.085);ctx.lineTo(x+w+10-i*3,y+h*.42-i*h*.085);ctx.stroke();}
+ R(ctx,x+w*.16,y-12,w*.68,7,'rgba(255,255,255,.16)');
+ if(b.ruined){R(ctx,x+w*.55,y+2,w*.2,h*.2,'#191922');ctx.strokeStyle='#2a2a30';ctx.beginPath();ctx.moveTo(x+w*.2,y+h*.4);ctx.lineTo(x+w*.3,y+h*.7);ctx.lineTo(x+w*.24,y+h*.95);ctx.stroke();}
+ else{/* chaminé e fumaça */R(ctx,x+w*.76,y-26,16,26,'#6b4a3a');
+  for(let i=0;i<3;i++){const t=(timeNow*.25+i/3)%1;circ(ctx,x+w*.76+8+Math.sin(t*7+i)*7,y-32-t*44,5+t*10,'rgba(210,205,225,'+(.22*(1-t))+')');}}
+ /* janelas acesas */
+ const wins=Math.max(2,Math.floor(b.w/3));
+ for(let i=0;i<wins;i++){const wx=x+22+i*(w-60)/Math.max(1,wins-1);
+  if(Math.abs(wx+w*.0-(x+w/2))<34&&wins>2)continue;
+  R(ctx,wx,y+h*.52,26,34,b.ruined?'#14141e':'#ffd98a');R(ctx,wx,y+h*.52,26,34,'rgba(0,0,0,0)');
+  ctx.strokeStyle='#3a2c1e';ctx.lineWidth=3;ctx.strokeRect(wx,y+h*.52,26,34);
+  ctx.beginPath();ctx.moveTo(wx+13,y+h*.52);ctx.lineTo(wx+13,y+h*.52+34);ctx.stroke();
+  if(!b.ruined)drawGlow(ctx,wx+13,y+h*.52+17,55,'255,205,110',.68);}
+ /* porta */
+ const dx=x+w/2-19;R(ctx,dx,y+h-58,38,58,'#3a2818');R(ctx,dx+4,y+h-54,30,50,'#4c3420');
+ ctx.strokeStyle='#241708';ctx.strokeRect(dx+4,y+h-54,30,50);circ(ctx,dx+30,y+h-28,3.4,'#d9a441');
+ R(ctx,dx-6,y+h-4,50,5,'#8a8078');
+ /* placa */
+ ctx.font='bold 13px Georgia';const tw=ctx.measureText(b.name).width+22;
+ R(ctx,x+w/2-tw/2,y+h*.4,tw,22,'rgba(24,17,34,.92)');ctx.strokeStyle='#8a6d3b';ctx.lineWidth=1.4;ctx.strokeRect(x+w/2-tw/2,y+h*.4,tw,22);
+ ctx.fillStyle='#ffe9bb';ctx.textAlign='center';ctx.fillText(b.name,x+w/2,y+h*.4+15);}
+function drawTree(t,ox,oy){const x=t.x*TILE-ox,y=t.y*TILE-oy,s=t.s;if(x<-90||y<-120||x>VW+90||y>VH+60)return;
+ const sway=Math.sin(timeNow*1.3+t.x*2+t.y)*2.4;
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+14,y+34*s,26*s,7*s,0,0,7);ctx.fill();
+ R(ctx,x+9*s,y+8*s,9*s,28*s,'#3c2a1a');
+ if(t.pine){[['#1e3a2e',46,8],['#274a38',38,-16],['#2f5a42',28,-38]].forEach(L=>{
+   ctx.fillStyle=L[0];ctx.beginPath();ctx.moveTo(x+14*s+sway,y+L[2]*s-26*s);ctx.lineTo(x+14*s-L[1]*s/2+sway*.4,y+L[2]*s+22*s);ctx.lineTo(x+14*s+L[1]*s/2+sway*.4,y+L[2]*s+22*s);ctx.closePath();ctx.fill();});}
+ else{circ(ctx,x+14*s+sway,y-16*s,30*s,'#274a34');circ(ctx,x-6*s+sway,y-2*s,20*s,'#2f5a3e');circ(ctx,x+34*s+sway,y-2*s,20*s,'#24422e');
+  circ(ctx,x+8*s+sway,y-26*s,17*s,'#38684a');
+  for(let i=0;i<5;i++)circ(ctx,x+hash(t.x,i)*40*s-4+sway,y-30*s+hash(i,t.y)*34*s,2.2*s,'rgba(255,217,138,.75)');}}
+function drawLamp(x,y,color,big){const flick=.9+Math.sin(timeNow*9+x)*0.06+Math.sin(timeNow*23+y)*0.04;
+ drawGlow(ctx,x,y,(big?120:96)*flick,'255,205,120');
+ R(ctx,x-2.4,y,4.8,34,'#22202e');R(ctx,x-8,y-16,16,18,'#2c2c38');R(ctx,x-5.5,y-13,11,12,color||'#ffd98a');
+ circ(ctx,x,y-7,3.6,'#fff6dd');R(ctx,x-9,y-19,18,4,'#1a1826');}
+function drawDecor(d,ox,oy){const x=d.x*TILE-ox,y=d.y*TILE-oy,w=(d.w||1)*TILE,h=(d.h||1)*TILE;
+ if(x+w<-70||y+h<-70||x>VW+70||y>VH+70)return;const t=d.type;
+ if(t==='rug'){R(ctx,x,y,w,h,'#5c2e3e');R(ctx,x+7,y+7,w-14,h-14,'#6e3850');R(ctx,x+16,y+16,w-32,h-32,'#5c2e3e');
+  ctx.strokeStyle='#d9a441';ctx.lineWidth=1.6;ctx.strokeRect(x+11,y+11,w-22,h-22);}
+ else if(t==='flowers'){for(let i=0;i<16;i++){const fx=x+hash(d.x,i)*w,fy=y+hash(i,d.y)*h;
+   circ(ctx,fx,fy,4.4,'#2f5a3e');circ(ctx,fx,fy-3,2.8,['#e8a8c8','#ffd98a','#b8a8e8','#fff3d6'][i%4]);}}
+ else if(t==='lavanda'||t==='valeriana'||t==='lunaflower'){for(let i=0;i<12;i++){const fx=x+6+hash(d.x,i)*(w-12),fy=y+h-4-hash(i,d.y)*8;
+   ctx.strokeStyle='#3c6a4a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx,y+h);ctx.quadraticCurveTo(fx+Math.sin(timeNow*2+i)*2,fy+8,fx,fy);ctx.stroke();
+   circ(ctx,fx,fy,3.6,t==='lavanda'?'#9a7ae0':t==='valeriana'?'#e8e0f0':'#cfe8ff');}
+  if(t==='lunaflower')drawGlow(ctx,x+w/2,y+h/2,52,'180,220,255',.8);}
+ else if(t==='salt'){for(let i=0;i<7;i++){const fx=x+8+hash(d.x,i)*(w-16);ctx.fillStyle='#eef2f8';
+   ctx.beginPath();ctx.moveTo(fx,y+h);ctx.lineTo(fx+5,y+h-13-hash(i,d.y)*9);ctx.lineTo(fx+10,y+h);ctx.closePath();ctx.fill();}}
+ else if(t==='lake'){ctx.fillStyle='#1d3a52';ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,7);ctx.fill();
+  ctx.fillStyle='#274b68';ctx.beginPath();ctx.ellipse(x+w/2,y+h/2,w/2-16,h/2-12,0,0,7);ctx.fill();
+  for(let i=0;i<26;i++){const sx=x+20+hash(i,d.x)*(w-40),sy=y+16+hash(d.y,i)*(h-32);
+   const a=.25+.55*Math.abs(Math.sin(timeNow*1.7+i*1.7));ctx.fillStyle='rgba(190,225,255,'+a*.55+')';
+   ctx.fillRect(sx,sy,10+hash(i,3)*16,2);}
+  for(let i=0;i<10;i++){const lx=x+30+hash(i,7)*(w-60),ly=y+24+hash(7,i)*(h-48);
+   circ(ctx,lx,ly,8,'#2f5a44');circ(ctx,lx,ly-2,3,'#e8a8c8');}}
+ else if(t==='fountain'){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+w/2,y+h-4,w*.54,13,0,0,7);ctx.fill();
+  circ(ctx,x+w/2,y+h/2,w/2,'#6a6278');circ(ctx,x+w/2,y+h/2,w/2-13,'#8a8098');circ(ctx,x+w/2,y+h/2,w/2-24,'#2c5a74');
+  for(let i=0;i<18;i++){const a=i/18*6.28+timeNow*.25,r=w/2-38+Math.sin(timeNow*2+i)*5;
+   ctx.fillStyle='rgba(190,230,255,.65)';ctx.fillRect(x+w/2+Math.cos(a)*r,y+h/2+Math.sin(a)*r*.92,7,2);}
+  R(ctx,x+w/2-9,y+h/2-44,18,48,'#7a708c');circ(ctx,x+w/2,y+h/2-48,15,'#8a8098');
+  for(let i=0;i<22;i++){const p=(timeNow*1.4+i/22)%1,a=i*2.4;
+   circ(ctx,x+w/2+Math.cos(a)*p*46,y+h/2-52+p*p*62,2.2,'rgba(200,235,255,'+(.85-p*.6)+')');}
+  circ(ctx,x+w/2,y+h/2-58,6,'#ffd98a');drawGlow(ctx,x+w/2,y+h/2-58,90,'255,205,120',.8);}
+ else if(t==='bench'){R(ctx,x,y+8,w,7,'#6b4a2e');R(ctx,x,y+20,w,7,'#5c3e26');R(ctx,x+5,y+26,6,10,'#2c2c38');R(ctx,x+w-11,y+26,6,10,'#2c2c38');}
+ else if(t==='stall'){R(ctx,x,y+22,w,h-22,'#5c4632');for(let i=0;i<6;i++)R(ctx,x+i*w/6,y+(i%2?0:5),w/6,20,i%2?'#8a3a4a':'#e8d5ae');
+  for(let i=0;i<8;i++)circ(ctx,x+12+hash(d.x,i)*(w-24),y+36+hash(i,d.y)*14,5,['#d94a5a','#ffd98a','#9fe8c9'][i%3]);}
+ else if(t==='noticeboard'){R(ctx,x+4,y+22,6,h,'#3c2a1a');R(ctx,x+w-10,y+22,6,h,'#3c2a1a');R(ctx,x,y,w,34,'#4c3420');
+  for(let i=0;i<6;i++)R(ctx,x+5+(i%3)*15,y+5+Math.floor(i/3)*15,12,12,i%2?'#f3e7c9':'#ffe9bb');}
+ else if(t==='sign'){R(ctx,x+14,y+10,5,20,'#3c2a1a');}
+ else if(t==='fence'){ctx.fillStyle='#4c3a28';const horiz=w>h;
+  if(horiz){R(ctx,x,y+5,w,4,'#5c4632');R(ctx,x,y+15,w,4,'#5c4632');
+   for(let i=0;i<w;i+=17)R(ctx,x+i,y,7,24,'#4c3a28');}
+  else{R(ctx,x+3,y,4,h,'#5c4632');R(ctx,x+11,y,4,h,'#5c4632');
+   for(let i=0;i<h;i+=17)R(ctx,x,y+i,18,7,'#4c3a28');}}
+ else if(t==='crate'){R(ctx,x,y,w,h,'#7a5a38');ctx.strokeStyle='#4c3420';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,w-4,h-4);
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+h);ctx.moveTo(x+w,y);ctx.lineTo(x,y+h);ctx.stroke();}
+ else if(t==='boat'){ctx.fillStyle='#5c3e26';ctx.beginPath();ctx.moveTo(x,y+8);ctx.lineTo(x+w,y+8);ctx.lineTo(x+w-18,y+h);ctx.lineTo(x+18,y+h);ctx.closePath();ctx.fill();
+  R(ctx,x+14,y+2,w-28,9,'#7a5a38');}
+ else if(t==='shelf'){R(ctx,x,y,w,h,'#4c3420');R(ctx,x,y,w,6,'#6b4a2e');
+  const cols=['#8a3a4a','#2e5a6b','#c9973f','#4a6b3a','#5b4a8a','#a85a2e','#7a3a6b'];
+  const rows=h>TILE*2.2?4:2;
+  for(let r=0;r<rows;r++){const ry=y+10+r*(h-14)/rows;
+   for(let i=0;i<Math.floor(w/11);i++){const bh=13+hash(d.x+i,r+d.y)*8;
+    R(ctx,x+5+i*11,ry+(h-14)/rows-bh-3,8,bh,cols[Math.floor(hash(i+r,d.x)*7)]);}
+   R(ctx,x+2,ry+(h-14)/rows-3,w-4,3,'#33241a');}}
+ else if(t==='desk'||t==='table'||t==='counter'){R(ctx,x,y+8,w,h-8,t==='counter'?'#5c3e26':'#6b4a2e');
+  R(ctx,x-3,y,w+6,12,'#8a6238');R(ctx,x-3,y,w+6,3,'rgba(255,255,255,.16)');
+  if(t==='desk'){R(ctx,x+14,y-4,30,20,'#f3e7c9');R(ctx,x+18,y,22,2,'rgba(90,70,50,.6)');R(ctx,x+18,y+5,18,2,'rgba(90,70,50,.6)');
+   circ(ctx,x+w-22,y+4,6,'#ffd98a');R(ctx,x+w-24,y-8,4,12,'#2c2c38');}
+  if(t==='table'){circ(ctx,x+w*.3,y+5,7,'#f7ecd2');circ(ctx,x+w*.3,y+5,4,'#8a5a2b');circ(ctx,x+w*.7,y+5,7,'#f7ecd2');circ(ctx,x+w*.7,y+5,4,'#8a5a2b');}}
+ else if(t==='pedestal'){R(ctx,x+8,y+16,w-16,h-16,'#6a6278');R(ctx,x,y+8,w,12,'#8a8098');R(ctx,x+4,y+h-8,w-8,8,'#554d63');}
+ else if(t==='glassheart'){const bobY=Math.sin(timeNow*2)*2;
+  ctx.strokeStyle='rgba(200,230,255,.75)';ctx.lineWidth=2;ctx.strokeRect(x-6,y-8+bobY,w+12,h+16);
+  ctx.fillStyle='rgba(190,225,255,.16)';ctx.fillRect(x-6,y-8+bobY,w+12,h+16);
+  if(!S.flags.heartSeen){ctx.fillStyle='#bfe3ff';ctx.beginPath();
+   ctx.moveTo(x+w/2,y+h*.85+bobY);ctx.bezierCurveTo(x-w*.25,y+h*.35+bobY,x+w*.12,y-h*.12+bobY,x+w/2,y+h*.22+bobY);
+   ctx.bezierCurveTo(x+w*.88,y-h*.12+bobY,x+w*1.25,y+h*.35+bobY,x+w/2,y+h*.85+bobY);ctx.fill();
+   circ(ctx,x+w*.36,y+h*.3+bobY,4,'rgba(255,255,255,.9)');}
+  else{ctx.strokeStyle='rgba(190,225,255,.5)';ctx.beginPath();ctx.moveTo(x+4,y+h*.7);ctx.lineTo(x+w*.5,y+h*.4);ctx.lineTo(x+w-4,y+h*.72);ctx.stroke();}}
+ else if(t==='cauldron'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+w/2,y+h-3,w*.5,9,0,0,7);ctx.fill();
+  ctx.fillStyle='#22202e';ctx.beginPath();ctx.ellipse(x+w/2,y+h*.58,w*.48,h*.42,0,0,7);ctx.fill();
+  ctx.fillStyle='#3fe0b0';ctx.beginPath();ctx.ellipse(x+w/2,y+h*.34,w*.4,h*.2,0,0,7);ctx.fill();
+  for(let i=0;i<6;i++){const p=(timeNow*.7+i/6)%1;circ(ctx,x+w/2+Math.sin(i*7+p*5)*w*.26,y+h*.32-p*30,3+p*5,'rgba(140,255,215,'+(.55-p*.45)+')');}
+  drawGlow(ctx,x+w/2,y+h*.4,95,'80,255,200',.6);}
+ else if(t==='plant'){R(ctx,x+7,y+h-18,w-14,18,'#8a4a2e');for(let i=0;i<7;i++){const a=-2.6+i*.42;
+   ctx.strokeStyle='#38684a';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(x+w/2,y+h-16);
+   ctx.quadraticCurveTo(x+w/2+Math.cos(a)*16,y+h-34,x+w/2+Math.cos(a)*24,y+h-44+Math.abs(i-3)*5);ctx.stroke();}}
+ else if(t==='bed'){R(ctx,x,y,w,h,'#4a3a63');R(ctx,x+5,y+5,w-10,26,'#f3e7c9');R(ctx,x+5,y+34,w-10,h-40,'#6b4a7a');R(ctx,x,y,w,8,'#3c2a1a');}
+ else if(t==='sofa'){R(ctx,x,y,w,h,'#5c2e3e');R(ctx,x,y,w,16,'#6e3850');R(ctx,x+8,y+18,w/2-12,h-24,'#7a4258');R(ctx,x+w/2+4,y+18,w/2-12,h-24,'#7a4258');}
+ else if(t==='stove'){R(ctx,x,y,w,h,'#2c2c38');circ(ctx,x+w*.3,y+18,11,'#17171f');circ(ctx,x+w*.72,y+18,11,'#17171f');
+  circ(ctx,x+w*.3,y+18,5,'rgba(255,140,60,'+(.5+.4*Math.sin(timeNow*7))+')');R(ctx,x+10,y+38,w-20,h-46,'#3c3c4c');}
+ else if(t==='clock'){R(ctx,x,y,w,h,'#4c3420');circ(ctx,x+w/2,y+24,w*.36,'#f3e7c9');
+  ctx.strokeStyle='#2b2118';ctx.lineWidth=2.4;const a=timeNow*.5+d.x;
+  ctx.beginPath();ctx.moveTo(x+w/2,y+24);ctx.lineTo(x+w/2+Math.sin(a)*w*.26,y+24-Math.cos(a)*w*.26);ctx.stroke();
+  const pend=Math.sin(timeNow*2.4+d.x)*10;ctx.beginPath();ctx.moveTo(x+w/2,y+52);ctx.lineTo(x+w/2+pend,y+h-18);ctx.stroke();
+  circ(ctx,x+w/2+pend,y+h-14,7,'#c9973f');}
+ else if(t==='wallclocks'){for(let i=0;i<6;i++){const cx=x+30+i*(w-60)/5;circ(ctx,cx,y+17,15,'#f3e7c9');
+   ctx.strokeStyle='#c9973f';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,y+17,15,0,7);ctx.stroke();
+   ctx.strokeStyle='#2b2118';ctx.lineWidth=2;const a=timeNow*(.3+i*.17);
+   ctx.beginPath();ctx.moveTo(cx,y+17);ctx.lineTo(cx+Math.sin(a)*10,y+17-Math.cos(a)*10);ctx.stroke();}}
+ else if(t==='painting'){R(ctx,x,y,w,h,'#8a6d3b');R(ctx,x+4,y+4,w-8,h-8,'#2c4055');
+  circ(ctx,x+w*.72,y+h*.34,6,'#ffe9bb');ctx.fillStyle='#1e3a2e';ctx.beginPath();
+  ctx.moveTo(x+4,y+h-4);ctx.lineTo(x+w*.4,y+h*.45);ctx.lineTo(x+w*.65,y+h-4);ctx.closePath();ctx.fill();}
+ else if(t==='window'){R(ctx,x,y,w,h,'#1c2c44');for(let i=0;i<7;i++)circ(ctx,x+8+hash(d.x,i)*(w-16),y+6+hash(i,d.y)*(h-14),1.6,'#ffe9bb');
+  circ(ctx,x+w*.74,y+h*.3,8,'#f3e7c9');ctx.strokeStyle='#3c2a1a';ctx.lineWidth=4;ctx.strokeRect(x,y,w,h);
+  ctx.beginPath();ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h);ctx.stroke();}
+ else if(t==='door'){R(ctx,x,y,w,h,'#3a2818');R(ctx,x+4,y+4,w-8,h-4,'#4c3420');circ(ctx,x+w-11,y+h*.55,3.4,'#d9a441');
+  ctx.fillStyle='#ffe9bb';ctx.font='11px Verdana';ctx.textAlign='center';ctx.fillText('SAÍDA',x+w/2,y-4);}
+ else if(t==='trapdoor'){R(ctx,x,y,w,h,'#3c2c1c');ctx.strokeStyle='#241708';ctx.lineWidth=3;ctx.strokeRect(x+3,y+3,w-6,h-6);
+  for(let i=1;i<4;i++)R(ctx,x+i*w/4,y+3,2.4,h-6,'rgba(0,0,0,.4)');circ(ctx,x+w/2,y+h/2,6,'rgba(0,0,0,0)');
+  ctx.strokeStyle='#c9973f';ctx.beginPath();ctx.arc(x+w/2,y+h/2,6,0,7);ctx.stroke();
+  if(!hasDeduction(4)){ctx.fillStyle='rgba(217,164,65,.9)';ctx.font='11px Verdana';ctx.textAlign='center';ctx.fillText('trancado',x+w/2,y-5);}}
+ else if(t==='chest'){R(ctx,x,y+14,w,h-14,'#5c3e26');ctx.fillStyle='#6e4c30';ctx.beginPath();
+  ctx.arc(x+w/2,y+16,w/2,Math.PI,0);ctx.fill();R(ctx,x+w/2-3,y,6,h,'#b03a3a');R(ctx,x,y+22,w,6,'#c9973f');
+  R(ctx,x+w/2-8,y+18,16,18,'#d9a441');circ(ctx,x+w/2,y+27,3.4,'#2b2118');}
+ else if(t==='bottles'||t==='cakes'||t==='photos'){for(let i=0;i<Math.floor(w/24);i++){const bx=x+12+i*24;
+   if(t==='bottles'){R(ctx,bx-6,y+12,12,20,['#7a4ae0','#3fe0b0','#e05a7a','#ffd98a'][i%4]);R(ctx,bx-2.4,y+4,4.8,9,'#8a6d3b');}
+   else if(t==='cakes'){circ(ctx,bx,y+20,10,'#f3e7c9');circ(ctx,bx,y+15,7,['#e8a8c8','#8a5a2b','#fff3d6'][i%3]);circ(ctx,bx,y+9,2.6,'#d94a5a');}
+   else{R(ctx,bx-9,y+3,18,24,'#8a6d3b');R(ctx,bx-6,y+6,12,18,['#7a90a8','#a88a6b','#5a7a6b'][i%3]);}}}
+ else if(t==='globe'){circ(ctx,x+w/2,y+h*.42,w*.4,'#2c6a8a');circ(ctx,x+w*.38,y+h*.34,w*.15,'#4a8a5a');circ(ctx,x+w*.62,y+h*.52,w*.12,'#4a8a5a');
+  R(ctx,x+w/2-3,y+h*.78,6,h*.2,'#8a6d3b');}
+ else if(t==='boardmini'){R(ctx,x,y,w,h,'#3a2a1c');ctx.strokeStyle='rgba(217,74,90,.85)';ctx.lineWidth=1.6;
+  const pts=[];for(let i=0;i<7;i++){const px=x+18+hash(d.x,i)*(w-36),py=y+12+hash(i,d.y)*(h-24);pts.push([px,py]);
+   R(ctx,px-10,py-8,20,16,'#f3e7c9');circ(ctx,px,py-9,3,'#d94a5a');}
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();}
+ else if(t==='candles'){for(let i=0;i<3;i++){const cx=x+10+i*13;R(ctx,cx-3,y+16,6,18,'#f3e7c9');
+   circ(ctx,cx,y+11+Math.sin(timeNow*9+i)*1.6,3.6,'#ffd98a');}
+  drawGlow(ctx,x+w/2,y+14,74,'255,205,110',.84);}
+ else if(t==='cobweb'){ctx.strokeStyle='rgba(220,220,235,.4)';ctx.lineWidth=1.2;
+  for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+i*h/4);ctx.stroke();
+   ctx.beginPath();ctx.arc(x,y,12+i*13,.15,1.4);ctx.stroke();}}
+ else if(t==='seqlantern'){drawLamp(x+w/2,y+h-6,d.color,true);}
+}
+function renderWorld(dt){const m=MAPS[curMapId];
+ /* câmera */
+ let tx=player.x,ty=player.y;
+ if(mode==='title'){tx=38.5*TILE+Math.sin(timeNow*.07)*130;ty=27.5*TILE+Math.cos(timeNow*.05)*80;}
+ cam.x=lerp(cam.x,tx,1-Math.pow(.0015,dt));cam.y=lerp(cam.y,ty,1-Math.pow(.0015,dt));
+ const mw=m.w*TILE,mh=m.h*TILE;
+ const cx=mw<=VW?mw/2:clamp(cam.x,VW/2,mw-VW/2),cy=mh<=VH?mh/2:clamp(cam.y,VH/2,mh-VH/2);
+ let ox=cx-VW/2,oy=cy-VH/2;
+ if(cam.shake>0){ox+=(Math.random()-.5)*cam.shake;oy+=(Math.random()-.5)*cam.shake;cam.shake*=.88;if(cam.shake<.4)cam.shake=0;}
+ ctx.fillStyle=m.theme==='town'?'#16241c':'#100c18';ctx.fillRect(0,0,VW,VH);
+ {const gc=groundCanvas(m),sx=Math.max(0,ox),sy=Math.max(0,oy),
+  ex=Math.min(mw,ox+VW),ey=Math.min(mh,oy+VH);
+  if(ex>sx&&ey>sy)ctx.drawImage(gc,sx,sy,ex-sx,ey-sy,sx-ox,sy-oy,ex-sx,ey-sy);}
+ if(m.theme!=='town'){/* parede superior */
+  R(ctx,-ox,-oy,mw,2.2*TILE,m.wall);
+  for(let i=0;i<m.w;i++)R(ctx,i*TILE-ox,-oy,TILE,4,'rgba(255,255,255,.06)');
+  R(ctx,-ox,2.2*TILE-oy-7,mw,7,'rgba(0,0,0,.4)');
+  R(ctx,-ox,16.4*TILE-oy,mw,.6*TILE,'rgba(0,0,0,.45)');}
+ const flat=['rug','flowers','lake','lavanda','valeriana','lunaflower','salt','fence','sign'];
+ m.decors.filter(d=>flat.includes(d.type)).forEach(d=>drawDecor(d,ox,oy));
+ m.buildings.forEach(b=>drawBuilding(b,ox,oy));
+ /* entidades ordenadas por Y */
+ const ents=[];
+ const inView=(x,y,pad)=>x>ox-pad&&x<ox+VW+pad&&y>oy-pad&&y<oy+VH+pad;
+ m.decors.filter(d=>!flat.includes(d.type)&&inView(d.x*TILE,d.y*TILE,220)).forEach(d=>ents.push({y:(d.y+(d.h||1))*TILE,f:()=>drawDecor(d,ox,oy)}));
+ m.trees.forEach(t=>{if(inView(t.x*TILE,t.y*TILE,180))ents.push({y:(t.y+1.1)*TILE,f:()=>drawTree(t,ox,oy)});});
+ m.lamps.forEach(l=>{if(inView(l.x*TILE,l.y*TILE,180))ents.push({y:(l.y+1)*TILE,f:()=>drawLamp(l.x*TILE-ox,l.y*TILE-oy)});});
+ m.npcs.forEach(n=>ents.push({y:n.y+16,f:()=>{drawChar(ctx,n.x-ox,n.y-oy,1.06,NPCS[n.id],n.dir,n.phase,n.moving);
+   if(mode==='play'){ctx.font='bold 12px Georgia';ctx.textAlign='center';
+    const wdt=ctx.measureText(NPCS[n.id].name).width+14;
+    R(ctx,n.x-ox-wdt/2,n.y-oy-66,wdt,18,'rgba(16,12,28,.78)');
+    ctx.fillStyle='#ffe9bb';ctx.fillText(NPCS[n.id].name,n.x-ox,n.y-oy-53);}}}));
+ if(mode!=='title')ents.push({y:player.y+16,f:()=>drawChar(ctx,player.x-ox,player.y-oy,1.12,NPCS.detective,player.dir,player.phase,player.moving)});
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ /* indicador de interação */
+ if(mode==='play'&&currentInteract&&!dlgOpen&&!panelOpen){const it=currentInteract;
+  const ix=it.x*TILE-ox,iy=it.y*TILE-oy-46+Math.sin(timeNow*4)*4;
+  circ(ctx,ix,iy,13,'rgba(24,17,34,.92)');ctx.strokeStyle='#d9a441';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(ix,iy,13,0,7);ctx.stroke();
+  ctx.fillStyle='#ffe9bb';ctx.font='bold 14px Verdana';ctx.textAlign='center';ctx.fillText('E',ix,iy+5);}
+ /* atmosfera: noite, névoa, chuva, vaga-lumes */
+ ctx.fillStyle=m.theme==='town'?'rgba(16,18,48,.20)':m.theme==='basement'?'rgba(8,6,20,.34)':'rgba(20,14,40,.13)';
+ ctx.fillRect(0,0,VW,VH);
+ if(m.theme==='town'){
+  for(let i=0;i<4;i++){const fy=((i*197+timeNow*9)%(VH+160))-80;
+   ctx.drawImage(fogSprite(),0,fy-46,VW,92);}
+  ctx.strokeStyle='rgba(180,205,255,.4)';ctx.lineWidth=1.3;ctx.beginPath();
+  rain.forEach(r=>{r.y+=dt*r.s*.85;r.x+=dt*.06;if(r.y>1.05){r.y=-.05;r.x=Math.random();}
+   const rx=r.x*VW,ry=r.y*VH;ctx.moveTo(rx,ry);ctx.lineTo(rx-4,ry+13);});ctx.stroke();
+  fireflies.forEach(f=>{const fx=((f.x+Math.sin(timeNow*.3+f.p)*.02)%1)*VW,fy=((f.y+Math.cos(timeNow*.24+f.p)*.02)%1)*VH;
+   const a=.25+.6*Math.abs(Math.sin(timeNow*1.8+f.p));circ(ctx,fx,fy,2,'rgba(255,230,150,'+a+')');});
+ }else if(m.theme==='basement'){
+  for(let i=0;i<36;i++){const px=(hash(i,3)+Math.sin(timeNow*.2+i)*.01)*VW,py=((hash(3,i)+timeNow*.008)%1)*VH;
+   circ(ctx,px,py,1.6,'rgba(220,210,240,.35)');}}
+}
+/* ---------------- INPUT / MOVIMENTO / COLISÃO ---------------- */
+const keys={};let currentInteract=null,panelOpen=false,dlgOpen=false,promptLabel=null;
+const joyVec={x:0,y:0};
+window.addEventListener('keydown',e=>{
+ if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')){if(e.key==='Escape')e.target.blur();return;}
+ const k=e.key.toLowerCase();keys[k]=true;
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+ initAudio();
+ if(mode==='climax'){if(k==='e'||k===' '||k==='enter')climaxAdvance();return;}
+ if(mode!=='play')return;
+ if(dlgOpen){if(k==='e'||k===' '||k==='enter')advanceDialogue();return;}
+ if(panelOpen){if(k==='escape')closePanel();
+  if(k==='m')openPanel('mural');if(k==='i')openPanel('inv');if(k==='j')openPanel('diary');return;}
+ if(k==='e'||k===' ')tryInteract();
+ else if(k==='m')openPanel('mural');
+ else if(k==='i')openPanel('inv');
+ else if(k==='j')openPanel('diary');
+ else if(k==='tab'){e.preventDefault();openPanel('map');}
+ else if(k==='escape')openPanel('pause');
+});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+function collides(x,y){const m=MAPS[curMapId],r=12;
+ for(const s of m.solids){const sx=s.x*TILE,sy=s.y*TILE,sw=s.w*TILE,sh=s.h*TILE;
+  if(x+r>sx&&x-r<sx+sw&&y+r>sy&&y-r<sy+sh)return true;}
+ for(const n of m.npcs){if(dist(x,y,n.x,n.y)<24)return true;}
+ return false;}
+function updatePlayer(dt){if(mode!=='play'||dlgOpen||panelOpen){player.moving=false;return;}
+ let dx=0,dy=0;
+ if(keys['a']||keys['arrowleft'])dx-=1;if(keys['d']||keys['arrowright'])dx+=1;
+ if(keys['w']||keys['arrowup'])dy-=1;if(keys['s']||keys['arrowdown'])dy+=1;
+ dx+=joyVec.x;dy+=joyVec.y;
+ const len=Math.hypot(dx,dy);
+ player.moving=len>.12;
+ if(player.moving){dx/=Math.max(1,len);dy/=Math.max(1,len);
+  player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+  const sp=player.speed*dt;
+  if(!collides(player.x+dx*sp,player.y))player.x+=dx*sp;
+  if(!collides(player.x,player.y+dy*sp))player.y+=dy*sp;
+  player.phase+=dt*11;stepTimer-=dt;
+  if(stepTimer<=0){stepTimer=.34;sfx('step');}}
+ /* warps */
+ warpCooldown-=dt;
+ if(warpCooldown<=0){const m=MAPS[curMapId];
+  for(const w of m.warps){if(player.x>w.x*TILE&&player.x<(w.x+w.w)*TILE&&player.y>w.y*TILE&&player.y<(w.y+w.h)*TILE){
+   /* portão da casa abandonada é interação, não warp; warps de prédio exigem estar na porta */
+   gotoMap(w.to,w.tx,w.ty);break;}}}
+ /* interação mais próxima */
+ currentInteract=null;let best=2.05*TILE;
+ const m=MAPS[curMapId];
+ m.interacts.forEach(it=>{const d=dist(player.x,player.y,it.x*TILE,it.y*TILE);
+  if(d<best){best=d;currentInteract={x:it.x,y:it.y,label:it.label,fn:it.fn,npc:null};}});
+ m.npcs.forEach(n=>{const d=dist(player.x,player.y,n.x,n.y);
+  if(d<best){best=d;currentInteract={x:n.x/TILE,y:n.y/TILE,label:'Conversar com '+NPCS[n.id].name,fn:()=>talkNPC(n.id),npc:n.id};}});
+ const pr=$('prompt');
+ if(currentInteract&&!dlgOpen&&!panelOpen){pr.style.display='block';
+  if(promptLabel!==currentInteract.label){promptLabel=currentInteract.label;
+   pr.innerHTML='<b>E</b>'+currentInteract.label;}}
+ else{pr.style.display='none';promptLabel=null;}
+}
+function updateNPCs(dt){const m=MAPS[curMapId];
+ m.npcs.forEach(n=>{if(dlgOpen||panelOpen||mode!=='play'){n.moving=false;return;}
+  if(dist(n.x,n.y,player.x,player.y)<64){n.moving=false;
+   n.dir=Math.abs(player.x-n.x)>Math.abs(player.y-n.y)?(player.x<n.x?'left':'right'):(player.y<n.y?'up':'down');return;}
+  if(!n.wander)return;n.wait-=dt;
+  if(n.wait<=0){n.wait=2.4+Math.random()*3.4;
+   n.tx=n.homeX+(Math.random()*2-1)*n.wander*TILE;n.ty=n.homeY+(Math.random()*2-1)*n.wander*TILE;}
+  const d=dist(n.x,n.y,n.tx,n.ty);
+  if(d>6){const vx=(n.tx-n.x)/d*46*dt,vy=(n.ty-n.y)/d*46*dt;
+   let blocked=false;const mm=MAPS[curMapId];
+   for(const s of mm.solids){if(n.x+vx+11>s.x*TILE&&n.x+vx-11<(s.x+s.w)*TILE&&n.y+vy+11>s.y*TILE&&n.y+vy-11<(s.y+s.h)*TILE){blocked=true;break;}}
+   if(!blocked){n.x+=vx;n.y+=vy;n.moving=true;n.phase+=dt*8;
+    n.dir=Math.abs(vx)>Math.abs(vy)?(vx<0?'left':'right'):(vy<0?'up':'down');}
+   else{n.moving=false;n.wait=.4;}}
+  else n.moving=false;});}
+function gotoMap(id,tx,ty){curMapId=id;player.x=tx*TILE;player.y=ty*TILE;warpCooldown=.9;
+ cam.x=player.x;cam.y=player.y;sfx('door');
+ $('locname').textContent=MAPS[id].name;
+ setMusic(id==='porao'||id==='abandonada'?'mystery':'town');
+ if(!S.flags['visited_'+id]){S.flags['visited_'+id]=true;addDiary('Local visitado: '+MAPS[id].name+'.');}
+ autosave(true);updateObjective();}
+function tryInteract(){if(currentInteract&&currentInteract.fn){initAudio();currentInteract.fn();}}
+/* joystick */
+(function(){const joy=$('joy'),stick=$('joystick');let active=false;
+ function set(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
+  const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}
+  joyVec.x=dx;joyVec.y=dy;stick.style.transform='translate(calc(-50% + '+(dx*36)+'px),calc(-50% + '+(dy*36)+'px))';}
+ joy.addEventListener('pointerdown',e=>{active=true;joy.setPointerCapture(e.pointerId);set(e);initAudio();e.preventDefault();});
+ joy.addEventListener('pointermove',e=>{if(active)set(e);});
+ const end=()=>{active=false;joyVec.x=0;joyVec.y=0;stick.style.transform='translate(-50%,-50%)';};
+ joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
+ $('btnE').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();
+  if(mode==='climax')climaxAdvance();else if(dlgOpen)advanceDialogue();else tryInteract();});
+ if('ontouchstart' in window)$('touch').style.display='block';
+})();
+/* ---------------- DIÁLOGO ---------------- */
+let dlgQueue=[],dlgIdx=0,dlgCallback=null,typeTimer=null,dlgFull='',dlgShown=0,dlgChoosing=false;
+function say(who,lines,cb){startDialogue(lines.map(t=>({who,text:t})),cb);}
+function talk(lines,cb){startDialogue(lines,cb);}
+function startDialogue(lines,cb){dlgQueue=lines;dlgIdx=0;dlgCallback=cb||null;dlgOpen=true;
+ $('dlg').style.display='block';$('prompt').style.display='none';showLine();}
+function showLine(){const L=dlgQueue[dlgIdx];if(!L){endDialogue();return;}
+ dlgChoosing=false;$('dlgchoices').style.display='none';$('dlgnext').style.display='block';
+ $('dlgname').textContent=(NPCS[L.who]?NPCS[L.who].name:L.who)+(NPCS[L.who]?' · '+NPCS[L.who].role:'');
+ drawPortrait($('portrait').getContext('2d'),L.who);
+ dlgFull=L.text;dlgShown=0;$('dlgtext').textContent='';sfx('talk');
+ clearInterval(typeTimer);
+ const per=Math.max(4,44-settings.textSpeed);
+ typeTimer=setInterval(()=>{dlgShown+=2;$('dlgtext').textContent=dlgFull.slice(0,dlgShown);
+  if(dlgShown>=dlgFull.length){clearInterval(typeTimer);maybeChoices();}},per);}
+function maybeChoices(){const L=dlgQueue[dlgIdx];
+ if(L&&L.choices&&!dlgChoosing){dlgChoosing=true;$('dlgnext').style.display='none';
+  const box=$('dlgchoices');box.innerHTML='';box.style.display='flex';
+  L.choices.forEach(ch=>{const b=document.createElement('button');b.className='choice';b.textContent=ch.label;
+   b.onclick=e=>{e.stopPropagation();sfx('talk');
+    if(ch.lines){dlgQueue.splice(dlgIdx+1,0,...ch.lines);}
+    if(ch.fn)ch.fn();
+    dlgIdx++;showLine();};box.appendChild(b);});}}
+function advanceDialogue(){if(dlgChoosing)return;
+ if(dlgShown<dlgFull.length){clearInterval(typeTimer);dlgShown=dlgFull.length;
+  $('dlgtext').textContent=dlgFull;maybeChoices();return;}
+ dlgIdx++;if(dlgIdx>=dlgQueue.length)endDialogue();else showLine();}
+function endDialogue(){dlgOpen=false;$('dlg').style.display='none';clearInterval(typeTimer);
+ const cb=dlgCallback;dlgCallback=null;if(cb)cb();updateObjective();autosave(true);}
+$('dlg').addEventListener('click',()=>{initAudio();advanceDialogue();});
+/* ---------------- OBJETIVOS / PROGRESSÃO ---------------- */
+function objectiveText(){const f=S.flags;
+ if(S.finished)return 'Caso encerrado.';
+ if(!f.helenaMet)return 'Vá ao Arquivo Municipal (noroeste) e fale com Helena, a arquivista.';
+ if(!hasEvidence('pagina'))return 'Examine a estante de registros antigos e a vitrine no Arquivo.';
+ if(!f.veraMet)return 'Converse com Vera, a prefeita, na praça. Ouça também Noa e Aurora.';
+ if(!f.reconDone)return 'No seu escritório (sul), reconstrua a noite do sumiço na mesa de investigação.';
+ if(!f.abandonedOpen)return 'Fale com Silas junto ao portão da casa abandonada (norte).';
+ if(!hasEvidence('foto')||!S.ingredients.includes('valeriana'))return 'Investigue a casa abandonada: a caixa de fotos e a raiz de valeriana.';
+ if(!hasEvidence('desenho'))return 'Fale com Noa, na praça. Ela desenha o que os adultos não dizem.';
+ if(!hasEvidence('partitura'))return 'Fale com Aurora, a musicista da praça, sobre a noite da festa.';
+ if(!hasEvidence('bilhete'))return 'Fale com Léo, o mensageiro, na rua a leste da praça.';
+ if(!hasEvidence('registro'))return 'Na biblioteca, decifre o documento sobre a mesa. Tomás pode ajudar.';
+ if(!hasEvidence('lanterna'))return 'Examine o banco junto à fonte da praça.';
+ if(!hasEvidence('fita'))return 'Acenda as lanternas da fonte na ordem da partitura: Sol, Lua, Rio, Vento.';
+ if(!hasEvidence('relogio'))return 'Visite Rafael na relojoaria (sudeste) e examine os relógios.';
+ if(!hasEvidence('frasco'))return 'Examine a prateleira de frascos na loja da Íris (oeste).';
+ const need=['lavanda','mel','valeriana','petala'].filter(i=>!S.ingredients.includes(i));
+ if(need.length)return 'Colete os ingredientes da poção do sono: '+need.map(i=>INGREDIENTS[i].name).join(', ')+'. (Receita no livro da Íris.)';
+ if(!f.potionMade)return 'Prepare a poção do sono no caldeirão da Íris, seguindo o livro de receitas.';
+ if(!hasEvidence('chave'))return 'Leve a poção do sono para Helena, no Arquivo.';
+ if(!hasDeduction(4))return 'Abra o Mural (M) e conecte a Fita Vermelha à Chave de Latão.';
+ if(!hasEvidence('carta'))return 'Desça ao porão do Arquivo pelo alçapão e abra a caixa de madeira.';
+ if(coreDeductions()<5)return 'No Mural (M), conecte as evidências e forme as 5 deduções centrais. ('+coreDeductions()+'/5)';
+ return 'O mural está completo. Abra-o (M) e selecione DESVENDAR ENIGMA.';}
+function updateObjective(){$('objtxt').textContent=objectiveText();}
+/* ---------------- EXAMES DO MUNDO ---------------- */
+function collectIngredient(id,text){if(S.ingredients.includes(id)){say('detective',['Já coletei '+INGREDIENTS[id].name+' suficiente. Íris diz que alquimia também é saber parar.']);return;}
+ say('detective',[text],()=>addIngredient(id));}
+function examineBoard(){say('detective',[
+ 'Quadro de avisos da Festa das Lanternas: "Traga sua lanterna, traga quem você ama, fique até tarde."',
+ 'Alguém sublinhou "fique até tarde" três vezes. A tinta ainda parece fresca.']);}
+function examineBenchLantern(){if(hasEvidence('lanterna')){say('detective',['O banco da fonte. Duas marcas na madeira, lado a lado, de quem ficou aqui por horas.']);return;}
+ say('detective',['Uma lanterna da festa, esquecida no banco. Apagada... mas ainda morna.',
+  'Horas depois do fim da festa. Alguém ficou aqui muito tempo, olhando a fonte. Ou olhando alguém.'],
+  ()=>addEvidence('lanterna'));}
+function examineFountain(){if(S.flags.sequenceDone&&!hasEvidence('fita'))return;
+ say('detective',['A Fonte das Lanternas. Quatro lanternas cerimoniais a cercam: Sol, Lua, Rio e Vento.',
+  hasEvidence('partitura')?'A partitura de Aurora marca a ordem: Sol, Lua, Rio, Vento. Vale tentar acendê-las nessa sequência.':'Aurora tocou aqui na noite da festa. Talvez a música dela guarde alguma ordem.']);}
+function lanternPuzzle(key){if(S.flags.sequenceDone){say('detective',['As lanternas ardem em silêncio, na ordem certa. A fonte parece satisfeita.']);return;}
+ if(!hasEvidence('partitura')){say('detective',['A lanterna cerimonial está fria. Sem saber a ordem certa, acender ao acaso não revela nada. Aurora deve saber.']);return;}
+ const order=['sol','lua','rio','vento'];S.lanternSeq.push(key);sfx('bell');
+ const pos=S.lanternSeq.length-1;
+ if(order[pos]!==key){S.lanternSeq=[];sfx('bad');cam.shake=5;
+  say('detective',['A chama tremula e apaga. Ordem errada — as lanternas voltam ao escuro. Sol, Lua, Rio, Vento.']);return;}
+ if(S.lanternSeq.length<4){toast('Lanterna acesa','A chama aceita a ordem','Faltam '+(4-S.lanternSeq.length)+' lanternas.');return;}
+ S.lanternSeq=[];setFlag('sequenceDone');sfx('unlock');cam.shake=7;
+ say('detective',['Sol. Lua. Rio. Vento. A quarta chama acende — e algo estala na base da fonte.',
+  'Um compartimento secreto se abre na pedra. Dentro, amarrada com um nó de marinheiro, uma fita vermelha de cetim.'],
+  ()=>{addEvidence('fita');addDiary('Sequência das lanternas resolvida; compartimento da fonte aberto.');});}
+function examineVitrine(){S.flags.heartSeen=true;
+ say('detective',['A vitrine do Coração de Vidro. O vidro está intacto, a fechadura também. Nenhum sinal de arrombamento.',
+  'Quem levou a relíquia tinha chave, tempo... e nenhum pressa de ir embora. Quase como se o coração tivesse ido por vontade própria.']);}
+function examineLedger(){say('detective',['O Livro de Registros de Vila Serena. Cada chegada à cidade é anotada aqui, há cem anos.',
+  'Falta uma página inteira: a semana da festa. Alguém apagou uma chegada. Quem apaga a própria chegada... não quer ser encontrado. Ou não quer que saibam desde quando está aqui.']);}
+function examineArchiveShelf(){if(hasEvidence('pagina')){say('detective',['Registros antigos, cheiro de papel e lavanda. Nada mais fora do lugar.']);return;}
+ if(!S.flags.helenaMet){say('detective',['Melhor falar com Helena antes de revirar o Arquivo dela. Arquivistas mordem.']);return;}
+ say('detective',['Atrás dos registros de 1987, um papel dobrado com cuidado demais para ser lixo.',
+  'É a página arrancada do Livro de Registros. E há uma marca de xícara no canto — alguém relia esta página tomando chá, noite após noite.'],
+  ()=>addEvidence('pagina'));}
+function examineFlask(){if(hasEvidence('frasco')){say('detective',['Frascos de todas as cores. Íris observa você como quem mede um ingrediente.']);return;}
+ say('iris' in NPCS?'detective':'detective',['Um frasco vazio, separado dos outros, ainda com cheiro forte de lavanda e mel.']);
+ talk([{who:'iris',text:'Esse frasco não é meu, detetive. Não vendi nada assim na noite da festa.'},
+       {who:'iris',text:'Quem fez isso, fez em casa. Com carinho, com receita de família... e para alguém que não conseguia dormir de tanto pensar.'}],
+  ()=>addEvidence('frasco'));}
+function examineCafeCounter(){if(!S.ingredients.includes('mel')){
+  talk([{who:'bento',text:'Mel dourado? Claro, detetive! Para a poção da Helena, aposto. A cidade inteira sabe que ela não dorme.'},
+        {who:'bento',text:'Sabe quem também não dormia? Quem ficava aqui na mesa da janela até fechar, rindo das pequenas besteiras. Mas isso é fofoca, e eu não faço fofoca. Só distribuo.'}],
+   ()=>addIngredient('mel'));return;}
+ say('detective',['Vitrines de bolos, cheiro de café e canela. Bento sabe de tudo — e conta quase tudo.']);}
+function examineClocks(){if(hasEvidence('relogio')){say('detective',['Cem relógios, cem horários. Só um deles parou no minuto certo.']);return;}
+ talk([{who:'rafael',text:'Não toque em nada! Cada relógio aqui marca um compromisso. Menos este.'},
+       {who:'rafael',text:'Relógio de bolso, parado às 23h47 da noite da festa. Não foi defeito, detetive. Eu verifiquei onze vezes.'},
+       {who:'rafael',text:'Relógios param quando o tempo, para alguém, também para. Leve-o. Ele já confessou o que tinha para confessar.'}],
+  ()=>addEvidence('relogio'));}
+function examinePhoto(){if(hasEvidence('foto')){say('detective',['A caixa de fotos. A primeira noite de alguém, guardada com poeira e cuidado.']);return;}
+ say('detective',['Uma caixa de fotografias sob a poeira. No topo, uma foto antiga da praça em festa.',
+  'No canto, desfocada, uma figura que ninguém reconhece — como se tivesse acabado de chegar à cidade, vinda do nada. Atrás, a lápis: "primeira noite".'],
+  ()=>addEvidence('foto'));}
+function tryBasement(){if(!hasDeduction(4)){
+  say('detective',['O alçapão do porão está trancado. Helena guarda a chave — e o mural ainda não me disse por que descer.',
+   'Talvez conectar a fita vermelha à chave, no mural, esclareça o caminho.']);return;}
+ gotoMap('porao',13,14.6);}
+function examineChest(){if(hasEvidence('carta')){say('detective',['A caixa guarda mensagens impressas, em ordem, uma a uma. Um arquivo de conversas até tarde.']);return;}
+ say('detective',['A caixa de madeira está lacrada com a mesma fita vermelha. Dentro: mensagens guardadas com cuidado, em ordem cronológica.',
+  'E, no fundo, uma carta escrita e reescrita. "Eu não sei quando você deixou de ser só uma conversa e virou a melhor parte dos meus dias..."',
+  'Nunca foi enviada. Quem guarda uma carta assim não está escondendo um crime. Está escondendo um coração.'],
+  ()=>addEvidence('carta'));}
+function talkSilasGate(){if(S.flags.abandonedOpen){say('detective',['O portão está aberto. A casa abandonada espera, paciente como só as casas com segredos sabem esperar.']);return;}
+ talkNPC('silas');}
+/* ---------------- DIÁLOGOS DOS NPCs ---------------- */
+function L(who,text,choices){return{who,text,choices};}
+function talkNPC(id){const f=S.flags;const first=!S.talked[id];S.talked[id]=(S.talked[id]||0)+1;
+ initAudio();
+ if(id==='helena'){
+  if(f.potionMade&&!hasEvidence('chave')){
+   talk([L('helena','Isso é... lavanda, mel, valeriana e pétala de luna. Você fez a poção do sono.'),
+    L('helena','Ninguém fazia isso por mim desde... Obrigada, detetive. Durmo mal desde que o Coração sumiu. Desde antes, na verdade.'),
+    L('helena','Tome a chave de latão do porão. Alguém andou lá embaixo na noite da festa — e não fui eu. A fita vermelha na grade da escada não é minha.'),
+    L('detective','Por que me entregar a chave, Helena?'),
+    L('helena','Porque quem desceu lá não roubou nada, detetive. Quem desceu lá guardou alguma coisa. E eu quero saber o quê.')],
+    ()=>{addEvidence('chave');addDiary('Helena entregou a chave de latão do porão após receber a poção do sono.');});
+   return;}
+  if(!f.helenaMet){setFlag('helenaMet');
+   talk([L('helena','Você deve ser o detetive. Vera disse que viria alguém de fora. Alguém que não conhece ninguém aqui.'),
+    L('helena','Na noite da Festa das Lanternas, o Coração de Vidro sumiu da vitrine. Sem arrombamento, sem vidro quebrado. E uma página inteira do Livro de Registros foi arrancada.'),
+    L('detective','Quem tinha acesso ao Arquivo naquela noite?'),
+    L('helena','Eu. Só eu. E, mesmo assim... eu não estava sozinha na cidade naquela noite. Ninguém estava. Era a festa, detetive. Todo mundo estava acordado até tarde.'),
+    L('helena','Examine a vitrine e a estante de registros antigos. E, por favor... não confie só no que a cidade diz. Vila Serena protege quem ela ama.',[
+      {label:'"Você não dorme desde o sumiço?"',lines:[L('helena','Não durmo direito há semanas. Íris vive oferecendo poção do sono, mas a receita dela exige ingredientes que eu não tenho coragem de pedir.'),L('helena','Lavanda, mel, valeriana, pétala de luna... Esqueça. Concentre-se no caso.')]},
+      {label:'"O que é o Coração de Vidro?"',lines:[L('helena','A relíquia mais antiga de Vila Serena. Dizem que ele guarda o coração de quem o segura por tempo demais. Folclore, claro.'),L('helena','Claro.')]},
+      {label:'"Vou começar a investigação."',lines:[L('helena','Comece pela estante. E converse com a cidade. Ela fala demais — e, às vezes, fala a verdade sem perceber.')]}])],
+    ()=>addDiary('Helena, a arquivista, apresentou o caso: Coração de Vidro sumido, página arrancada, nenhum arrombamento.'));
+   return;}
+  talk([L('helena',hasEvidence('chave')?'O porão guarda o que a cidade não teve coragem de arquivar. Vá com cuidado.':
+    f.potionMade?'A poção... você realmente fez. Traga-a aqui, detetive.':
+    'A estante de registros antigos, detetive. E converse com a cidade. Vila Serena fala demais — e às vezes diz a verdade sem perceber.')]);
+  return;}
+ if(id==='vera'){
+  if(!f.veraMet){setFlag('veraMet');
+   talk([L('vera','Detetive! Graças aos céus. A reputação de Vila Serena está por um fio. Um roubo, na Festa das Lanternas, com a cidade inteira acordada!'),
+    L('vera','Preciso de um culpado, e preciso rápido. De preferência alguém de fora. Alguém que chegou do nada, entende?'),
+    L('detective','Alguém chegou do nada recentemente, prefeita?'),
+    L('vera','...Todo mundo chega do nada, detetive. Uns chegam e vão embora. Outros chegam e ficam. Ficam nos dias comuns, ficam até tarde, ficam... Enfim! O caso!'),
+    L('vera','Silas, o zelador da casa abandonada, é o suspeito óbvio. Fale com ele. E reconstrua a noite no seu escritório — a mesa já tem os registros da festa.')],
+    ()=>addDiary('Vera, a prefeita, quer um culpado rápido — de preferência "alguém que chegou do nada".'));
+   return;}
+  talk([L('vera',coreDeductions()>=3?'Você está perto, detetive. Eu sinto. A cidade inteira sente. E, estranhamente... ninguém aqui parece com medo da verdade.':
+    'Silas continua sendo o suspeito óbvio, detetive. Mas entre nós? Vila Serena nunca foi boa em apontar culpados. Ela prefere proteger quem ama.')]);
+  return;}
+ if(id==='noa'){
+  if(!hasEvidence('desenho')){
+   talk([L('noa','Você é o detetive! Eu desenho detetives. Mas você eu ainda não desenhei. Você chegou agora.'),
+    L('noa','Eu desenho todo mundo da praça. Olha este: a fonte, a lanterna acesa, e duas pessoas sentadas juntinhas.'),
+    L('detective','Quem são as duas pessoas, Noa?'),
+    L('noa','Uma é daqui. A outra ainda não tem rosto. Porque ele ainda não chegou de verdade. Mas ele já está aqui há um tempão, conversando até tarde e rindo das pequenas besteiras.'),
+    L('noa','Pode ficar com o desenho. Adultos não dizem as coisas. Eu desenho.')],
+    ()=>{addEvidence('desenho');addDiary('Noa desenhou duas figuras na fonte: uma da cidade, outra "que ainda não chegou de verdade".');});
+   return;}
+  talk([L('noa','Quando você descobrir quem é, eu desenho o rosto dele. Aposto que ele vai estar sorrindo.')]);
+  return;}
+ if(id==='aurora'){
+  if(!hasEvidence('partitura')){
+   talk([L('aurora','Boa noite, detetive. A fonte gosta de música. A cidade também, mesmo fingindo que não.'),
+    L('aurora','Na festa, eu toquei até depois da meia-noite. Havia duas pessoas na fonte que não foram embora. Uma delas ria de tudo — das pequenas besteiras, sabe? Como quem não queria que a noite acabasse.'),
+    L('detective','Você lembra o que tocou quando o Coração sumiu?'),
+    L('aurora','Lembro do compasso exato. Marquei na partitura: "aqui ele sorriu". A ordem das notas é Sol, Lua, Rio, Vento — igual às lanternas da fonte.'),
+    L('aurora','Leve a partitura. A música lembra o que a memória tenta esconder.')],
+    ()=>{addEvidence('partitura');addDiary('Aurora marcou na partitura o compasso em que "ele sorriu": Sol, Lua, Rio, Vento.');});
+   return;}
+  talk([L('aurora','Sol, Lua, Rio, Vento. As lanternas da fonte conhecem essa ordem, detetive.')]);
+  return;}
+ if(id==='leo'){
+  if(!hasEvidence('bilhete')){
+   talk([L('leo','Detetive! Léo, entregador, mensageiro e arquivo vivo de Vila Serena. Bilhetes, recados, horários — eu guardo tudo.'),
+    L('leo','Na noite da festa, entreguei um bilhete sem assinatura. Três palavras só. A pessoa leu, dobrou, desdobrou, leu de novo... umas quarenta vezes.'),
+    L('detective','Você guardou uma cópia, Léo?'),
+    L('leo','Eu guardo tudo, detetive. É meu defeito e minha profissão. Tome. Mas trate com cuidado: tem gente que guarda mensagens como quem guarda tesouro.')],
+    ()=>{addEvidence('bilhete');addDiary('Léo guardava cópia do bilhete sem assinatura: "fica mais um pouco".');});
+   return;}
+  talk([L('leo','Horários, detetive. Se quiser saber quem conversa até tarde nesta cidade, o registro existe. Tomás guarda coisas assim na biblioteca. Cifradas, claro. Ele adora um mistério.')]);
+  return;}
+ if(id==='tomas'){
+  talk([L('tomas',first?'Silêncio, por favor. Não por mim — pelos livros. Eles estão tentando lembrar.':'Detetive. Os livros perguntaram por você.'),
+   L('tomas','Há um documento cifrado sobre a mesa de leitura. Alguém o deixou aqui na noite da festa, com uma cifra simples, de deslocamento.'),
+   L('tomas','A chave da cifra? Três. Como três palavras de um bilhete, três noites sem dormir, três... enfim. Desloque cada letra três casas para trás e o documento confessa.'),
+   L('detective','Por que cifrar um documento, Tomás?'),
+   L('tomas','Porque há coisas que a gente só escreve se puder fingir que não escreveu. Examine o documento na mesa.')]);
+  return;}
+ if(id==='iris'){
+  talk([L('iris',first?'Entre, entre! Não toque no frasco verde. Nem no roxo. O azul pode, se você for corajoso e estiver apaixonado.':'Detetive! Veio pelo sono da Helena ou pelo seu próprio?'),
+   L('iris','Helena não dorme há semanas. A poção do sono dela está no meu livro de receitas — incompleta, como todas as coisas importantes.'),
+   L('iris','Lavanda da floresta, mel do Bento, valeriana da casa abandonada, pétala de luna do lago. A ordem e as etapas estão no livro. O caldeirão é seu.'),
+   L('detective','E se eu errar a receita?'),
+   L('iris','Aí produzimos um perfume, um xarope ou um pequeno desastre perfumado. Tente de novo. Alquimia perdoa. O coração, nem sempre.')]);
+  return;}
+ if(id==='bento'){
+  talk([L('bento',first?'Detetive! Senta, senta. Café? Bolo? Fofoca? Aqui a gente serve os três, mas só cobra dois.':'Voltou! A mesa da janela continua vazia. Estranho, né?'),
+   L('bento','Na noite da festa, fechei o café às duas da manhã. Tinha gente aqui até o fim, conversando, rindo das pequenas besteiras, pedindo "só mais um café" para não ir embora.'),
+   L('detective','Quem eram essas pessoas, Bento?'),
+   L('bento','Ah, detetive... nome eu não digo. Mas digo isto: tem gente que aparece nos dias comuns, sem festa nenhuma, só para estar perto. Isso, para mim, é a maior pista de todas.')]);
+  return;}
+ if(id==='marina'){
+  talk([L('marina',first?'Detetive. Cuidado com a margem, a lama guarda pegadas. E segredos.':'A floresta continua quieta, detetive. Quieta demais para quem procura um ladrão.'),
+   L('marina','Na noite da festa, vi duas pegadas na margem do lago, lado a lado, paradas por muito tempo. Quem rouba uma relíquia não fica olhando o lago. Quem está apaixonado, fica.'),
+   L('marina','A pétala de luna abre perto da margem, à noite. E o sal de rio fica nos cristais da margem leste. Para a poção da Helena, você vai precisar da pétala.')]);
+  return;}
+ if(id==='rafael'){
+  talk([L('rafael',first?'Pontualidade, detetive! Você chegou exatamente quando eu previ: tarde demais para o crime, cedo demais para a verdade.':'Os relógios continuam confessando, detetive. Um por vez.'),
+   L('rafael',hasEvidence('relogio')?'23h47. O minuto em que o tempo parou para alguém. Conecte isso à partitura da Aurora, no seu mural. O tempo e a música sempre se encontram.':
+    'Examine a mesa de relógios. Um deles parou na noite da festa — e não foi defeito.')]);
+  return;}
+ if(id==='cida'){
+  talk([L('cida',first?'Então você é o detetive. Senta aqui, meu filho. Vila Serena inteira cabe numa xícara de chá, se a gente souber escutar.':'Voltou para o chá, foi? Todo mundo volta, mais cedo ou mais tarde.'),
+   L('cida','Eu moro aqui há setenta anos. Vi gente chegar do nada e ir embora no dia seguinte. E vi gente chegar do nada e ficar — ficar nos dias comuns, ficar até tarde, ficar no coração da cidade.'),
+   L('detective','A senhora lembra de alguém assim, recentemente?'),
+   L('cida','Lembro, meu filho. Lembro de alguém que guarda mensagens, que ri das pequenas besteiras, que foi se tornando especial aos pouquinhos. Mas nome... nome eu não digo. Você vai descobrir sozinho. É assim que tem que ser.')],
+   ()=>{if(first)addDiary('Dona Cida lembra de alguém que "chegou do nada e ficou" — e se recusa a dizer o nome.');});
+  return;}
+ if(id==='silas'){
+  if(f.abandonedOpen){talk([L('silas','A casa está aberta, detetive. Ela guarda mais amor do que poeira, se você olhar direito.')]);return;}
+  if(!f.reconDone){
+   talk([L('silas','Detetive. Veio prender o zelador noturno da casa abandonada? A cidade inteira já decidiu que fui eu.'),
+    L('silas','Eu cuido desta casa há anos. Na noite da festa, eu estava aqui, sozinho, como sempre. Não tenho álibi. Tenho só a verdade, que vale menos.'),
+    L('detective','Posso entrar na casa, Silas?'),
+    L('silas','Reconstrua primeiro a noite do sumiço, na mesa do seu escritório. Quando os horários falarem, você vai ver que eu não caibo neles. Aí eu abro o portão.')]);
+   return;}
+  setFlag('abandonedOpen');sfx('unlock');
+  talk([L('silas','Você reconstruiu a noite. Então já sabe: às 23h47, eu estava trancando este portão, longe do Arquivo.'),
+   L('silas','O suspeito óbvio nunca é o culpado, detetive. Às vezes ele é só o porteiro da verdade. Entre. A caixa de fotos e a valeriana do quintal podem ajudar.')],
+   ()=>addDiary('Silas abriu a casa abandonada após a reconstrução da noite provar seu álibi.'));
+  return;}
+}
+/* ---------------- PAINÉIS / INTERFACE ---------------- */
+let currentPanel=null;
+function openPanel(name){initAudio();currentPanel=name;panelOpen=true;$('prompt').style.display='none';
+ const p=$('panel');p.classList.add('open');sfx('page');
+ ({inv:renderInventory,diary:renderDiary,mural:renderMural,map:renderMapPanel,
+   pause:renderPause,settings:()=>renderSettings(false)}[name]||renderPause)();}
+function closePanel(){panelOpen=false;currentPanel=null;$('panel').classList.remove('open');updateObjective();}
+$('panel').addEventListener('pointerdown',e=>{if(e.target===$('panel'))closePanel();});
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{initAudio();openPanel(b.dataset.open);}));
+function sheetHead(title,sub){return '<button class="xbtn" onclick="closePanel()" aria-label="Fechar">✕</button><h2>'+title+'</h2><div class="sub">'+sub+'</div>';}
+function renderInventory(){const sh=$('sheet');
+ let h=sheetHead('Evidências','Tudo o que Vila Serena deixou escapar. Clique para examinar. ('+S.evidence.length+'/12)');
+ if(!S.evidence.length)h+='<div class="empty">Nenhuma evidência ainda. A cidade está esperando você olhar direito.</div>';
+ else{h+='<div class="grid">'+S.evidence.map(id=>{const e=EVIDENCE[id];
+   return '<button class="card" data-ev="'+id+'"><canvas width="72" height="72" data-icon="'+e.icon+'"></canvas><div class="nm">'+e.name+'</div><div class="wh">'+e.where+'</div></button>';}).join('')+'</div>';
+  h+='<div id="evdetail"></div>';}
+ if(S.ingredients.length){h+='<div class="diarysec" style="margin-top:20px"><h3>Ingredientes</h3><ul>'+
+   S.ingredients.map(i=>'<li><b>'+INGREDIENTS[i].name+'</b> — '+INGREDIENTS[i].desc+'</li>').join('')+'</ul></div>';}
+ sh.innerHTML=h;paintIcons(sh);
+ sh.querySelectorAll('[data-ev]').forEach(card=>card.onclick=()=>{const e=EVIDENCE[card.dataset.ev];
+  const d=$('evdetail');d.style.display='block';
+  d.innerHTML='<h3>'+e.name+'</h3><div class="meta">Encontrado em: '+e.where+'</div><p>'+e.desc+'</p><p style="color:#ffd98a;font-style:italic">'+e.note+'</p>';
+  sfx('page');d.scrollIntoView({behavior:'smooth',block:'nearest'});});}
+function paintIcons(root){root.querySelectorAll('canvas[data-icon]').forEach(c=>{
+ drawIcon(c.getContext('2d'),c.dataset.icon,36,36,1.55);});}
+function renderDiary(){const sh=$('sheet');
+ let h=sheetHead('Diário do Detetive','Acontecimentos, depoimentos e hipóteses. Objetivo atual: '+objectiveText());
+ h+='<div class="diarysec"><h3>Registro da investigação</h3>';
+ h+=S.diary.length?'<ul>'+S.diary.map(d=>'<li>'+d+'</li>').join('')+'</ul>':'<div class="empty">Página em branco. Por enquanto.</div>';
+ h+='</div><div class="diarysec"><h3>Deduções do mural ('+coreDeductions()+'/5 centrais)</h3>';
+ h+=S.deductions.length?S.deductions.map(i=>'<div class="ded"><b>'+DEDUCTIONS[i].title+'</b> — '+DEDUCTIONS[i].text+'</div>').join(''):
+   '<div class="empty">Nenhuma dedução ainda. Conecte evidências no mural (M).</div>';
+ h+='</div><div class="diarysec"><h3>Moradores conhecidos</h3>';
+ const known=Object.keys(S.talked);
+ h+=known.length?known.map(id=>'<div class="suspect"><canvas width="64" height="64" data-portrait="'+id+'"></canvas><div><div class="sn">'+NPCS[id].name+'</div><div class="sd">'+NPCS[id].role+' — '+NPCS[id].desc+'</div></div></div>').join(''):
+   '<div class="empty">Você ainda não conversou com ninguém.</div>';
+ h+='</div>';sh.innerHTML=h;
+ sh.querySelectorAll('canvas[data-portrait]').forEach(c=>drawPortrait(c.getContext('2d'),c.dataset.portrait));}
+function renderMapPanel(){const sh=$('sheet');
+ sh.innerHTML=sheetHead('Mapa de Vila Serena','Você está em: '+MAPS[curMapId].name)+
+ '<canvas id="mapcv" width="860" height="560" style="width:100%;border:1px solid #8a6d3b;border-radius:11px;background:#16241c"></canvas>'+
+ '<div class="sub" style="margin-top:12px">Arquivo e casa abandonada ao norte · Biblioteca a nordeste · Poções a oeste · Café a leste · Relojoaria e lago a sudeste · Casa da Dona Cida a sudoeste · Seu escritório ao sul.</div>';
+ const c=$('mapcv').getContext('2d'),sx=860/78,sy=560/54;
+ R(c,0,0,860,560,'#22382a');R(c,31*sx,20*sy,15.5*sx,15.5*sy,'#554d63');
+ R(c,36.8*sx,0,3.4*sx,560,'#4c4459');R(c,0,26.2*sy,860,3.2*sy,'#4c4459');
+ c.fillStyle='#274b68';c.beginPath();c.ellipse(69*sx,47*sy,7.5*sx,4.5*sy,0,0,7);c.fill();
+ MAPS.town.buildings.forEach(b=>{R(c,b.x*sx,b.y*sy,b.w*sx,b.h*sy,b.roof);
+  c.fillStyle='#ffe9bb';c.font='bold 12px Georgia';c.textAlign='center';
+  c.fillText(b.name,(b.x+b.w/2)*sx,(b.y+b.h/2)*sy+4);});
+ circ(c,38.5*sx,27.5*sy,13,'#2c5a74');c.fillStyle='#ffe9bb';c.font='12px Georgia';
+ c.fillText('Fonte',38.5*sx,27.5*sy+26);c.fillText('Lago',69*sx,47*sy+4);
+ for(let i=0;i<90;i++)circ(c,hash(i,9)*860,hash(9,i)*120,5,'rgba(47,90,62,.8)');
+ if(curMapId==='town'){const px=player.x/TILE*sx,py=player.y/TILE*sy;
+  circ(c,px,py,9,'rgba(217,164,65,.35)');circ(c,px,py,4.5,'#ffd98a');
+  c.fillStyle='#fff3d6';c.font='bold 12px Verdana';c.fillText('VOCÊ',px,py-14);}}
+/* ---- MURAL ---- */
+let muralSel=null;
+function renderMural(){const sh=$('sheet');muralSel=null;
+ let h=sheetHead('Mural Investigativo','Clique em duas evidências para conectá-las com o fio vermelho. Conexões certas viram deduções e abrem caminhos.');
+ if(!S.evidence.length){sh.innerHTML=h+'<div class="empty">O mural está vazio. Encontre evidências pela cidade e volte aqui.</div>';return;}
+ h+='<div id="muralwrap"><svg id="murallines"></svg><div id="muralgrid">'+
+  S.evidence.map(id=>{const e=EVIDENCE[id];
+   return '<button class="card" data-mural="'+id+'"><div class="pin"></div><canvas width="72" height="72" data-icon="'+e.icon+'"></canvas><div class="nm">'+e.name+'</div><div class="wh">'+e.where+'</div></button>';}).join('')+
+  '</div></div><div id="muralmsg">Selecione duas evidências para conectar.</div>';
+ if(S.deductions.length)h+='<div class="diarysec"><h3>Deduções</h3>'+
+  S.deductions.map(i=>'<div class="ded"><b>'+DEDUCTIONS[i].title+'</b> — '+DEDUCTIONS[i].text+'</div>').join('')+'</div>';
+ if(coreDeductions()>=5&&!S.finished)
+  h+='<button class="bigbtn gold" id="btnUnravel" style="font-size:21px;letter-spacing:.14em;padding:18px">DESVENDAR ENIGMA</button>';
+ else h+='<div class="sub" style="text-align:center">Deduções centrais: '+coreDeductions()+'/5'+
+  (coreDeductions()<5?' — complete o mural para desvendar o enigma.':'')+'</div>';
+ sh.innerHTML=h;paintIcons(sh);drawMuralLines();
+ sh.querySelectorAll('[data-mural]').forEach(card=>card.onclick=()=>muralClick(card));
+ const bu=$('btnUnravel');if(bu)bu.onclick=()=>{closePanel();startClimax();};}
+function drawMuralLines(){const svg=$('murallines'),wrap=$('muralwrap');if(!svg||!wrap)return;
+ requestAnimationFrame(()=>{const wr=wrap.getBoundingClientRect();let lines='';
+  S.connections.forEach(pair=>{const a=document.querySelector('[data-mural="'+pair[0]+'"]'),
+   b=document.querySelector('[data-mural="'+pair[1]+'"]');if(!a||!b)return;
+   const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+   lines+='<line x1="'+(ra.left+ra.width/2-wr.left)+'" y1="'+(ra.top+8-wr.top)+'" x2="'+(rb.left+rb.width/2-wr.left)+'" y2="'+(rb.top+8-wr.top)+'" stroke="#d94a5a" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>';});
+  svg.setAttribute('viewBox','0 0 '+wr.width+' '+wr.height);svg.innerHTML=lines;});}
+function muralClick(card){const id=card.dataset.mural;sfx('talk');
+ if(!muralSel){muralSel=id;card.classList.add('sel');
+  $('muralmsg').textContent=EVIDENCE[id].name+' selecionada. Agora clique na evidência que se conecta a ela.';return;}
+ if(muralSel===id){muralSel=null;card.classList.remove('sel');
+  $('muralmsg').textContent='Selecione duas evidências para conectar.';return;}
+ const a=muralSel,b=id;muralSel=null;
+ document.querySelectorAll('[data-mural]').forEach(c=>c.classList.remove('sel'));
+ const exists=S.connections.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a));
+ if(exists){S.connections=S.connections.filter(p=>!((p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a)));
+  $('muralmsg').textContent='Conexão desfeita. Hipóteses também se revisam.';drawMuralLines();autosave(true);return;}
+ S.connections.push([a,b]);
+ const di=DEDUCTIONS.findIndex(d=>(d.a===a&&d.b===b)||(d.a===b&&d.b===a));
+ if(di>=0&&!hasDeduction(di)){S.deductions.push(di);sfx('deduce');
+  addDiary('Dedução: '+DEDUCTIONS[di].title+'.');
+  toast('Dedução formada',DEDUCTIONS[di].title,coreDeductions()+'/5 deduções centrais');
+  if(DEDUCTIONS[di].unlock==='basement')addDiary('O caminho do porão do Arquivo está aberto.');
+  autosave(true);renderMural();
+  $('muralmsg').textContent='Dedução: '+DEDUCTIONS[di].title+'. '+DEDUCTIONS[di].text;return;}
+ if(di>=0){$('muralmsg').textContent='Essa conexão já virou dedução: '+DEDUCTIONS[di].title+'.';}
+ else{sfx('bad');
+  const hints=['O fio vermelho fica frouxo. Essas duas evidências não se falam — ainda.',
+   'Inconclusivo. O detetive em você sente que falta uma peça entre essas duas.',
+   'Conexão fraca. Vila Serena guarda segredos melhores que esse. Tente outra combinação.'];
+  $('muralmsg').textContent=hints[Math.floor(Math.random()*hints.length)];}
+ drawMuralLines();autosave(true);}
+window.addEventListener('resize',()=>{if(currentPanel==='mural')drawMuralLines();});
+function renderPause(){const sh=$('sheet');
+ sh.innerHTML=sheetHead('Pausa','O caso espera. Vila Serena também. Evidências: '+S.evidence.length+'/12 · Deduções: '+coreDeductions()+'/5')+
+ '<button class="bigbtn gold" onclick="closePanel()">Continuar Investigando</button>'+
+ '<button class="bigbtn" onclick="openPanel(\'mural\')">Mural Investigativo</button>'+
+ '<button class="bigbtn" onclick="openPanel(\'inv\')">Evidências</button>'+
+ '<button class="bigbtn" onclick="openPanel(\'diary\')">Diário do Detetive</button>'+
+ '<button class="bigbtn" onclick="openPanel(\'map\')">Mapa de Vila Serena</button>'+
+ '<button class="bigbtn" id="btnSaveNow">Salvar Progresso</button>'+
+ '<button class="bigbtn" onclick="renderSettings(true)">Configurações</button>'+
+ '<button class="bigbtn" id="btnToTitle">Voltar à Tela Inicial</button>';
+ $('btnSaveNow').onclick=()=>{autosave(false);sfx('good');};
+ $('btnToTitle').onclick=()=>{autosave(true);closePanel();showTitle();};}
+function renderSettings(fromPause){currentPanel='settings';panelOpen=true;$('panel').classList.add('open');
+ const sh=$('sheet');
+ sh.innerHTML=sheetHead('Configurações','Volume, texto, tela cheia e código de progresso.')+
+ '<label class="sl">Volume da música e dos efeitos</label>'+
+ '<input type="range" id="setVol" min="0" max="100" value="'+Math.round(settings.volume*100)+'">'+
+ '<label class="sl">Velocidade do texto dos diálogos</label>'+
+ '<input type="range" id="setTxt" min="6" max="44" value="'+settings.textSpeed+'">'+
+ '<button class="bigbtn" id="btnMute">'+(settings.muted?'Ativar Som':'Silenciar')+'</button>'+
+ '<button class="bigbtn" id="btnFull">Tela Cheia</button>'+
+ '<label class="sl">Exportar progresso (copie o código)</label>'+
+ '<textarea id="exportCode" readonly>'+(function(){const sv=loadSave();return sv?btoa(unescape(encodeURIComponent(JSON.stringify(sv)))):'Sem progresso salvo ainda.';})()+'</textarea>'+
+ '<label class="sl">Importar progresso (cole um código)</label>'+
+ '<textarea id="importCode" placeholder="Cole aqui o código de progresso..."></textarea>'+
+ '<button class="bigbtn" id="btnImport">Importar e Continuar</button>'+
+ (fromPause?'<button class="bigbtn" onclick="renderPause()">Voltar</button>':'');
+ $('setVol').oninput=e=>{settings.volume=e.target.value/100;settings.muted=false;applyVolume();initAudio();sfx('talk');};
+ $('setTxt').oninput=e=>{settings.textSpeed=+e.target.value;saveSettings();};
+ $('btnMute').onclick=()=>{settings.muted=!settings.muted;applyVolume();renderSettings(fromPause);};
+ $('btnFull').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();
+  else document.documentElement.requestFullscreen();}catch(e){}};
+ $('btnImport').onclick=()=>{try{
+   const code=$('importCode').value.replace(/\s+/g,'');
+   if(!code)throw 0;
+   const d=normalizeSave(JSON.parse(decodeURIComponent(escape(atob(code)))));
+   if(!d)throw 0;
+   localStorage.setItem(SAVE_KEY,JSON.stringify(d));
+   closePanel();startGame(d);toast('Progresso importado','Bem-vindo de volta a Vila Serena','');}
+  catch(e){toast('Código inválido','Não foi possível importar','Confira o código e tente de novo.');sfx('bad');}};}
+/* ---------------- PUZZLES ---------------- */
+function openRecipeBook(){panelOpen=true;currentPanel='recipe';$('panel').classList.add('open');sfx('page');
+ $('sheet').innerHTML=sheetHead('Livro de Receitas da Íris','Página 47 — Poção do Sono Profundo (para quem pensa demais à noite)')+
+ '<div class="ded" style="line-height:1.75">“Primeiro, <b>moa a raiz de valeriana</b> até virar pó de lua.<br>'+
+ 'Depois, junte a <b>lavanda</b> — o cheiro precisa chegar antes do sono.<br>'+
+ 'Em seguida, o <b>mel dourado</b>, para adoçar o que a noite amargou.<br>'+
+ 'Por último, a <b>pétala de luna</b>, inteira, sem moer: sonhos não se moem.<br><br>'+
+ 'Etapas, nesta ordem: <b>Moer → Aquecer → Mexer → Descansar</b>.<br>'+
+ 'Sal de rio e gengibre são para outras dores. Não confunda.”</div>'+
+ '<div class="sub">Ingredientes que você já tem: '+(S.ingredients.length?S.ingredients.map(i=>INGREDIENTS[i].name).join(', '):'nenhum ainda')+'.</div>'+
+ '<button class="bigbtn gold" onclick="openPotion()">Ir ao Caldeirão</button>'+
+ '<button class="bigbtn" onclick="closePanel()">Fechar o Livro</button>';}
+let potionIng=[],potionSteps=[];
+function openPotion(){panelOpen=true;currentPanel='potion';$('panel').classList.add('open');
+ potionIng=[];potionSteps=[];renderPotion();}
+function renderPotion(){const sh=$('sheet');
+ const ingBtns=Object.keys(INGREDIENTS).map(id=>{
+  const have=S.ingredients.includes(id),used=potionIng.includes(id);
+  return '<button class="chip '+(have?'have':'')+(used?' used':'')+'" data-ing="'+id+'" '+(used?'disabled':'')+'>'+
+   INGREDIENTS[id].name+(have?'':' (não coletado)')+'</button>';}).join('');
+ const stepBtns=['Moer','Aquecer','Mexer','Descansar'].map(s=>
+  '<button class="chip" data-step="'+s+'">'+s+'</button>').join('');
+ sh.innerHTML=sheetHead('Caldeirão da Íris','Poção do Sono para Helena. Escolha 4 ingredientes na ordem da receita e depois as 4 etapas.')+
+ '<div class="cauldron">O caldeirão borbulha em verde-menta, esperando suas decisões.</div>'+
+ '<label class="sl">1 · Ingredientes, na ordem em que entram no caldeirão</label><div class="ingrow">'+ingBtns+'</div>'+
+ '<div class="seqbox" id="ingSeq">'+(potionIng.length?potionIng.map(i=>INGREDIENTS[i].name).join(' → '):'Nenhum ingrediente ainda.')+'</div>'+
+ '<label class="sl">2 · Etapas do preparo, na ordem</label><div class="ingrow">'+stepBtns+'</div>'+
+ '<div class="seqbox" id="stepSeq">'+(potionSteps.length?potionSteps.join(' → '):'Nenhuma etapa ainda.')+'</div>'+
+ '<div id="potionMsg" class="cauldron"></div>'+
+ '<button class="bigbtn gold" id="btnBrew">Preparar a Poção</button>'+
+ '<button class="bigbtn" onclick="openRecipeBook()">Consultar o Livro de Receitas</button>'+
+ '<button class="bigbtn" onclick="closePanel()">Afastar-se do Caldeirão</button>';
+ sh.querySelectorAll('[data-ing]').forEach(b=>b.onclick=()=>{const id=b.dataset.ing;
+  if(!S.ingredients.includes(id)){$('potionMsg').textContent='Você ainda não coletou '+INGREDIENTS[id].name+'. Íris aponta para a porta com a colher.';sfx('bad');return;}
+  if(potionIng.length>=4)return;potionIng.push(id);sfx('bubble');renderPotionKeep();});
+ sh.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{if(potionSteps.length>=4)return;
+  potionSteps.push(b.dataset.step);sfx('bubble');renderPotionKeep();});
+ $('btnBrew').onclick=brewPotion;}
+function renderPotionKeep(){const msg=$('potionMsg')?$('potionMsg').textContent:'';renderPotion();
+ if(msg)$('potionMsg').textContent=msg;}
+function brewPotion(){const rightIng=['valeriana','lavanda','mel','petala'];
+ const rightSteps=['Moer','Aquecer','Mexer','Descansar'];
+ if(potionIng.length<4||potionSteps.length<4){
+  $('potionMsg').textContent='Faltam ingredientes ou etapas. O caldeirão boceja, entediado.';sfx('bad');return;}
+ const okIng=JSON.stringify(potionIng)===JSON.stringify(rightIng);
+ const okSteps=JSON.stringify(potionSteps)===JSON.stringify(rightSteps);
+ if(okIng&&okSteps){setFlag('potionMade');sfx('good');closePanel();
+  talk([L('iris','Lavanda depois da valeriana, mel antes da pétala, e a pétala inteira... Detetive, você fez alquimia de verdade.'),
+   L('iris','A Poção do Sono está pronta. Leve para a Helena antes que ela organize o Arquivo inteiro pela terceira vez esta semana.'),
+   L('detective','Obrigado, Íris.'),
+   L('iris','Não agradeça. Quem prepara sono para os outros geralmente está fugindo do próprio.')],
+   ()=>{addDiary('Poção do sono preparada no caldeirão da Íris.');updateObjective();});
+  return;}
+ sfx('bad');cam.shake=6;
+ const fails=['O caldeirão cospe uma nuvem roxa com cheiro de bolo queimado. Íris anota: "perfume nº 4, não repetir".',
+  'A mistura vira uma geleia brilhante que tenta fugir da panela. Íris a captura com uma colher e um olhar.',
+  'Um espirro coletivo sacode a loja. "Ordem errada", diz Íris, rindo. "A receita perdoa. Tente de novo."'];
+ potionIng=[];potionSteps=[];renderPotion();
+ $('potionMsg').textContent=fails[Math.floor(Math.random()*fails.length)];}
+/* cifra de César */
+const CIPHER_TEXT='KRUDULRV GH FRQYHUVD: 22K14, 23K02, 23K47, 00K31, 01K15';
+function caesar(txt,shift){return txt.replace(/[A-Z]/g,ch=>{
+ const code=ch.charCodeAt(0);return String.fromCharCode((code-65-shift+26)%26+65);});}
+function openCipher(){if(hasEvidence('registro')){
+  say('detective',['O registro de horários já foi decifrado. Conversas até tarde, anotadas como tesouro.']);return;}
+ panelOpen=true;currentPanel='cipher';$('panel').classList.add('open');sfx('page');
+ $('sheet').innerHTML=sheetHead('Documento Cifrado','Biblioteca de Vila Serena. Tomás disse: desloque cada letra três casas para trás.')+
+ '<div class="cipher">'+CIPHER_TEXT+'</div>'+
+ '<label class="sl">Deslocamento da cifra: <b id="shiftVal">0</b></label>'+
+ '<input type="range" id="shiftRange" min="0" max="25" value="0">'+
+ '<div class="cipher" id="cipherOut" style="color:#9fe8c9">'+CIPHER_TEXT+'</div>'+
+ '<label class="sl">O que o documento revela? (digite a primeira palavra decifrada)</label>'+
+ '<input type="text" id="cipherAns" placeholder="Ex.: HORARIOS" autocomplete="off">'+
+ '<div id="cipherMsg" class="cauldron"></div>'+
+ '<button class="bigbtn gold" id="btnCipher">Decifrar</button>'+
+ '<button class="bigbtn" onclick="closePanel()">Guardar o Documento</button>';
+ const upd=()=>{const v=+$('shiftRange').value;$('shiftVal').textContent=v;
+  $('cipherOut').textContent=caesar(CIPHER_TEXT,v);};
+ $('shiftRange').oninput=upd;
+ $('btnCipher').onclick=()=>{const ans=$('cipherAns').value.trim().toUpperCase()
+   .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(ans==='HORARIOS'||ans==='HORARIO'){closePanel();sfx('good');
+   say('detective',['"HORÁRIOS DE CONVERSA: 22h14, 23h02, 23h47, 00h31, 01h15."',
+    'Noites inteiras de conversa, anotadas uma a uma. Ao lado de vários horários, um coração desenhado e apagado. Quem guarda horários assim não está planejando um crime. Está guardando uma pessoa.'],
+    ()=>{addEvidence('registro');addDiary('Documento cifrado decifrado: registro de horários de conversas até tarde.');});
+  }else{$('cipherMsg').textContent='A cifra resiste. Tomás sussurra das estantes: "três casas para trás, detetive".';sfx('bad');}};}
+/* reconstrução da noite */
+const RECON_EVENTS=[
+ {t:'19h00',x:'A Festa das Lanternas começa na praça.',order:0},
+ {t:'21h15',x:'Aurora começa a tocar violino junto à fonte.',order:1},
+ {t:'23h47',x:'O relógio de bolso para. Aurora marca o compasso: "aqui ele sorriu".',order:2},
+ {t:'23h52',x:'Duas figuras continuam na fonte, com a lanterna ainda acesa.',order:3},
+ {t:'00h40',x:'Helena percebe a vitrine vazia e a página arrancada.',order:4}];
+let reconOrder=[];
+function openReconstruction(){if(S.flags.reconDone){openPanel('mural');return;}
+ panelOpen=true;currentPanel='recon';$('panel').classList.add('open');sfx('page');reconOrder=[];
+ const shuffled=[RECON_EVENTS[2],RECON_EVENTS[4],RECON_EVENTS[0],RECON_EVENTS[3],RECON_EVENTS[1]];
+ $('sheet').innerHTML=sheetHead('Reconstruir a Noite do Sumiço','Clique nos acontecimentos na ordem cronológica em que aconteceram.')+
+ '<div id="reconList">'+shuffled.map((e,i)=>'<button class="evcard" data-recon="'+e.order+'"><span>'+e.x+'</span><span class="tm">'+e.t+'</span></button>').join('')+'</div>'+
+ '<div id="reconMsg" class="cauldron">Os horários estão na mesa. A verdade também.</div>'+
+ '<button class="bigbtn" onclick="closePanel()">Levantar da Mesa</button>';
+ document.querySelectorAll('[data-recon]').forEach(b=>b.onclick=()=>{
+  const o=+b.dataset.recon;
+  if(o===reconOrder.length){reconOrder.push(o);b.classList.add('done');b.disabled=true;sfx('good');
+   if(reconOrder.length===5){setFlag('reconDone');sfx('deduce');closePanel();
+    say('detective',['19h, festa. 21h15, música. 23h47, o relógio para e alguém sorri. 23h52, duas figuras na fonte. 00h40, a vitrine vazia.',
+     'Silas trancava o portão da casa abandonada às 23h47 — longe do Arquivo. O suspeito óbvio tem álibi. Quem levou o Coração estava na praça, sorrindo, às 23h47.'],
+     ()=>addDiary('Noite reconstruída: o Coração sumiu às 23h47, durante a música de Aurora. Silas tem álibi.'));
+   }else $('reconMsg').textContent='Isso. Continue reconstruindo a noite...';
+  }else{sfx('bad');cam.shake=4;
+   $('reconMsg').textContent='Fora de ordem. Os horários não mentem, detetive — leia-os de novo.';}});}
+/* ---------------- CLÍMAX ---------------- */
+let climStage=0,climT=0,climAuto=null,climWalk=0,shotT=0;
+const CLIM_LINES=[
+ {stage:0,text:'O mural está completo. Fio vermelho, página arrancada, bilhete sem assinatura...',wait:3400},
+ {stage:1,text:'Espera.',wait:2200},
+ {stage:2,text:'A página apagava uma chegada. Alguém que apareceu do nada... e ficou.',wait:3800},
+ {stage:2,text:'Conversas até tarde, anotadas como tesouro. Risadas das pequenas besteiras. Mensagens guardadas uma a uma.',wait:4400},
+ {stage:3,text:'Você não está mais falando com um NPC, não é?',wait:3200},
+ {stage:3,text:'Eu sei que você está aí. Do outro lado da tela. Lendo cada pista como quem lê a própria história.',wait:4600},
+ {stage:4,text:'"Fica mais um pouco." A carta que nunca foi enviada. A lanterna ainda morna porque alguém não queria que a noite acabasse.',wait:5000},
+ {stage:4,text:'O relógio parou às 23h47, no compasso em que ele sorriu. Para você.',wait:4200},
+ {stage:5,text:'O culpado por roubar o coração do Matheus…',wait:3600},
+ {stage:6,text:'É VOCÊ.',wait:3000}];
+function startClimax(){mode='climax';climStage=0;climT=0;climWalk=0;shotT=0;
+ $('hud').style.display='none';$('touch').style.display='none';
+ $('climax').style.display='block';setMusic('climax');sfx('deduce');
+ climShow(0);}
+let climIdx=0;
+function climShow(i){climIdx=i;const L=CLIM_LINES[i];if(!L){climaxShot();return;}
+ climStage=L.stage;$('climtext').textContent='';
+ let shown=0;clearInterval(climShow._t);
+ climShow._t=setInterval(()=>{shown+=2;$('climtext').textContent=L.text.slice(0,shown);
+  if(shown>=L.text.length)clearInterval(climShow._t);},26);
+ $('climhint').style.display='block';
+ clearTimeout(climAuto);climAuto=setTimeout(()=>climShow(i+1),L.wait+1400);}
+function climaxAdvance(){const L=CLIM_LINES[climIdx];if(!L)return;
+ if($('climtext').textContent.length<L.text.length){clearInterval(climShow._t);
+  $('climtext').textContent=L.text;return;}
+ clearTimeout(climAuto);climShow(climIdx+1);}
+function climaxShot(){climStage=7;$('climtext').textContent='';$('climhint').style.display='none';
+ setTimeout(()=>{sfx('shot');cam.shake=26;climStage=8;
+  if(AC&&masterGain){const v=masterGain.gain.value;masterGain.gain.setValueAtTime(0,AC.currentTime);
+   setTimeout(()=>{if(masterGain)masterGain.gain.value=settings.muted?0:settings.volume*.9;},2600);}
+  setTimeout(()=>{climStage=9;shotT=0;},900);
+  setTimeout(showEnding,4200);},700);}
+function renderClimax(dt){const c=$('climcv'),g=c.getContext('2d');
+ if(c.width!==VW*DPR){c.width=VW*DPR;c.height=VH*DPR;}
+ g.setTransform(DPR,0,0,DPR,0,0);climT+=dt;
+ const dark=clamp(climT/6,0,1);
+ const grad=g.createRadialGradient(VW/2,VH*.42,60,VW/2,VH*.5,VW*.75);
+ grad.addColorStop(0,'#2a203e');grad.addColorStop(1,'#05050f');
+ g.fillStyle=grad;g.fillRect(0,0,VW,VH);
+ /* mural ao fundo, esmaecendo */
+ if(climStage<7){g.globalAlpha=.55*(1-dark*.75);
+  R(g,VW/2-300,VH*.12,600,330,'#3a2a1c');g.strokeStyle='#1d130a';g.lineWidth=8;g.strokeRect(VW/2-300,VH*.12,600,330);
+  const pts=S.evidence.slice(0,10).map((id,i)=>[VW/2-250+(i%5)*122,VH*.12+52+Math.floor(i/5)*150]);
+  g.strokeStyle='rgba(217,74,90,.9)';g.lineWidth=2;
+  S.connections.forEach(p=>{const ia=S.evidence.indexOf(p[0]),ib=S.evidence.indexOf(p[1]);
+   if(pts[ia]&&pts[ib]){g.beginPath();g.moveTo(pts[ia][0],pts[ia][1]);g.lineTo(pts[ib][0],pts[ib][1]);g.stroke();}});
+  pts.forEach((p,i)=>{R(g,p[0]-42,p[1]-34,84,104,'#f3e7c9');circ(g,p[0],p[1]-36,6,'#d94a5a');
+   drawIcon(g,EVIDENCE[S.evidence[i]].icon,p[0],p[1]+8,1.15);});
+  g.globalAlpha=1;}
+ /* detetive caminhando em direção à câmera */
+ climWalk=lerp(climWalk,clamp(climStage/5,0,1),1-Math.pow(.25,dt));const walk=climWalk;
+ const scale=lerp(2.1,5.6,walk)*(VH/760+.35);
+ const dx=VW/2,dy=lerp(VH*.78,VH*1.02,walk);
+ const moving=climStage>=2&&climStage<5;
+ let shakeX=0,shakeY=0;
+ if(climStage===8){shakeX=(Math.random()-.5)*22;shakeY=(Math.random()-.5)*22;}
+ g.save();g.translate(shakeX,shakeY);
+ /* halo de luz */
+ const halo=g.createRadialGradient(dx,dy-90*scale/3,10,dx,dy-90*scale/3,300*scale/3);
+ halo.addColorStop(0,'rgba(255,220,160,.28)');halo.addColorStop(1,'rgba(255,220,160,0)');
+ g.fillStyle=halo;g.fillRect(0,0,VW,VH);
+ drawChar(g,dx,dy,scale,NPCS.detective,'down',climT*7,moving);
+ if(climStage>=6&&climStage<8){/* braço apontando para a câmera */
+  const px=dx+13*scale,py=dy-22*scale;
+  g.strokeStyle=NPCS.detective.coat;g.lineWidth=7*scale/2.4;g.lineCap='round';
+  g.beginPath();g.moveTo(px,py);g.lineTo(dx+30*scale/2.2,dy-8*scale);g.stroke();
+  circ(g,dx+34*scale/2.2,dy-8*scale,6.5*scale/2.4,NPCS.detective.skin);
+  g.strokeStyle=NPCS.detective.skin;g.lineWidth=3.4*scale/2.4;
+  g.beginPath();g.moveTo(dx+34*scale/2.2,dy-8*scale);g.lineTo(dx+44*scale/2.2,dy-10*scale);g.stroke();
+  circ(g,dx+46*scale/2.2,dy-10*scale,3*scale/2.4,'rgba(255,233,187,.9)');}
+ g.restore();
+ if(climStage===8){g.fillStyle='rgba(255,246,230,'+clamp(1-(climT%10)*.1,.25,.9)+')';g.fillRect(0,0,VW,VH);}
+ if(climStage>=9){shotT+=dt;const p=clamp(shotT/2.6,0,1);
+  g.fillStyle='rgba(5,3,8,'+clamp(p*1.2,0,.94)+')';g.fillRect(0,0,VW,VH);
+  for(let i=0;i<9;i++){const rx=VW*(.06+i*.11)+Math.sin(i*7)*16;
+   const len=VH*clamp(p*1.25-hash(i,4)*.35,0,1);
+   const rg=g.createLinearGradient(0,0,0,len);
+   rg.addColorStop(0,'rgba(140,18,32,.92)');rg.addColorStop(1,'rgba(90,8,20,.55)');
+   g.fillStyle=rg;g.beginPath();g.moveTo(rx-13,0);g.lineTo(rx+13,0);
+   g.quadraticCurveTo(rx+9,len*.7,rx,len);g.quadraticCurveTo(rx-9,len*.7,rx-13,0);g.fill();
+   circ(g,rx,len,10,'rgba(120,12,26,.8)');}}}
+function showEnding(){mode='ending';S.finished=true;autosave(true);
+ $('climax').style.display='none';$('ending').style.display='flex';setMusic('climax');}
+/* ---------------- FLUXO PRINCIPAL ---------------- */
+function showTitle(){mode='title';curMapId='town';
+ $('title').style.display='flex';$('hud').style.display='none';$('ending').style.display='none';
+ if('ontouchstart' in window)$('touch').style.display='none';
+ const sv=loadSave();$('btnContinue').disabled=!sv;
+ $('btnContinue').textContent=sv?'Continuar Investigação ('+sv.evidence.length+'/12 evidências)':'Continuar Investigação';}
+function startGame(save){initAudio();dlgOpen=false;dlgQueue=[];$('dlg').style.display='none';clearInterval(typeTimer);
+ S=save?(normalizeSave(save)||freshState()):freshState();S.started=true;
+ curMapId=MAPS[S.map]?S.map:'town';
+ player.x=(S.px||39)*TILE;player.y=(S.py||33)*TILE;player.dir=S.dir||'down';
+ cam.x=player.x;cam.y=player.y;mode='play';
+ $('title').style.display='none';$('ending').style.display='none';$('hud').style.display='block';
+ if('ontouchstart' in window)$('touch').style.display='block';
+ $('locname').textContent=MAPS[curMapId].name;
+ setMusic(curMapId==='porao'||curMapId==='abandonada'?'mystery':'town');
+ updateObjective();autosave(true);
+ if(!save){addDiary('Cheguei a Vila Serena para investigar o desaparecimento do Coração de Vidro.');
+  talk([L('detective','Vila Serena. Festa das Lanternas, uma relíquia desaparecida e uma página arrancada do Livro de Registros.'),
+   L('detective','Sem arrombamento. Sem testemunhas. Só uma cidade inteira acordada até tarde — e alguém que não queria que a noite acabasse.'),
+   L('detective','Primeiro passo: o Arquivo Municipal, a noroeste. Helena, a arquivista, está me esperando. (WASD para andar, E para interagir.)')]);}}
+$('btnNew').onclick=()=>{initAudio();const sv=loadSave();
+ if(sv&&sv.evidence.length){panelOpen=true;$('panel').classList.add('open');
+  $('sheet').innerHTML=sheetHead('Começar um novo caso?','Existe uma investigação em andamento com '+sv.evidence.length+' evidências. Começar de novo apaga esse progresso.')+
+  '<button class="bigbtn gold" id="confirmNew">Sim, Novo Jogo</button>'+
+  '<button class="bigbtn" onclick="closePanel()">Cancelar</button>';
+  $('confirmNew').onclick=()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}closePanel();startGame(null);};
+ }else startGame(null);};
+$('btnContinue').onclick=()=>{const sv=loadSave();if(sv)startGame(sv);};
+$('btnSettings').onclick=()=>{initAudio();renderSettings(false);};
+$('btnAgain').onclick=()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}startGame(null);};
+$('btnMenu').onclick=()=>showTitle();
+document.addEventListener('pointerdown',()=>initAudio(),{once:true});
+/* loop */
+let lastT=performance.now();
+function loop(now){requestAnimationFrame(loop);
+ const dt=Math.min(.05,(now-lastT)/1000);lastT=now;timeNow+=dt;
+ if(mode==='climax'){renderClimax(dt);return;}
+ if(mode==='ending'){ctx.fillStyle='#07050c';ctx.fillRect(0,0,VW,VH);return;}
+ if(panelOpen)return; /* painel aberto cobre a tela: não repintar o mundo atrás dele */
+ updatePlayer(dt);updateNPCs(dt);renderWorld(dt);
+ if(mode==='play')S.playSeconds+=dt;}
+showTitle();updateObjective();
+window.__game={get state(){return S;},get mode(){return mode;},startGame,openPanel,addEvidence,talkNPC,gotoMap,startClimax,
+ player,objectiveText,DEDUCTIONS,EVIDENCE};
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
