@@ -181,6 +181,14 @@ button.card{font-family:inherit;width:100%;text-align:center}
 .hintcard p{margin:0 0 7px;line-height:1.6;font-size:15.5px}
 .hintcard .hwhere{display:inline-block;background:#241a38;border:1px solid #d9a441;color:#ffe9bb;border-radius:999px;padding:6px 14px;font-size:14px;margin:2px 0 8px}
 .hintcard .hextra{color:#b7a8d9;font-style:italic;font-size:14px}
+.hintcard .haction{background:rgba(217,164,65,.14);border:1px solid rgba(217,164,65,.55);border-radius:10px;padding:10px 13px;color:#fff3d6}
+.hintcard .haction b{color:#ffd98a;font-weight:normal}
+.guidesteps{margin:10px 0 4px;padding-left:22px;line-height:1.55;font-size:15.5px}
+.guidesteps li{margin-bottom:5px}
+.guidecard{display:flex;gap:11px;align-items:flex-start;background:linear-gradient(160deg,rgba(74,56,112,.72),rgba(36,26,56,.72));border:1px solid #d9a441;border-radius:12px;padding:13px 15px;margin:0 0 14px;line-height:1.5}
+.guidecard .garrow{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#d9a441;color:#241a10;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;box-shadow:0 0 18px rgba(217,164,65,.65)}
+.guidecard b{color:#ffe9bb;font-weight:normal}
+.guidecard span{color:#e8dcc0;font-size:14.5px}
 input[type=text],textarea{background:#120d20;border:1px solid #8a6d3b;color:#ffe9bb;border-radius:9px;padding:12px 15px;font-size:17px;font-family:inherit;width:100%}
 textarea{font-size:12px;min-height:74px;font-family:monospace}
 label.sl{display:block;margin:14px 0 5px;font-size:15px;color:#cfc3e8}
@@ -559,9 +567,10 @@ const INGREDIENTS={
 /* Marcadores da Poção do Sono no mapa da cidade. x/y são coordenadas da
    cidade (tiles): para ingredientes dentro de prédios, o pino fica na porta.
    A numeração é geográfica, não a ordem da receita. */
+const LAVENDER_POS={x:7.6,y:18.35};
 const INGREDIENT_MARKERS=[
- {id:'lavanda',label:'Lavanda',x:4.2,y:18.2,color:'#a98ae0',align:'left',
-  place:'Canteiro na beira da floresta, a oeste da cidade'},
+ {id:'lavanda',label:'Lavanda',x:LAVENDER_POS.x,y:LAVENDER_POS.y,color:'#a98ae0',align:'left',
+  place:'Canteiro roxo bem visível a oeste, entre o Arquivo e a Loja de Poções, na borda do bosque'},
  {id:'valeriana',label:'Valeriana',x:29.5,y:12.8,color:'#d9c9a8',align:'left',
   place:'Dentro da Casa Abandonada, ao norte — quintal interno'},
  {id:'mel',label:'Mel Dourado',x:64.5,y:30.7,color:'#f0b93e',align:'right',
@@ -719,7 +728,9 @@ function buildTown(){const m=newMap('town','Vila Serena',78,54,'town');
  interact(m,'benchlantern',34,32.6,'Lanterna apagada no banco',()=>examineBenchLantern());
  interact(m,'fountain',38.5,29.9,'Fonte das Lanternas',()=>examineFountain());
  /* ingredientes e natureza */
- decor(m,'lavanda',3.4,17.4,1.6,1.2);interact(m,'lavanda',4.2,18.2,'Canteiro de lavanda',()=>collectIngredient('lavanda','Você colhe flores de lavanda na beira da floresta. O cheiro acalma até o detetive.'));
+ /* lavanda numa clareira aberta entre o Arquivo e a Loja de Poções:
+    canteiro grande e roxo, sem árvore por cima escondendo as flores */
+ decor(m,'lavanda',6.25,17.35,2.7,1.8);interact(m,'lavanda',LAVENDER_POS.x,LAVENDER_POS.y,'Colher lavanda no canteiro roxo',()=>collectIngredient('lavanda','Você colhe flores de lavanda no canteiro roxo entre o Arquivo e a Loja de Poções. O cheiro acalma até o detetive.'));
  decor(m,'lunaflower',60.6,49.6,1.4,1.1);interact(m,'petala',61.3,50.4,'Flor de luna do lago',()=>collectIngredient('petala','A pétala de luna brilha fraquinho na sua mão, como um sonho acordado.'));
  decor(m,'salt',73.5,45.8,1.3,.9);interact(m,'sal',74,46.6,'Cristais de sal de rio',()=>collectIngredient('sal','Cristais de sal de rio, frios e perfeitos. Íris aprovaria a coleta.'));
  interact(m,'lake',63.6,49.2,'Margem do lago',()=>say('detective',['A água do lago reflete as lanternas da cidade. Na noite da festa, alguém esteve aqui — há pegadas na lama, duas pegadas lado a lado, paradas por muito tempo.']));
@@ -730,6 +741,7 @@ function buildTown(){const m=newMap('town','Vila Serena',78,54,'town');
  for(let x=1;x<77;x++)for(let y=1;y<53;y++){
    const edge=(x<3||y<3||x>74||y>51),grove=(x>44&&x<56&&y>40&&y<50)||(x>2&&x<6&&y>12&&y<21)||(x>71&&y>12&&y<21);
    if(!edge&&!grove)continue;if(hash(x,y)<.42)continue;
+   if(x>=4&&x<=10&&y>=15&&y<=21)continue; /* clareira da lavanda: nada de copa por cima do canteiro */
    if(m.buildings.some(b=>x>b.x-2&&x<b.x+b.w+2&&y>b.y-2&&y<b.y+b.h+2))continue;
    if(x>30&&x<47&&y>19&&y<36)continue;if(x>60&&y>41)continue;
    m.trees.push({x:x+hash(y,x)*.5,y:y+hash(x*3,y)*.5,s:.85+hash(x,y*7)*.5,pine:hash(y,x*2)>.45});
@@ -794,9 +806,9 @@ function buildInteriors(){
  /* RELOJOARIA */
  m=interior('relojoaria','Relojoaria do Rafael','#3c3a44','#2c2c38','town',64.5,46.2);
  furn(m,'counter',8,9.5,10,1.5);furn(m,'shelf',1.2,2.4,6,1.6);furn(m,'shelf',18.8,2.4,6,1.6);
- furn(m,'clock',4,6,1.4,3);furn(m,'clock',20.6,6,1.4,3);furn(m,'desk',11,4.6,4,1.5);
+ furn(m,'clock',4,6,1.4,3);furn(m,'clock',20.6,6,1.4,3);furn(m,'clockdesk',11,4.6,4,1.5);
  furn(m,'plant',22.4,13.5,1,1);decor(m,'wallclocks',8,1.2,10,1);
- interact(m,'clocks',13,6.6,'Mesa de relógios do Rafael',()=>examineClocks());
+ interact(m,'clocks',13,6.45,'Examinar a mesa de relógios atrás do balcão',()=>examineClocks());
  npcAt(m,'rafael',13,8.2,1.4);
  /* CASA DA CIDA */
  m=interior('casaCida','Casa da Dona Cida','#6b4a3a','#5c3040','town',12.5,47.2);
@@ -862,6 +874,9 @@ const player={x:39*TILE,y:33*TILE,dir:'down',phase:0,moving:false,running:false,
 let runToggle=false; /* botão » no celular: correr ligado/desligado */
 const dust=[]; /* poeira dos passos ao correr */
 const cam={x:player.x,y:player.y,shake:0};
+/* trilha da dica: nasce ao pedir ajuda e some ao trocar de etapa do caso */
+let guide={active:false,key:'',family:'',dest:null,leg:null,route:[],routeMap:null,
+ lastCalc:-9,lastX:0,lastY:0,lastTargetX:0,lastTargetY:0};
 let timeNow=0,warpCooldown=0,stepTimer=0;
 let _fogSprite=null;
 function fogSprite(){if(_fogSprite)return _fogSprite;
@@ -1027,9 +1042,31 @@ function drawDecor(d,ox,oy){const x=d.x*TILE-ox,y=d.y*TILE-oy,w=(d.w||1)*TILE,h=
   ctx.strokeStyle='#d9a441';ctx.lineWidth=1.6;ctx.strokeRect(x+11,y+11,w-22,h-22);}
  else if(t==='flowers'){for(let i=0;i<16;i++){const fx=x+hash(d.x,i)*w,fy=y+hash(i,d.y)*h;
    circ(ctx,fx,fy,4.4,'#2f5a3e');circ(ctx,fx,fy-3,2.8,['#e8a8c8','#ffd98a','#b8a8e8','#fff3d6'][i%4]);}}
- else if(t==='lavanda'||t==='valeriana'||t==='lunaflower'){for(let i=0;i<12;i++){const fx=x+6+hash(d.x,i)*(w-12),fy=y+h-4-hash(i,d.y)*8;
+ else if(t==='lavanda'){/* canteiro propositalmente grande e luminoso:
+     terra escura, pedrinhas na borda e muitas espigas roxas altas */
+  const got=S.ingredients.includes('lavanda');
+  ctx.fillStyle='rgba(0,0,0,.34)';ctx.beginPath();ctx.ellipse(x+w/2,y+h-3,w*.54,10,0,0,7);ctx.fill();
+  ctx.fillStyle='#3a2a20';ctx.beginPath();ctx.ellipse(x+w/2,y+h*.68,w*.5,h*.34,0,0,7);ctx.fill();
+  ctx.fillStyle='#4c3828';ctx.beginPath();ctx.ellipse(x+w/2,y+h*.62,w*.44,h*.28,0,0,7);ctx.fill();
+  for(let i=0;i<15;i++){const a=i/15*Math.PI*2;
+   circ(ctx,x+w/2+Math.cos(a)*w*.48,y+h*.66+Math.sin(a)*h*.31,3.4,'#9a8f80');}
+  if(!got)drawGlow(ctx,x+w/2,y+h*.42,86,'154,122,224',.72);
+  const stalks=got?9:34;
+  for(let i=0;i<stalks;i++){const fx=x+8+hash(d.x,i*1.7)*(w-16),
+    base=y+h*.86-hash(i,d.y)*h*.18,fy=base-24-hash(i*3,d.x)*30,
+    sway=Math.sin(timeNow*1.9+i)*2.2;
+   ctx.strokeStyle='#3f7a4c';ctx.lineWidth=2.2;ctx.beginPath();
+   ctx.moveTo(fx,base);ctx.quadraticCurveTo(fx+sway*.4,(base+fy)/2,fx+sway,fy+10);ctx.stroke();
+   ctx.fillStyle=i%3?'#9a7ae0':'#c0a4ff';ctx.beginPath();
+   ctx.ellipse(fx+sway,fy+4,4.6,10.5,sway*.035,0,7);ctx.fill();
+   ctx.fillStyle='rgba(240,230,255,.82)';ctx.beginPath();
+   ctx.ellipse(fx+sway-1.4,fy,1.7,5.8,sway*.035,0,7);ctx.fill();}
+  if(!got)for(let i=0;i<9;i++){const p=(timeNow*.32+i/9)%1;
+   circ(ctx,x+10+hash(i,4)*(w-20),y+h*.72-p*42,1.8+Math.sin(p*Math.PI)*1.5,
+    'rgba(216,196,255,'+(.75*(1-p))+')');}}
+ else if(t==='valeriana'||t==='lunaflower'){for(let i=0;i<12;i++){const fx=x+6+hash(d.x,i)*(w-12),fy=y+h-4-hash(i,d.y)*8;
    ctx.strokeStyle='#3c6a4a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx,y+h);ctx.quadraticCurveTo(fx+Math.sin(timeNow*2+i)*2,fy+8,fx,fy);ctx.stroke();
-   circ(ctx,fx,fy,3.6,t==='lavanda'?'#9a7ae0':t==='valeriana'?'#e8e0f0':'#cfe8ff');}
+   circ(ctx,fx,fy,3.6,t==='valeriana'?'#e8e0f0':'#cfe8ff');}
   if(t==='lunaflower')drawGlow(ctx,x+w/2,y+h/2,52,'180,220,255',.8);}
  else if(t==='salt'){for(let i=0;i<7;i++){const fx=x+8+hash(d.x,i)*(w-16);ctx.fillStyle='#eef2f8';
    ctx.beginPath();ctx.moveTo(fx,y+h);ctx.lineTo(fx+5,y+h-13-hash(i,d.y)*9);ctx.lineTo(fx+10,y+h);ctx.closePath();ctx.fill();}}
@@ -1084,6 +1121,33 @@ function drawDecor(d,ox,oy){const x=d.x*TILE-ox,y=d.y*TILE-oy,w=(d.w||1)*TILE,h=
   if(t==='desk'){R(ctx,x+14,y-4,30,20,'#f3e7c9');R(ctx,x+18,y,22,2,'rgba(90,70,50,.6)');R(ctx,x+18,y+5,18,2,'rgba(90,70,50,.6)');
    circ(ctx,x+w-22,y+4,6,'#ffd98a');R(ctx,x+w-24,y-8,4,12,'#2c2c38');}
   if(t==='table'){circ(ctx,x+w*.3,y+5,7,'#f7ecd2');circ(ctx,x+w*.3,y+5,4,'#8a5a2b');circ(ctx,x+w*.7,y+5,7,'#f7ecd2');circ(ctx,x+w*.7,y+5,4,'#8a5a2b');}}
+ else if(t==='clockdesk'){/* mesa de trabalho do Rafael, cheia de relógios;
+     o de bolso parado fica no centro, com aro dourado */
+  const active=!hasEvidence('relogio')&&(hasEvidence('fita')||
+   (typeof guide!=='undefined'&&guide.active&&guide.dest&&guide.dest.map==='relojoaria'));
+  ctx.fillStyle='rgba(0,0,0,.34)';ctx.beginPath();ctx.ellipse(x+w/2,y+h+3,w*.54,9,0,0,7);ctx.fill();
+  R(ctx,x,y+10,w,h-10,'#4c3420');R(ctx,x-4,y,w+8,15,'#7a5636');
+  R(ctx,x-4,y,w+8,3,'rgba(255,255,255,.18)');
+  for(let i=0;i<7;i++){const cx=x+18+i*(w-36)/6,cy=y+8+((i%2)*5-2),r=i===3?11:8;
+   circ(ctx,cx,cy,r,'#f3e7c9');ctx.strokeStyle=i===3?'#d9a441':'#8a6d3b';
+   ctx.lineWidth=i===3?3.4:2;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+   const a=i===3?Math.PI*1.92:timeNow*(.25+i*.11)+i;
+   ctx.strokeStyle='#2b2118';ctx.lineWidth=1.7;ctx.beginPath();
+   ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.sin(a)*r*.62,cy-Math.cos(a)*r*.62);
+   ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.sin(a*2.7)*r*.42,cy-Math.cos(a*2.7)*r*.42);ctx.stroke();
+   if(i===3)circ(ctx,cx,cy-r-5,3,'rgba(0,0,0,0)');}
+  R(ctx,x+12,y+h-13,34,8,'#f3e7c9');R(ctx,x+w-48,y+h-13,36,8,'#e8d5ae');
+  if(active){const pulse=.65+.35*Math.sin(timeNow*4.2);
+   drawGlow(ctx,x+w/2,y+8,76,'255,205,110',.55+.3*pulse);
+   ctx.strokeStyle='rgba(255,217,138,'+(.55+.4*pulse)+')';ctx.lineWidth=2.6;
+   ctx.setLineDash([7,6]);ctx.lineDashOffset=-timeNow*24;
+   ctx.strokeRect(x-8,y-9,w+16,h+17);ctx.setLineDash([]);
+   if(!(guide.active&&guide.dest&&guide.dest.map==='relojoaria')){
+   ctx.font='bold 12px Verdana';ctx.textAlign='center';
+   const label='mesa de relógios · 23:47',tw=ctx.measureText(label).width+20;
+   R(ctx,x+w/2-tw/2,y-34,tw,21,'rgba(24,17,34,.92)');
+   ctx.strokeStyle='#d9a441';ctx.lineWidth=1.4;ctx.strokeRect(x+w/2-tw/2,y-34,tw,21);
+   ctx.fillStyle='#ffe9bb';ctx.fillText(label,x+w/2,y-20);}}}
  else if(t==='pedestal'){R(ctx,x+8,y+16,w-16,h-16,'#6a6278');R(ctx,x,y+8,w,12,'#8a8098');R(ctx,x+4,y+h-8,w-8,8,'#554d63');}
  else if(t==='glassheart'){const bobY=Math.sin(timeNow*2)*2;
   ctx.strokeStyle='rgba(200,230,255,.75)';ctx.lineWidth=2;ctx.strokeRect(x-6,y-8+bobY,w+12,h+16);
@@ -1169,6 +1233,7 @@ function renderWorld(dt){const m=MAPS[curMapId];
  const flat=['rug','flowers','lake','lavanda','valeriana','lunaflower','salt','fence','sign','gate'];
  m.decors.filter(d=>flat.includes(d.type)).forEach(d=>drawDecor(d,ox,oy));
  m.buildings.forEach(b=>drawBuilding(b,ox,oy));
+ drawGuideTrail(ox,oy); /* trilha da dica no chão, sob personagens e árvores */
  /* entidades ordenadas por Y */
  const ents=[];
  const inView=(x,y,pad)=>x>ox-pad&&x<ox+LW+pad&&y>oy-pad&&y<oy+LH+pad;
@@ -1206,6 +1271,9 @@ function renderWorld(dt){const m=MAPS[curMapId];
  }else if(m.theme==='basement'){
   for(let i=0;i<36;i++){const px=(hash(i,3)+Math.sin(timeNow*.2+i)*.01)*LW,py=((hash(3,i)+timeNow*.008)%1)*LH;
    circ(ctx,px,py,1.6,'rgba(220,210,240,.35)');}}
+ /* por cima da atmosfera: destino da dica e nome da lavanda sempre legíveis */
+ drawLavenderLabel(ox,oy);
+ drawGuideBeacon(ox,oy);
 }
 /* ---------------- INPUT / MOVIMENTO / COLISÃO ---------------- */
 const keys={};let currentInteract=null,panelOpen=false,dlgOpen=false,promptLabel=null;
@@ -1236,14 +1304,17 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 /* portão da casa abandonada fechado até Silas abrir: bloqueia o vão da cerca */
 function gateLocked(){return curMapId==='town'&&!S.flags.abandonedOpen;}
-function gateBlocks(x,y,r){return gateLocked()&&
+function gateBlocksAt(mapId,x,y,r){return mapId==='town'&&!S.flags.abandonedOpen&&
  x+r>28.45*TILE&&x-r<30.55*TILE&&y+r>12.55*TILE&&y-r<13.45*TILE;}
-function collides(x,y){const m=MAPS[curMapId],r=12;
- if(gateBlocks(x,y,r))return true;
+function gateBlocks(x,y,r){return gateBlocksAt(curMapId,x,y,r);}
+function collidesAt(mapId,x,y,r,ignoreNpcs){const m=MAPS[mapId];
+ if(!m)return true;
+ if(gateBlocksAt(mapId,x,y,r))return true;
  for(const s of m.solids){const sx=s.x*TILE,sy=s.y*TILE,sw=s.w*TILE,sh=s.h*TILE;
   if(x+r>sx&&x-r<sx+sw&&y+r>sy&&y-r<sy+sh)return true;}
- for(const n of m.npcs){if(dist(x,y,n.x,n.y)<24)return true;}
+ if(!ignoreNpcs)for(const n of m.npcs){if(dist(x,y,n.x,n.y)<24)return true;}
  return false;}
+function collides(x,y){return collidesAt(curMapId,x,y,12,false);}
 function updatePlayer(dt){if(mode!=='play'||dlgOpen||panelOpen){player.moving=false;player.running=false;return;}
  let dx=0,dy=0;
  if(keys['a']||keys['arrowleft'])dx-=1;if(keys['d']||keys['arrowright'])dx+=1;
@@ -1387,7 +1458,7 @@ function objectiveText(){const f=S.flags;
  if(!hasEvidence('registro'))return 'Na biblioteca, decifre o documento sobre a mesa. Tomás pode ajudar.';
  if(!hasEvidence('lanterna'))return 'Examine o banco junto à fonte da praça.';
  if(!hasEvidence('fita'))return 'Acenda as lanternas da fonte na ordem da partitura: Sol, Lua, Rio, Vento.';
- if(!hasEvidence('relogio'))return 'Visite Rafael na relojoaria (sudeste) e examine os relógios.';
+ if(!hasEvidence('relogio'))return 'Vá à Relojoaria (sudeste), entre, contorne o balcão e examine a mesa de relógios atrás do Rafael.';
  if(!hasEvidence('frasco'))return 'Examine a prateleira de frascos na loja da Íris (oeste).';
  const need=['lavanda','mel','valeriana','petala'].filter(i=>!S.ingredients.includes(i));
  if(need.length)return 'Colete os ingredientes da poção do sono: '+need.map(i=>INGREDIENTS[i].name).join(', ')+'. (Marcadores no Mapa'+(IS_TOUCH?'':' — Tab')+'; receita no livro da Íris.)';
@@ -1402,7 +1473,7 @@ function updateObjective(){$('objtxt').textContent=objectiveText();}
    Espelha a progressão do objetivo, mas diz onde ir, com quem falar ou o
    que examinar, e qual é a próxima ação concreta. x/y = destino na cidade
    (para a seta de direção); panel = atalho útil (mapa/mural). */
-function hintInfo(){const f=S.flags;
+function baseHintInfo(){const f=S.flags;
  const need=['lavanda','mel','valeriana','petala'].filter(i=>!S.ingredients.includes(i));
  if(S.finished)return{title:'Caso encerrado',body:'O mural guarda a história inteira, fio a fio. O coração já está com quem merece ficar com ele.',extra:'Você pode rever evidências e deduções no mural quando quiser.'};
  if(!f.helenaMet)return{title:'Comece pelo Arquivo Municipal',x:13.5,y:15,
@@ -1452,28 +1523,399 @@ function hintInfo(){const f=S.flags;
  return{title:'O mural está completo',panel:'mural',
   body:'Todas as peças estão ligadas. Abra o Mural e aperte REVELAR CULPADO quando estiver pronto. As falas do final só avançam quando você apertar — leia no seu ritmo.',
   extra:'Respire. Essa parte é importante.'};}
+/* Destino exato de cada etapa: é isto que alimenta o marcador no mapa e a
+   trilha brilhante no cenário. Para pessoas, usa a posição real do NPC;
+   para móveis, o ponto de interação; para interiores, a trilha primeiro
+   leva até a porta e continua lá dentro. */
+function hintDest(map,x,y,label,place,action,mapLabel){
+ return{map,x,y,label,place,action,mapLabel:mapLabel||place};}
+function npcHintPos(mapId,id,fx,fy){const n=(MAPS[mapId].npcs||[]).find(n=>n.id===id);
+ return n?{x:n.x/TILE,y:n.y/TILE}:{x:fx,y:fy};}
+function hintStage(){const f=S.flags;
+ const need=['lavanda','mel','valeriana','petala'].filter(i=>!S.ingredients.includes(i));
+ const press=IS_TOUCH?'toque no botão E':'aperte E';
+ if(S.finished)return{key:'finished',dest:null};
+ if(!f.helenaMet){const p=npcHintPos('arquivo','helena',15.2,9.2);
+  return{key:'helena',dest:hintDest('arquivo',p.x,p.y,'Helena, a arquivista','Arquivo Municipal',
+   'Converse com Helena ('+press+' perto dela) para abrir a investigação.','Arquivo · Helena')};}
+ if(!hasEvidence('pagina'))return{key:'pagina',
+  dest:hintDest('arquivo',4.2,4.6,'Estante de registros antigos','Arquivo Municipal',
+   'Examine a estante de registros antigos ('+press+') e pegue a página escondida.','Arquivo · estante')};
+ if(!f.veraMet){const p=npcHintPos('town','vera',42.5,22.8);
+  return{key:'vera',dest:hintDest('town',p.x,p.y,'Vera, a prefeita','Praça, junto à fonte',
+   'Converse com Vera ('+press+' perto dela).','Vera na praça')};}
+ if(!f.reconDone)return{key:'recon',
+  dest:hintDest('escritorio',13,9.1,'Mesa de investigação','Escritório do Detetive',
+   'Use a mesa de investigação ('+press+') e ordene os acontecimentos pelos horários.','Escritório · mesa')};
+ if(!f.abandonedOpen){const p=npcHintPos('town','silas',31.8,14.8);
+  return{key:'silas',dest:hintDest('town',p.x,p.y,'Silas, junto ao portão','Portão da Casa Abandonada',
+   'Converse com Silas ('+press+' perto dele) para ele abrir o portão.','Silas no portão')};}
+ if(!hasEvidence('foto')||!S.ingredients.includes('valeriana')){
+  if(!hasEvidence('foto'))return{key:'abandoned:foto',
+   dest:hintDest('abandonada',12,10.3,'Caixa de fotografias','Casa Abandonada',
+    'Examine a caixa de fotografias sobre a mesa ('+press+').','Casa Abandonada · fotos')};
+  return{key:'abandoned:valeriana',
+   dest:hintDest('abandonada',7.2,14.9,'Raiz de valeriana','Casa Abandonada, quintal interno',
+    'Colha a raiz de valeriana no canto inferior esquerdo ('+press+').','Casa Abandonada · valeriana')};}
+ if(!hasEvidence('desenho')){const p=npcHintPos('town','noa',33.8,30.2);
+  return{key:'desenho',dest:hintDest('town',p.x,p.y,'Noa, a artista mirim','Praça, bancos da fonte',
+   'Converse com Noa ('+press+' perto dela) e pegue o desenho.','Noa na praça')};}
+ if(!hasEvidence('partitura')){const p=npcHintPos('town','aurora',43.6,30.6);
+  return{key:'partitura',dest:hintDest('town',p.x,p.y,'Aurora, a musicista','Praça, lado leste da fonte',
+   'Converse com Aurora ('+press+' perto dela) e pegue a partitura marcada.','Aurora na praça')};}
+ if(!hasEvidence('bilhete')){const p=npcHintPos('town','leo',55.5,28.6);
+  return{key:'bilhete',dest:hintDest('town',p.x,p.y,'Léo, o mensageiro','Rua a leste da praça',
+   'Converse com Léo ('+press+' perto dele) e pegue o bilhete.','Léo a leste')};}
+ if(!hasEvidence('registro'))return{key:'registro',
+  dest:hintDest('biblioteca',10,11.9,'Documento cifrado','Biblioteca de Vila Serena',
+   'Examine o documento cifrado sobre a mesa ('+press+') e decifre a primeira palavra.','Biblioteca · documento')};
+ if(!hasEvidence('lanterna'))return{key:'lanterna',
+  dest:hintDest('town',34,32.6,'Lanterna no banco da fonte','Praça, banco sudoeste da fonte',
+   'Examine a lanterna apagada no banco ('+press+').','Lanterna no banco')};
+ if(!hasEvidence('fita')){const order=[['sol','Lanterna do Sol (norte)',38.5,23.6],
+   ['lua','Lanterna da Lua (leste)',41.8,27.5],['rio','Lanterna do Rio (sul)',38.5,31.4],
+   ['vento','Lanterna do Vento (oeste)',35.2,27.5]];
+  const next=order[Math.min(S.lanternSeq.length,3)];
+  return{key:'fita:'+next[0],
+   dest:hintDest('town',next[2],next[3],next[1],'Fonte das Lanternas',
+    'Acenda agora a '+next[1]+' ('+press+' perto dela). Ordem completa: Sol, Lua, Rio, Vento.',
+    next[1]),
+   title:'Acenda a próxima lanterna: '+next[1],
+   body:'A trilha leva à próxima lanterna da sequência. Acenda-as nesta ordem: Sol (norte), Lua (leste), Rio (sul) e Vento (oeste). Se errar, todas apagam e a trilha volta para a Lanterna do Sol.'};}
+ if(!hasEvidence('relogio')){
+  const inside=curMapId==='relojoaria';
+  return{key:'relogio',
+   dest:hintDest('relojoaria',13,6.45,'Mesa de relógios atrás do balcão','Relojoaria do Rafael, a sudeste',
+    'Contorne o balcão, aproxime-se da mesa de relógios atrás do Rafael e '+(IS_TOUCH?'toque no botão E':'aperte E')+' para examiná-la.',
+    'Relojoaria · mesa de relógios'),
+   title:inside?'Você já está na Relojoaria — vá até a mesa de relógios':
+    'Entre na Relojoaria e examine a mesa de relógios',
+   body:inside
+    ?'O Rafael fica atrás do balcão, e a mesa de relógios fica atrás dele, no fundo da loja. Não é para falar com ele de novo: contorne o balcão pela esquerda ou pela direita, siga as setinhas douradas até a mesa destacada e examine os relógios.'
+    :'A Relojoaria fica a sudeste, com a porta livre em frente à margem do lago. Siga a trilha brilhante até a porta e entre. Lá dentro, ela continua: contorne o balcão pela esquerda ou pela direita até a mesa de relógios atrás do Rafael — é nela que você deve mexer.',
+   extra:'Na mesa, dezenas de relógios andam. Um relógio de bolso, bem no centro e com aro dourado, parou às 23h47. É esse que você vai pegar ao examinar a mesa.',
+   steps:inside
+    ?['Contorne o balcão pela esquerda ou pela direita, seguindo as setinhas douradas.',
+      'Pare em frente à mesa de relógios destacada, atrás do Rafael.',
+      (IS_TOUCH?'Toque no botão E':'Aperte E')+' quando aparecer “Examinar a mesa de relógios atrás do balcão”.',
+      'Ouça o Rafael e pegue o relógio de bolso parado às 23h47.']
+    :['Siga a trilha brilhante até a porta da Relojoaria, a sudeste, e entre.',
+      'Dentro da loja, contorne o balcão pela esquerda ou pela direita.',
+      'Siga as setinhas até a mesa de relógios destacada, atrás do Rafael.',
+      (IS_TOUCH?'Toque no botão E':'Aperte E')+' para examinar a mesa e pegar o relógio parado às 23h47.']};}
+ if(!hasEvidence('frasco'))return{key:'frasco',
+  dest:hintDest('pocoes',21.8,4.6,'Prateleira de frascos','Loja de Poções da Íris',
+   'Examine a prateleira de frascos à direita ('+press+').','Poções · frascos')};
+ if(need.length){const first=need[0];
+  const dests={
+   lavanda:hintDest('town',LAVENDER_POS.x,LAVENDER_POS.y,'Canteiro roxo de lavanda',
+    'A oeste, entre o Arquivo e a Loja de Poções',
+    'Colha a lavanda no canteiro roxo bem visível ('+press+' perto das flores).','Lavanda'),
+   valeriana:hintDest('abandonada',7.2,14.9,'Raiz de valeriana','Casa Abandonada, quintal interno',
+    'Colha a raiz de valeriana no canto inferior esquerdo ('+press+').','Casa Abandonada · valeriana'),
+   mel:hintDest('cafe',13,6.8,'Balcão do Café Aurora','Café Aurora, a leste',
+    'Peça o mel dourado ao Bento no balcão ('+press+').','Café Aurora · mel'),
+   petala:hintDest('town',61.3,50.4,'Flor de luna do lago','Margem oeste do lago',
+    'Colha a pétala de luna na margem oeste do lago ('+press+').','Pétala de luna')};
+  const marker=INGREDIENT_MARKERS.find(m=>m.id===first);
+  return{key:'ingredients:'+need.join(','),
+   dest:dests[first],
+   body:'Faltam: '+need.map(i=>INGREDIENTS[i].name).join(', ')+'. A trilha brilhante leva agora até '+
+    INGREDIENTS[first].name+': '+(marker?marker.place.toLowerCase():'')+
+    '. Ao coletar, ela aponta sozinha para o próximo ingrediente que falta. Os 4 lugares também estão com pinos numerados no mapa.',
+   extra:'Lavanda no canteiro roxo a oeste, valeriana na casa abandonada, mel no Café Aurora e pétala de luna na margem do lago.'};}
+ if(!f.potionMade)return{key:'potion',
+  dest:hintDest('pocoes',13,9.9,'Caldeirão da Íris','Loja de Poções da Íris',
+   'Use o caldeirão ('+press+') e escolha fazer manualmente, com a prancheta ao lado, ou deixar o detetive preparar.',
+   'Poções · caldeirão')};
+ if(!hasEvidence('chave')){const p=npcHintPos('arquivo','helena',15.2,9.2);
+  return{key:'chave',dest:hintDest('arquivo',p.x,p.y,'Helena, a arquivista','Arquivo Municipal',
+   'Entregue a poção do sono para Helena ('+press+' perto dela) e receba a chave de latão.',
+   'Arquivo · Helena')};}
+ if(!hasDeduction(4))return{key:'mural-basement',dest:null};
+ if(!hasEvidence('carta'))return{key:'carta',
+  dest:hintDest('porao',13,7.6,'Caixa de madeira lacrada','Porão do Arquivo',
+   'Desça pelo alçapão do Arquivo e abra a caixa de madeira ('+press+').','Arquivo · porão')};
+ if(coreDeductions()<5)return{key:'mural-core',dest:null};
+ return{key:'mural-complete',dest:null};}
+function hintInfo(){const h=baseHintInfo(),st=hintStage();
+ h.key=st.key;h.dest=st.dest||null;h.action=h.dest?h.dest.action:'';
+ h.steps=st.steps||null;
+ if(st.title)h.title=st.title;
+ if(st.body)h.body=st.body;
+ if(st.extra)h.extra=st.extra;
+ if(h.dest){h.x=h.dest.x;h.y=h.dest.y;}
+ return h;}
 function runHintExtra(){return IS_TOUCH
  ?'Para chegar mais rápido, ligue o botão » de correr ou empurre o joystick até a borda.'
  :'Para chegar mais rápido, segure Shift para correr.';}
-function compassHint(x,y){if(curMapId!=='town'||x===undefined)return'';
+function compassHint(x,y){if(x===undefined)return'';
  const dx=x-player.x/TILE,dy=y-player.y/TILE,d=Math.hypot(dx,dy);
  if(d<2.2)return'Você já está bem aí. ✓';
  const dirs=[['→','leste'],['↘','sudeste'],['↓','sul'],['↙','sudoeste'],['←','oeste'],['↖','noroeste'],['↑','norte'],['↗','nordeste']];
  const idx=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;
  return dirs[idx][0]+' Fica a '+dirs[idx][1]+', a cerca de '+Math.max(2,Math.round(d))+' passos daqui.';}
-function renderHint(){const sh=$('sheet'),h=hintInfo(),where=compassHint(h.x,h.y);
+function guideWhereText(h){if(!h.dest)return'';
+ if(curMapId===h.dest.map)return compassHint(h.dest.x,h.dest.y)+
+  ' Siga as setinhas douradas até '+h.dest.label+'.';
+ const leg=guide.leg;
+ return 'Siga as setinhas douradas até “'+(leg?leg.label:h.dest.place)+
+  '”. Depois, a trilha continua até '+h.dest.label+' ('+h.dest.place+').';}
+function renderHint(){const sh=$('sheet'),h=hintInfo();
+ activateGuide(h); /* pedir dica acende a trilha no cenário e o pino no mapa */
+ const where=guideWhereText(h);
  let html=sheetHead('Dica do Detetive','Travou? Sem problema — aqui está o próximo passo, seja onde você estiver.');
  html+='<div class="hintcard"><canvas id="hintportrait" width="84" height="84"></canvas><div style="flex:1;min-width:0">'+
   '<div class="hwho">Detetive</div><div class="htitle">'+escHtml(h.title)+'</div>'+
   (where?'<div><span class="hwhere">'+escHtml(where)+'</span></div>':'')+
   '<p>'+escHtml(h.body)+'</p>'+
+  (h.steps?'<ol class="guidesteps">'+h.steps.map(s=>'<li>'+escHtml(s)+'</li>').join('')+'</ol>':'')+
+  (h.action?'<p class="haction"><b>O que fazer:</b> '+escHtml(h.action)+'</p>':'')+
   (h.extra?'<p class="hextra">'+escHtml(h.extra)+'</p>':'')+
   '<p class="hextra">Objetivo atual: '+escHtml(objectiveText())+'</p></div></div>';
- if(!dlgOpen&&h.panel==='map')html+='<button class="bigbtn gold" onclick="openPanel(\'map\')">Ver os Marcadores no Mapa</button>';
+ if(h.dest)html+='<div class="guidecard"><div class="garrow" aria-hidden="true">➤</div><div>'+
+  '<b>Trilha da dica acesa.</b> <span>Ao fechar, setinhas douradas brilhando no chão mostram o caminho, contornando móveis, lago e portas. '+
+  'O destino também está marcado com uma estrela dourada no mapa: <b>'+escHtml(h.dest.mapLabel)+'</b>.</span></div></div>';
+ if(h.dest)html+='<button class="bigbtn" onclick="openPanel(\'map\')">Ver o Destino no Mapa</button>';
  if(!dlgOpen&&h.panel==='mural')html+='<button class="bigbtn gold" onclick="openPanel(\'mural\')">Abrir o Mural Investigativo</button>';
- if(!dlgOpen)html+='<button class="bigbtn" onclick="openPanel(\'map\')">Mapa de Vila Serena</button>';
- html+='<button class="bigbtn gold" onclick="closePanel()">'+(dlgOpen?'Entendi, voltar à conversa':'Entendi, voltar ao jogo')+'</button>';
+ if(!dlgOpen&&!h.dest&&h.panel!=='mural')html+='<button class="bigbtn" onclick="openPanel(\'map\')">Mapa de Vila Serena</button>';
+ html+='<button class="bigbtn gold" onclick="closePanel()">'+
+  (dlgOpen?'Entendi, voltar à conversa':h.dest?'Fechar e seguir a trilha brilhante':'Entendi, voltar ao jogo')+'</button>';
  sh.innerHTML=html;drawPortrait($('hintportrait').getContext('2d'),'detective');}
+/* ---------------- TRILHA DA DICA ----------------
+   Ao pedir dica, uma rota de verdade é calculada pelas colisões do mapa
+   atual: contorna balcões, lago, cercas e móveis. Se o destino fica dentro
+   de um prédio, a trilha leva até a porta e, ao entrar, continua até o
+   ponto exato. Some sozinha quando a etapa do caso muda. */
+const PORTALS={
+ town:[
+  {to:'arquivo',x:13.5,y:15,label:'Entrar no Arquivo Municipal'},
+  {to:'biblioteca',x:63.5,y:15,label:'Entrar na Biblioteca'},
+  {to:'pocoes',x:12.5,y:31,label:'Entrar na Loja de Poções da Íris'},
+  {to:'cafe',x:64.5,y:31,label:'Entrar no Café Aurora'},
+  {to:'relojoaria',x:64.5,y:46,label:'Entrar na Relojoaria do Rafael'},
+  {to:'casaCida',x:12.5,y:47,label:'Entrar na Casa da Dona Cida'},
+  {to:'escritorio',x:26,y:51,label:'Entrar no Escritório do Detetive'},
+  {to:'abandonada',x:29.5,y:12.8,label:'Entrar na Casa Abandonada'}],
+ arquivo:[
+  {to:'town',x:13,y:15.7,label:'Sair do Arquivo Municipal'},
+  {to:'porao',x:21.5,y:15.25,label:'Descer pelo alçapão (aperte E)'}],
+ porao:[{to:'arquivo',x:13,y:15.7,label:'Subir ao Arquivo Municipal'}]
+};
+['biblioteca','pocoes','cafe','relojoaria','casaCida','escritorio','abandonada']
+ .forEach(id=>{PORTALS[id]=[{to:'town',x:13,y:15.7,label:'Sair para Vila Serena'}];});
+function clearGuide(){guide.active=false;guide.key='';guide.family='';
+ guide.dest=null;guide.leg=null;guide.route=[];guide.routeMap=null;}
+function guideLegFor(dest){if(curMapId===dest.map)
+  return{map:dest.map,x:dest.x,y:dest.y,label:dest.label,final:true};
+ /* BFS entre mapas: devolve a primeira porta do caminho */
+ const prev={[curMapId]:null},queue=[curMapId];
+ while(queue.length){const cur=queue.shift();
+  if(cur===dest.map)break;
+  for(const p of (PORTALS[cur]||[]))if(!(p.to in prev)){prev[p.to]={from:cur,portal:p};queue.push(p.to);}}
+ if(!(dest.map in prev))return{map:curMapId,x:dest.x,y:dest.y,label:dest.label,final:true};
+ let cur=dest.map,first=null;
+ while(prev[cur]){first=prev[cur].portal;cur=prev[cur].from;}
+ return{map:curMapId,x:first.x,y:first.y,label:first.label,final:false,to:first.to};}
+function guideWalkable(mapId,x,y){const m=MAPS[mapId];
+ return x>13&&y>13&&x<m.w*TILE-13&&y<m.h*TILE-13&&
+  !collidesAt(mapId,x,y,11,true);}
+function nearestGuideCell(mapId,cols,rows,step,x,y){
+ const cx=clamp(Math.floor(x/step),0,cols-1),cy=clamp(Math.floor(y/step),0,rows-1);
+ let best=null,bestD=Infinity;
+ for(let r=0;r<=18;r++){
+  for(let iy=cy-r;iy<=cy+r;iy++)for(let ix=cx-r;ix<=cx+r;ix++){
+   if(Math.max(Math.abs(ix-cx),Math.abs(iy-cy))!==r)continue;
+   if(ix<0||iy<0||ix>=cols||iy>=rows)continue;
+   const px=(ix+.5)*step,py=(iy+.5)*step;
+   if(!guideWalkable(mapId,px,py))continue;
+   const d=dist(x,y,px,py);if(d<bestD){bestD=d;best={ix,iy,x:px,y:py};}}
+  if(best)return best;}
+ return best;}
+function findGuidePath(mapId,sx,sy,tx,ty){
+ const m=MAPS[mapId],step=TILE/2;
+ const cols=Math.ceil(m.w*TILE/step),rows=Math.ceil(m.h*TILE/step);
+ const start=nearestGuideCell(mapId,cols,rows,step,sx,sy);
+ const goal=nearestGuideCell(mapId,cols,rows,step,tx,ty);
+ if(!start||!goal)return[{x:tx,y:ty}];
+ const total=cols*rows,walk=new Uint8Array(total);
+ const isWalk=(ix,iy)=>{if(ix<0||iy<0||ix>=cols||iy>=rows)return false;
+  const i=iy*cols+ix;
+  if(!walk[i])walk[i]=guideWalkable(mapId,(ix+.5)*step,(iy+.5)*step)?1:2;
+  return walk[i]===1;};
+ const startI=start.iy*cols+start.ix,goalI=goal.iy*cols+goal.ix;
+ const came=new Int32Array(total).fill(-1);
+ const gScore=new Float32Array(total).fill(Infinity);
+ const closed=new Uint8Array(total);
+ const heap=[startI],fScore=new Float32Array(total).fill(Infinity);
+ gScore[startI]=0;fScore[startI]=dist(start.ix,start.iy,goal.ix,goal.iy);
+ const heapPush=i=>{heap.push(i);let c=heap.length-1;
+  while(c>0){const p=(c-1)>>1;if(fScore[heap[p]]<=fScore[heap[c]])break;
+   const t=heap[p];heap[p]=heap[c];heap[c]=t;c=p;}};
+ const heapPop=()=>{const top=heap[0],last=heap.pop();
+  if(heap.length){heap[0]=last;let c=0;
+   for(;;){let l=c*2+1,r=l+1,s=c;
+    if(l<heap.length&&fScore[heap[l]]<fScore[heap[s]])s=l;
+    if(r<heap.length&&fScore[heap[r]]<fScore[heap[s]])s=r;
+    if(s===c)break;const t=heap[s];heap[s]=heap[c];heap[c]=t;c=s;}}
+  return top;};
+ const dirs=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],
+  [1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]];
+ while(heap.length){const cur=heapPop();
+  if(cur===goalI)break;
+  if(closed[cur])continue;closed[cur]=1;
+  const cx=cur%cols,cy=Math.floor(cur/cols);
+  for(const d of dirs){const nx=cx+d[0],ny=cy+d[1];
+   if(!isWalk(nx,ny))continue;
+   if(d[0]&&d[1]&&(!isWalk(cx+d[0],cy)||!isWalk(cx,cy+d[1])))continue;
+   const ni=ny*cols+nx,ng=gScore[cur]+d[2];
+   if(ng<gScore[ni]){gScore[ni]=ng;came[ni]=cur;
+    fScore[ni]=ng+dist(nx,ny,goal.ix,goal.iy);heapPush(ni);}}}
+ if(goalI!==startI&&came[goalI]===-1)return[{x:goal.x,y:goal.y}];
+ const cells=[];let cur=goalI;
+ while(cur!==-1){cells.push(cur);if(cur===startI)break;cur=came[cur];}
+ cells.reverse();
+ let points=cells.map(i=>({x:(i%cols+.5)*step,y:(Math.floor(i/cols)+.5)*step}));
+ /* suaviza trechos retos sem atravessar parede: só liga pontos com
+    linha de visão livre, amostrada de 9 em 9 pixels */
+ const clearLine=(a,b)=>{const d=dist(a.x,a.y,b.x,b.y),n=Math.max(1,Math.ceil(d/9));
+  for(let i=1;i<n;i++){const t=i/n;
+   if(!guideWalkable(mapId,lerp(a.x,b.x,t),lerp(a.y,b.y,t)))return false;}
+  return true;};
+ const smooth=[];let anchor=0;
+ while(anchor<points.length){smooth.push(points[anchor]);
+  let next=anchor+1;
+  for(let j=points.length-1;j>anchor+1;j--)
+   if(clearLine(points[anchor],points[j])){next=j;break;}
+  anchor=next;}
+ points=smooth;
+ if(dist(points[points.length-1].x,points[points.length-1].y,tx,ty)>8&&
+    guideWalkable(mapId,tx,ty))points.push({x:tx,y:ty});
+ return points;}
+function activateGuide(h){if(!h||!h.dest){clearGuide();return;}
+ guide.active=true;guide.key=h.key;guide.family=String(h.key).split(':')[0];
+ guide.dest=h.dest;guide.route=[];guide.routeMap=null;guide.lastCalc=-9;
+ updateGuide(0,true);}
+function updateGuide(dt,force){if(!guide.active||mode!=='play')return;
+ const h=hintInfo();
+ if(!h.dest||String(h.key).split(':')[0]!==guide.family){clearGuide();return;}
+ guide.key=h.key;guide.dest=h.dest;
+ const leg=guideLegFor(h.dest);guide.leg=leg;
+ const tx=leg.x*TILE,ty=leg.y*TILE;
+ const moved=dist(player.x,player.y,guide.lastX,guide.lastY);
+ const targetMoved=dist(tx,ty,guide.lastTargetX,guide.lastTargetY);
+ if(force||guide.routeMap!==curMapId||moved>22||targetMoved>26||
+    timeNow-guide.lastCalc>1.4){
+  guide.route=findGuidePath(curMapId,player.x,player.y,tx,ty);
+  guide.routeMap=curMapId;guide.lastCalc=timeNow;
+  guide.lastX=player.x;guide.lastY=player.y;
+  guide.lastTargetX=tx;guide.lastTargetY=ty;}}
+function guideReducedMotion(){return window.matchMedia&&
+ matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function drawGuideTrail(ox,oy){
+ if(mode!=='play'||!guide.active||!guide.leg||guide.routeMap!==curMapId)return;
+ const pts=[{x:player.x,y:player.y}].concat(guide.route||[]);
+ if(pts.length<2)return;
+ const reduced=guideReducedMotion();
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ const trace=()=>{ctx.beginPath();
+  pts.forEach((p,i)=>{const x=p.x-ox,y=p.y-oy;
+   if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});};
+ /* halo largo + fio pontilhado andando em direção ao destino */
+ ctx.strokeStyle='rgba(217,164,65,.20)';ctx.lineWidth=15;trace();ctx.stroke();
+ ctx.strokeStyle='rgba(255,217,138,.34)';ctx.lineWidth=7;trace();ctx.stroke();
+ ctx.strokeStyle='rgba(255,243,214,.95)';ctx.lineWidth=4.6;
+ ctx.setLineDash([0.1,17]);ctx.lineDashOffset=reduced?0:-timeNow*52;
+ trace();ctx.stroke();ctx.setLineDash([]);
+ /* setinhas ao longo do caminho, sempre apontando para onde ir */
+ const segs=[];let total=0;
+ for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=dist(a.x,a.y,b.x,b.y);
+  if(len>1){segs.push({a,b,len,start:total});total+=len;}}
+ if(total>34){const spacing=52;
+  const offset=reduced?spacing*.55:(timeNow*64)%spacing;
+  for(let d=offset+18;d<total-8;d+=spacing){
+   const seg=segs.find(s=>d>=s.start&&d<=s.start+s.len)||segs[segs.length-1];
+   const t=clamp((d-seg.start)/seg.len,0,1);
+   const x=lerp(seg.a.x,seg.b.x,t)-ox,y=lerp(seg.a.y,seg.b.y,t)-oy;
+   const ang=Math.atan2(seg.b.y-seg.a.y,seg.b.x-seg.a.x);
+   ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+   ctx.fillStyle='rgba(36,26,16,.72)';
+   ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-8);ctx.lineTo(-2.5,0);
+   ctx.lineTo(-7,8);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#ffd98a';
+   ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-6,-6.4);ctx.lineTo(-2,0);
+   ctx.lineTo(-6,6.4);ctx.closePath();ctx.fill();ctx.restore();}}
+ ctx.restore();}
+function drawGuideBeacon(ox,oy){
+ if(mode!=='play'||!guide.active||!guide.leg)return;
+ const leg=guide.leg,tx=leg.x*TILE-ox,ty=leg.y*TILE-oy;
+ const reduced=guideReducedMotion();
+ const pulse=reduced?.7:.62+.38*Math.sin(timeNow*4.4);
+ if(tx<-46||ty<-70||tx>LW+46||ty>LH+46){
+  /* destino fora da tela: seta grande na borda, com a distância */
+  const ang=Math.atan2(ty-LH/2,tx-LW/2);
+  const ex=clamp(tx,58,LW-58),ey=clamp(ty,104,LH-86);
+  const steps=Math.max(1,Math.round(dist(player.x,player.y,leg.x*TILE,leg.y*TILE)/TILE));
+  ctx.save();
+  drawGlow(ctx,ex,ey,58,'255,205,110',.72);
+  circ(ctx,ex,ey,25,'rgba(24,17,34,.94)');
+  ctx.strokeStyle='#ffd98a';ctx.lineWidth=2.6;
+  ctx.beginPath();ctx.arc(ex,ey,25,0,7);ctx.stroke();
+  ctx.translate(ex,ey);ctx.rotate(ang);ctx.fillStyle='#ffd98a';
+  ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(-8,-9);ctx.lineTo(-3,0);
+  ctx.lineTo(-8,9);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.font='bold 11.5px Verdana';ctx.textAlign='center';
+  const label=steps+(steps===1?' passo':' passos');
+  const tw=ctx.measureText(label).width+16;
+  R(ctx,ex-tw/2,ey+30,tw,19,'rgba(24,17,34,.9)');
+  ctx.strokeStyle='rgba(217,164,65,.75)';ctx.lineWidth=1.2;
+  ctx.strokeRect(ex-tw/2,ey+30,tw,19);
+  ctx.fillStyle='#ffe9bb';ctx.fillText(label,ex,ey+43);
+  return;}
+ /* destino visível: anéis no chão, feixe de luz e placa com o nome */
+ ctx.save();
+ drawGlow(ctx,tx,ty-18,92,'255,205,110',.5+.32*pulse);
+ for(let i=0;i<2;i++){const p=reduced?.45:((timeNow*.72+i*.5)%1);
+  ctx.strokeStyle='rgba(255,217,138,'+(.9*(1-p))+')';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(tx,ty+5,12+p*30,4.5+p*10,0,0,7);ctx.stroke();}
+ const beam=ctx.createLinearGradient(0,ty-118,0,ty+4);
+ beam.addColorStop(0,'rgba(255,217,138,0)');
+ beam.addColorStop(1,'rgba(255,217,138,'+(.24+.18*pulse)+')');
+ ctx.fillStyle=beam;ctx.beginPath();
+ ctx.moveTo(tx-7,ty+3);ctx.lineTo(tx-19,ty-112);ctx.lineTo(tx+19,ty-112);
+ ctx.lineTo(tx+7,ty+3);ctx.closePath();ctx.fill();
+ const bob=reduced?0:Math.sin(timeNow*3.4)*4;
+ ctx.translate(tx,ty-58+bob);ctx.rotate(Math.PI/4);
+ R(ctx,-11,-11,22,22,'#d9a441');
+ ctx.strokeStyle='#fff3d6';ctx.lineWidth=2.4;ctx.strokeRect(-11,-11,22,22);
+ ctx.rotate(-Math.PI/4);ctx.fillStyle='#241a10';
+ ctx.font='bold 15px Verdana';ctx.textAlign='center';ctx.fillText('★',0,5.5);
+ ctx.restore();
+ const label=leg.final?guide.dest.label:leg.label;
+ ctx.font='bold 12.5px Verdana';ctx.textAlign='center';
+ const tw=Math.min(LW-24,ctx.measureText(label).width+22);
+ const lx=clamp(tx,tw/2+8,LW-tw/2-8),ly=Math.max(34,ty-96+bob);
+ R(ctx,lx-tw/2,ly-15,tw,23,'rgba(24,17,34,.93)');
+ ctx.strokeStyle='#d9a441';ctx.lineWidth=1.5;
+ ctx.strokeRect(lx-tw/2,ly-15,tw,23);
+ ctx.fillStyle='#ffe9bb';ctx.fillText(label,lx,ly+1);}
+function drawLavenderLabel(ox,oy){
+ if(mode!=='play'||curMapId!=='town'||S.ingredients.includes('lavanda'))return;
+ if(guide.active&&guide.dest&&guide.dest.label.indexOf('lavanda')>=0)return;
+ if(!potionMarkersVisible())return;
+ const x=LAVENDER_POS.x*TILE-ox,y=(LAVENDER_POS.y-1.15)*TILE-oy;
+ if(x<-90||y<-50||x>LW+90||y>LH+50)return;
+ const bob=guideReducedMotion()?0:Math.sin(timeNow*3)*3;
+ ctx.font='bold 13px Verdana';ctx.textAlign='center';
+ const label='Lavanda',tw=ctx.measureText(label).width+24;
+ drawGlow(ctx,x,y+22,58,'154,122,224',.62);
+ R(ctx,x-tw/2,y-14+bob,tw,23,'rgba(36,24,58,.94)');
+ ctx.strokeStyle='#b79af0';ctx.lineWidth=1.6;
+ ctx.strokeRect(x-tw/2,y-14+bob,tw,23);
+ ctx.fillStyle='#efe6ff';ctx.fillText(label,x,y+2+bob);
+ ctx.fillStyle='#b79af0';ctx.beginPath();
+ ctx.moveTo(x-6,y+9+bob);ctx.lineTo(x+6,y+9+bob);ctx.lineTo(x,y+18+bob);
+ ctx.closePath();ctx.fill();}
 /* ---------------- EXAMES DO MUNDO ---------------- */
 function collectIngredient(id,text){if(S.ingredients.includes(id)){say('detective',['Já coletei '+INGREDIENTS[id].name+' suficiente. Íris diz que alquimia também é saber parar.']);return;}
  say('detective',[text],()=>addIngredient(id));}
@@ -1525,7 +1967,8 @@ function examineCafeCounter(){if(!S.ingredients.includes('mel')){
    ()=>addIngredient('mel'));return;}
  say('detective',['Vitrines de bolos, cheiro de café e canela. Bento sabe de tudo — e conta quase tudo.']);}
 function examineClocks(){if(hasEvidence('relogio')){say('detective',['Cem relógios, cem horários. Só um deles parou no minuto certo.']);return;}
- talk([{who:'rafael',text:'Não toque em nada! Cada relógio aqui marca um compromisso. Menos este.'},
+ talk([{who:'detective',text:'Na mesa atrás do balcão, dezenas de relógios marcam horas diferentes. Bem no centro, um relógio de bolso está parado às 23h47.'},
+       {who:'rafael',text:'Não toque nos outros! Cada relógio aqui marca um compromisso. Menos este, que você acabou de encontrar.'},
        {who:'rafael',text:'Relógio de bolso, parado às 23h47 da noite da festa. Não foi defeito, detetive. Eu verifiquei onze vezes.'},
        {who:'rafael',text:'Relógios param quando o tempo, para alguém, também para. Leve-o. Ele já confessou o que tinha para confessar.'}],
   ()=>addEvidence('relogio'));}
@@ -1626,7 +2069,7 @@ function talkNPC(id){const f=S.flags;const first=!S.talked[id];S.talked[id]=(S.t
  if(id==='iris'){S.flags.potionKnown=true;
   talk([L('iris',first?'Entre, entre! Não toque no frasco verde. Nem no roxo. O azul pode, se você for corajoso e estiver apaixonado.':'Detetive! Veio pelo sono da Helena ou pelo seu próprio?'),
    L('iris','Helena não dorme há semanas. A poção do sono dela está no meu livro de receitas — incompleta, como todas as coisas importantes.'),
-   L('iris','Lavanda da floresta, mel do Bento, valeriana da casa abandonada, pétala de luna do lago. Deixei marcadores no seu mapa, detetive. A ordem e as etapas estão no livro. O caldeirão é seu.'),
+   L('iris','Lavanda no canteiro roxo bem visível a oeste, entre o Arquivo e a minha loja; mel do Bento; valeriana da casa abandonada; pétala de luna do lago. Deixei marcadores no seu mapa, detetive. A ordem e as etapas estão no livro. O caldeirão é seu.'),
    L('detective','E se eu errar a receita?'),
    L('iris','Aí produzimos um perfume, um xarope ou um pequeno desastre perfumado. Tente de novo. Alquimia perdoa. O coração, nem sempre.')]);
   return;}
@@ -1644,7 +2087,7 @@ function talkNPC(id){const f=S.flags;const first=!S.talked[id];S.talked[id]=(S.t
  if(id==='rafael'){
   talk([L('rafael',first?'Pontualidade, detetive! Você chegou exatamente quando eu previ: tarde demais para o crime, cedo demais para a verdade.':'Os relógios continuam confessando, detetive. Um por vez.'),
    L('rafael',hasEvidence('relogio')?'23h47. O minuto em que o tempo parou para alguém. Conecte isso à partitura da Aurora, no seu mural. O tempo e a música sempre se encontram.':
-    'Examine a mesa de relógios. Um deles parou na noite da festa — e não foi defeito.')]);
+    'Não fique só falando comigo, detetive: contorne o balcão por qualquer lado, vá até a mesa de relógios atrás de mim e examine-a com '+(IS_TOUCH?'o botão E':'a tecla E')+'. O relógio de bolso parado às 23h47 está bem no centro dela.')]);
   return;}
  if(id==='cida'){
   talk([L('cida',first?'Então você é o detetive. Senta aqui, meu filho. Vila Serena inteira cabe numa xícara de chá, se a gente souber escutar.':'Voltou para o chá, foi? Todo mundo volta, mais cedo ou mais tarde.'),
@@ -1677,7 +2120,7 @@ function openPanel(name){initAudio();
  const p=$('panel');p.classList.add('open');sfx('page');
  ({inv:renderInventory,diary:renderDiary,mural:renderMural,map:renderMapPanel,hint:renderHint,
    pause:renderPause,settings:()=>renderSettings(false)}[name]||renderPause)();}
-function closePanel(){stopDetectiveAuto();stopPotionAuto();panelOpen=false;currentPanel=null;$('panel').classList.remove('open');updateObjective();}
+function closePanel(){stopDetectiveAuto();stopPotionAuto();panelOpen=false;currentPanel=null;$('panel').classList.remove('open');updateObjective();updateGuide(0,true);}
 $('panel').addEventListener('pointerdown',e=>{if(e.target===$('panel'))closePanel();});
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{initAudio();
  if(mode!=='play')return;
@@ -1743,8 +2186,36 @@ function drawIngredientPin(c,m,num,sx,sy){
  c.strokeText(m.label+(got?' ✓':''),lx,ly);
  c.fillStyle='#fff3d6';c.fillText(m.label+(got?' ✓':''),lx,ly);
  c.restore();}
+function guideMapPoint(dest){if(!dest)return null;
+ if(dest.map==='town')return{x:dest.x,y:dest.y,label:dest.mapLabel};
+ const portal=PORTALS.town.find(p=>p.to===dest.map)||
+  PORTALS.town.find(p=>p.to==='arquivo');
+ return{x:portal.x,y:portal.y,label:dest.mapLabel};}
+function drawGuideMapPin(c,point,sx,sy){
+ const x=point.x*sx,y=point.y*sy;
+ c.save();
+ c.fillStyle='rgba(0,0,0,.42)';c.beginPath();c.ellipse(x,y+3,15,5,0,0,7);c.fill();
+ c.strokeStyle='rgba(255,217,138,.9)';c.lineWidth=2.6;
+ c.beginPath();c.ellipse(x,y+2,17,6.5,0,0,7);c.stroke();
+ c.beginPath();c.ellipse(x,y+2,10,4,0,0,7);c.stroke();
+ c.translate(x,y-24);c.rotate(Math.PI/4);
+ R(c,-13,-13,26,26,'#d9a441');
+ c.strokeStyle='#fff3d6';c.lineWidth=2.6;c.strokeRect(-13,-13,26,26);
+ c.rotate(-Math.PI/4);c.fillStyle='#241a10';
+ c.font='bold 17px Verdana';c.textAlign='center';c.textBaseline='middle';
+ c.fillText('★',0,1);c.restore();
+ c.font='bold 13px Verdana';c.textAlign='center';c.textBaseline='alphabetic';
+ const label='Destino da dica: '+point.label;
+ const tw=c.measureText(label).width+22;
+ const lx=clamp(x,tw/2+8,860-tw/2-8),ly=clamp(y-48,24,536);
+ R(c,lx-tw/2,ly-16,tw,24,'rgba(24,17,34,.94)');
+ c.strokeStyle='#d9a441';c.lineWidth=1.6;c.strokeRect(lx-tw/2,ly-16,tw,24);
+ c.fillStyle='#ffe9bb';c.fillText(label,lx,ly+1);}
 function renderMapPanel(){const sh=$('sheet');
+ updateGuide(0,true);
  const showMarks=potionMarkersVisible();
+ const guideDest=guide.active?guide.dest:null;
+ const guidePoint=guideMapPoint(guideDest);
  const gotCount=INGREDIENT_MARKERS.filter(m=>S.ingredients.includes(m.id)).length;
  let legend='';
  if(showMarks){
@@ -1755,11 +2226,22 @@ function renderMapPanel(){const sh=$('sheet');
      '<div><div class="imn">'+INGREDIENTS[m.id].name+
      '<span class="st '+(got?'got':'miss')+'">'+(got?'coletado':'ainda falta')+'</span></div>'+
      '<div class="imp">'+m.place+'</div></div></div>';}).join('')+'</div>';}
+ if(guideDest){
+  const inside=curMapId===guideDest.map;
+  legend='<div class="guidecard"><div class="garrow" aria-hidden="true">★</div><div>'+
+   '<b>Destino da dica: '+escHtml(guideDest.label)+'</b> <span>— '+escHtml(guideDest.place)+'. '+
+   escHtml(guideDest.action)+' '+
+   (inside?'Você já está no local: feche o mapa e siga as setinhas douradas até o ponto exato.'
+    :curMapId==='town'?'A linha dourada no mapa é o caminho; no cenário, ela vira setinhas brilhando no chão.'
+    :'Feche o mapa e siga as setinhas douradas até a saída; depois, elas continuam até o destino.')+
+   '</span></div></div>'+legend;}
  sh.innerHTML=sheetHead('Mapa de Vila Serena','Você está em: '+MAPS[curMapId].name+
+  (guideDest?' · Destino da dica: '+guideDest.mapLabel:'')+
   (showMarks?' · Ingredientes da Poção do Sono: '+gotCount+'/4 coletados':''))+
  legend+
  '<canvas id="mapcv" width="860" height="560" role="img" aria-label="Mapa de Vila Serena'+
- (showMarks?' com marcadores numerados dos ingredientes da Poção do Sono':'')+
+ (guideDest?' com o destino da dica marcado: '+escHtml(guideDest.mapLabel):'')+
+ (showMarks?' e marcadores numerados dos ingredientes da Poção do Sono':'')+
  '" style="width:100%;height:auto;display:block;border:1px solid #8a6d3b;border-radius:11px;background:#16241c"></canvas>'+
  '<div class="sub" style="margin-top:12px">Arquivo e casa abandonada ao norte · Biblioteca a nordeste · Poções a oeste · Café a leste · Relojoaria e lago a sudeste · Casa da Dona Cida a sudoeste · Seu escritório ao sul.</div>';
  const c=$('mapcv').getContext('2d'),sx=860/78,sy=560/54;
@@ -1773,11 +2255,26 @@ function renderMapPanel(){const sh=$('sheet');
  c.fillText('Fonte',38.5*sx,27.5*sy+26);c.fillText('Lago',70.5*sx,50*sy+4);
  for(let i=0;i<90;i++)circ(c,hash(i,9)*860,hash(9,i)*120,5,'rgba(47,90,62,.8)');
  if(showMarks)INGREDIENT_MARKERS.forEach((m,i)=>drawIngredientPin(c,m,i+1,sx,sy));
+ if(guidePoint){
+  if(curMapId==='town'&&guide.routeMap==='town'&&guide.route.length){
+   const pts=[{x:player.x,y:player.y}].concat(guide.route);
+   c.save();c.lineCap='round';c.lineJoin='round';
+   const traceMap=()=>{c.beginPath();
+    pts.forEach((p,i)=>{const x=p.x/TILE*sx,y=p.y/TILE*sy;
+     if(i)c.lineTo(x,y);else c.moveTo(x,y);});};
+   c.strokeStyle='rgba(36,26,16,.72)';c.lineWidth=8;traceMap();c.stroke();
+   c.strokeStyle='rgba(217,164,65,.42)';c.lineWidth=6;traceMap();c.stroke();
+   c.strokeStyle='#ffd98a';c.lineWidth=3.4;c.setLineDash([1,10]);
+   traceMap();c.stroke();c.setLineDash([]);c.restore();}
+  drawGuideMapPin(c,guidePoint,sx,sy);}
  if(curMapId==='town'){const px=player.x/TILE*sx,py=player.y/TILE*sy;
   circ(c,px,py,9,'rgba(217,164,65,.35)');circ(c,px,py,4.5,'#ffd98a');
   c.fillStyle='#fff3d6';c.font='bold 12px Verdana';c.textAlign='center';
   c.strokeStyle='rgba(10,8,20,.88)';c.lineWidth=4;c.strokeText('VOCÊ',px,py-14);
-  c.fillText('VOCÊ',px,py-14);}}
+  c.fillText('VOCÊ',px,py-14);}
+ /* destino da dica nunca escondido abaixo da legenda: rola até o mapa */
+ if(guideDest)requestAnimationFrame(()=>{const cvEl=$('mapcv');
+  if(cvEl&&currentPanel==='map')cvEl.scrollIntoView({block:'center'});});}
 /* ---- MURAL ----
    Dois jeitos de desvendar: manualmente (ligar duas evidências, com dicas
    progressivas) ou deixando o detetive desvendar — ele liga os pontos
@@ -2389,11 +2886,11 @@ function renderClimax(dt){const c=$('climcv'),g=c.getContext('2d');
 function showEnding(){mode='ending';S.finished=true;autosave(true);
  $('climax').style.display='none';$('ending').style.display='flex';setMusic('ending');}
 /* ---------------- FLUXO PRINCIPAL ---------------- */
-function showTitle(){mode='title';curMapId='town';
+function showTitle(){mode='title';curMapId='town';clearGuide();
  $('title').style.display='flex';$('hud').style.display='none';$('ending').style.display='none';
  const sv=loadSave();$('btnContinue').disabled=!sv;
  $('btnContinue').textContent=sv?'Continuar Investigação ('+sv.evidence.length+'/12 evidências)':'Continuar Investigação';}
-function startGame(save){initAudio();dlgOpen=false;dlgQueue=[];$('dlg').style.display='none';clearInterval(typeTimer);
+function startGame(save){initAudio();clearGuide();dlgOpen=false;dlgQueue=[];$('dlg').style.display='none';clearInterval(typeTimer);
  S=save?(normalizeSave(save)||freshState()):freshState();S.started=true;
  curMapId=MAPS[S.map]?S.map:'town';
  player.x=(S.px||39)*TILE;player.y=(S.py||33)*TILE;player.dir=S.dir||'down';
@@ -2499,17 +2996,18 @@ function loop(now){requestAnimationFrame(loop);
  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;timeNow+=dt;syncUiState();
  if(mode==='climax'){renderClimax(dt);return;}
  if(mode==='ending'){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#07050c';ctx.fillRect(0,0,VW,VH);return;}
- if(panelOpen){if(needsRender)renderWorld(0);return;} /* painel aberto: só repinta após girar/redimensionar */
- updatePlayer(dt);updateNPCs(dt);renderWorld(dt);
+ if(panelOpen){updateGuide(dt);if(needsRender)renderWorld(0);return;} /* painel aberto: só repinta após girar/redimensionar */
+ updatePlayer(dt);updateNPCs(dt);updateGuide(dt);renderWorld(dt);
  if(mode==='play')S.playSeconds+=dt;}
 showTitle();updateObjective();
 if(isPhonePortrait())openGate(); /* celular em pé: recomenda deitar antes de começar */
 window.__game={get state(){return S;},get mode(){return mode;},get gateOpen(){return gateOpen;},
  get muralAuto(){return muralAuto;},get climHeart(){return climHeart;},
+ get guide(){return guide;},get mapId(){return curMapId;},
  IS_TOUCH,startGame,openPanel,closePanel,addEvidence,talkNPC,gotoMap,startClimax,climaxAdvance,
  startDetectiveAuto,autoAdvance,askHint,formDeduction,connectableDeductions,
- openPotion,hintInfo,collides,normalizeSave,advanceDialogue,
- player,objectiveText,DEDUCTIONS,EVIDENCE};
+ openPotion,hintInfo,collides,normalizeSave,advanceDialogue,activateGuide,updateGuide,
+ findGuidePath,MAPS,player,objectiveText,DEDUCTIONS,EVIDENCE};
 requestAnimationFrame(loop);
 </script>
 </body>
