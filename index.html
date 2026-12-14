@@ -19,7 +19,9 @@ button{font-family:inherit;cursor:pointer;min-height:36px;touch-action:manipulat
 canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,3,10,.55) 100%);z-index:3}
 /* ---------- HUD ---------- */
-#hud{position:absolute;inset:0;pointer-events:none;z-index:5;display:none}
+/* HUD acima da zona do joystick (z 6): com joystick invertido para canhoto,
+   a zona ocupa o lado direito e não pode engolir os botões do HUD */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:7;display:none}
 #objective{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;max-width:min(420px,72vw);background:linear-gradient(160deg,rgba(24,18,34,.92),rgba(14,12,26,.92));border:1px solid #8a6d3b;border-radius:10px;padding:9px 13px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 #objective .lab{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#d9a441;font-family:Verdana,sans-serif}
 #objective .txt{font-size:15px;line-height:1.35;margin-top:2px}
@@ -28,6 +30,10 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-r
 .hbtn{background:linear-gradient(160deg,#2b2140,#1a1428);color:#f0e6d2;border:1px solid #8a6d3b;border-radius:9px;padding:8px 12px;font-size:13px;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .12s,background .12s}
 .hbtn:hover{background:linear-gradient(160deg,#3a2c55,#241a38);transform:translateX(-2px)}
 .hbtn b{color:#d9a441;font-family:Verdana,sans-serif;font-size:11px;margin-right:6px}
+#btnHintHud{border-color:#d9a441;background:linear-gradient(160deg,#4a3870,#2e2147);color:#ffe9bb}
+#btnHintHud:hover{background:linear-gradient(160deg,#5a4685,#3a2c55)}
+/* dica disponível também durante diálogos: abre por cima e, ao fechar,
+   a conversa continua exatamente de onde estava */
 #prompt{position:absolute;left:50%;bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);background:rgba(10,8,20,.92);border:1px solid #d9a441;color:#ffe9bb;border-radius:999px;padding:8px 18px;font-size:15px;display:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.6)}
 #prompt b{background:#d9a441;color:#1a1428;border-radius:5px;padding:1px 8px;margin-right:8px;font-family:Verdana,sans-serif;font-size:13px}
 #toast{position:absolute;left:50%;top:16%;transform:translate(-50%,-8px);background:linear-gradient(160deg,#33254d,#1d1530);border:1px solid #d9a441;border-radius:12px;padding:14px 22px;text-align:center;opacity:0;transition:all .35s;pointer-events:none;max-width:88vw;box-shadow:0 12px 40px rgba(0,0,0,.65);z-index:8}
@@ -141,6 +147,40 @@ button.card{font-family:inherit;width:100%;text-align:center}
 .chip.have{border-color:#7fae6d}
 .seqbox{background:rgba(0,0,0,.3);border:1px dashed #8a6d3b;border-radius:10px;padding:12px 16px;min-height:52px;font-size:16px;line-height:1.6}
 .cauldron{text-align:center;font-size:15px;color:#b7a8d9;font-style:italic;margin:8px 0}
+/* poção: prancheta da receita ao lado do caldeirão */
+.potionmodes{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.potionmodes .modebtn{flex:1 1 200px}
+.potionwrap{display:grid;grid-template-columns:248px 1fr;gap:18px;align-items:start}
+.clipboard{position:relative;background:linear-gradient(170deg,#f7ecd2,#e8d5ae);color:#2b2118;border-radius:6px;padding:30px 16px 14px;transform:rotate(-1.1deg);box-shadow:0 10px 26px rgba(0,0,0,.55);font-size:14.5px;line-height:1.45}
+.clipboard::before{content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:74px;height:22px;border-radius:6px;background:linear-gradient(180deg,#9a8a72,#6b5a3e);border:1px solid #4c3e28;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.clipboard::after{content:'';position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:22px;height:10px;border-radius:5px;background:#2b2118}
+.clipboard h3{margin:0 0 2px;font-size:17px;font-weight:normal;text-align:center}
+.clipboard .csub{text-align:center;font-style:italic;color:#6b5a3e;font-size:12.5px;margin-bottom:10px}
+.clipboard h4{margin:12px 0 5px;font-family:Verdana,sans-serif;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8a5a1f}
+.clipboard ol{margin:0;padding:0;list-style:none;counter-reset:clip}
+.clipboard li{counter-increment:clip;padding:5px 8px 5px 30px;position:relative;border-radius:7px;margin-bottom:2px}
+.clipboard li::before{content:counter(clip);position:absolute;left:5px;top:5px;width:18px;height:18px;border-radius:50%;border:1.5px solid #8a6d3b;color:#6b5226;font-family:Verdana,sans-serif;font-size:11px;display:flex;align-items:center;justify-content:center}
+.clipboard li.done{color:#5a6b4a}
+.clipboard li.done::before{content:'✓';background:#7fae6d;border-color:#5a7a4a;color:#fff;font-size:12px}
+.clipboard li.done .ct{text-decoration:line-through;text-decoration-color:rgba(90,107,74,.6)}
+.clipboard li.next{background:rgba(217,164,65,.32);box-shadow:inset 0 0 0 1.5px #c9973f}
+.clipboard li small{display:block;color:#6b5a3e;font-style:italic;font-size:12px}
+.clipboard .cnote{margin-top:12px;font-style:italic;color:#6b5a3e;font-size:12.5px;border-top:1px dashed #b89a68;padding-top:8px}
+.potionmain{min-width:0}
+.potionmain .sl:first-child{margin-top:2px}
+.chip:disabled{opacity:.4;cursor:default}
+.chip.missing{border-style:dashed;color:#b7a8d9}
+.potionrow{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}
+.potionrow .bigbtn{width:auto;flex:1 1 160px;margin:0}
+#btnUndoPotion,#btnClearPotion{flex:1 1 130px}
+/* painel de dica (ajuda em qualquer parte do jogo) */
+.hintcard{display:flex;gap:16px;align-items:flex-start;background:rgba(0,0,0,.28);border:1px solid #8a6d3b;border-radius:13px;padding:16px 18px;margin-bottom:14px}
+.hintcard canvas{width:72px;height:72px;flex:0 0 72px;border:2px solid #8a6d3b;border-radius:10px;background:#241a38;image-rendering:pixelated}
+.hintcard .hwho{font-family:Verdana,sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#d9a441}
+.hintcard .htitle{font-size:20px;color:#ffe9bb;margin:3px 0 6px;line-height:1.3}
+.hintcard p{margin:0 0 7px;line-height:1.6;font-size:15.5px}
+.hintcard .hwhere{display:inline-block;background:#241a38;border:1px solid #d9a441;color:#ffe9bb;border-radius:999px;padding:6px 14px;font-size:14px;margin:2px 0 8px}
+.hintcard .hextra{color:#b7a8d9;font-style:italic;font-size:14px}
 input[type=text],textarea{background:#120d20;border:1px solid #8a6d3b;color:#ffe9bb;border-radius:9px;padding:12px 15px;font-size:17px;font-family:inherit;width:100%}
 textarea{font-size:12px;min-height:74px;font-family:monospace}
 label.sl{display:block;margin:14px 0 5px;font-size:15px;color:#cfc3e8}
@@ -186,8 +226,17 @@ body.swap-sides #btnE{right:auto;left:calc(22px + env(safe-area-inset-left,0px))
 #btnE small{font-size:min(9.5px,calc(var(--e-size)*.12));letter-spacing:.08em;text-transform:uppercase;color:#d9c9a8;font-family:Verdana,sans-serif;margin-top:3px}
 #btnE:active{transform:scale(.94)}
 #btnE.ready{animation:epulse 1.15s ease-in-out infinite;border-color:#ffe9bb}
+/* botão de correr (toque): liga/desliga; empurrar o joystick até a borda também corre */
+#btnRun{position:absolute;right:calc(30px + env(safe-area-inset-right,0px));bottom:calc(var(--e-size) + 56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:calc(var(--e-size)*.72);height:calc(var(--e-size)*.72);border-radius:50%;background:radial-gradient(circle at 50% 38%,rgba(64,50,96,.9),rgba(34,25,54,.9) 75%);border:2px solid rgba(217,164,65,.65);color:#e8dcc0;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.5);transition:opacity .2s,transform .12s,background .15s}
+body.swap-sides #btnRun{right:auto;left:calc(30px + env(safe-area-inset-left,0px))}
+#btnRun span{font-size:calc(var(--e-size)*.3)}
+#btnRun small{font-size:min(9px,calc(var(--e-size)*.11));letter-spacing:.08em;text-transform:uppercase;color:#d9c9a8;font-family:Verdana,sans-serif;margin-top:2px}
+#btnRun:active{transform:scale(.94)}
+#btnRun.on{background:radial-gradient(circle at 50% 38%,#d9a441,#8a6d3b 78%);border-color:#ffe9bb;color:#241a10}
+#btnRun.on small{color:#4c3a14}
+#joy.running{border-color:#ffd98a;box-shadow:0 0 0 4px rgba(217,164,65,.35)}
 @keyframes epulse{0%,100%{box-shadow:0 0 0 0 rgba(217,164,65,.55),0 6px 20px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 13px rgba(217,164,65,0),0 6px 20px rgba(0,0,0,.55)}}
-body.dlg-open #joy,body.dlg-open #btnE,body.panel-open #joy,body.panel-open #btnE{opacity:0;pointer-events:none}
+body.dlg-open #joy,body.dlg-open #btnE,body.dlg-open #btnRun,body.panel-open #joy,body.panel-open #btnE,body.panel-open #btnRun{opacity:0;pointer-events:none}
 body.dlg-open #joyZone,body.panel-open #joyZone{pointer-events:none}
 /* botão de tela cheia (some quando já está em tela cheia) */
 #btnFullscreen{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:7;width:46px;height:46px;border-radius:50%;background:rgba(24,17,38,.82);border:1px solid #8a6d3b;color:#ffe9bb;font-size:19px;display:none;align-items:center;justify-content:center;touch-action:none}
@@ -239,6 +288,11 @@ body.touch-device .controls .only-keys{display:none}
  #autotext{font-size:15.5px;min-height:46px}
  #locname{display:none}
  #prompt{bottom:calc(var(--joy-size) + 62px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px;max-width:92vw;white-space:normal;text-align:center}
+ .potionwrap{grid-template-columns:1fr;gap:14px}
+ .clipboard{transform:rotate(-.6deg)}
+ .hintcard{gap:12px;padding:13px 14px}
+ .hintcard canvas{width:54px;height:54px;flex-basis:54px}
+ .hintcard .htitle{font-size:17.5px}
 }
 /* celular deitado: altura curta, largura de sobra.
    HUD vira uma fileira no topo, diálogo e painéis encolhem. */
@@ -283,6 +337,13 @@ body.touch-device .controls .only-keys{display:none}
  #ending .sign{margin-top:16px}
  #ending .menu{margin-top:18px;display:flex;gap:10px;width:min(520px,90vw)}
  #ending .menu .bigbtn{margin:0}
+ .potionwrap{grid-template-columns:212px 1fr;gap:14px}
+ .clipboard{font-size:13px;padding:26px 12px 10px}
+ .clipboard h3{font-size:15px}
+ .clipboard li{padding:3px 6px 3px 27px}
+ .clipboard li::before{width:16px;height:16px;top:3px}
+ .hintcard{padding:11px 14px}
+ .hintcard canvas{width:48px;height:48px;flex-basis:48px}
  .gatecard{padding:18px 22px 14px}
  .gatephone{width:76px;height:76px;margin:8px auto 4px}
  .gatecard h2{font-size:23px}
@@ -306,6 +367,7 @@ body.touch-device .controls .only-keys{display:none}
   <div id="objective"><div class="lab">Objetivo</div><div class="txt" id="objtxt">—</div></div>
   <div id="locname">Vila Serena</div>
   <div id="hudbtns">
+    <button class="hbtn" id="btnHintHud" data-open="hint" aria-label="Pedir uma dica do que fazer agora"><b aria-hidden="true">H</b>? Dica</button>
     <button class="hbtn" data-open="mural"><b aria-hidden="true">M</b>Mural</button>
     <button class="hbtn" data-open="inv"><b aria-hidden="true">I</b>Evidências</button>
     <button class="hbtn" data-open="diary"><b aria-hidden="true">J</b>Diário</button>
@@ -316,7 +378,7 @@ body.touch-device .controls .only-keys{display:none}
   <div id="toast"><div class="t1" id="toast1"></div><div class="t2" id="toast2"></div><div class="t3" id="toast3"></div></div>
 </div>
 
-<div id="touch"><div id="joyZone"></div><div id="joy"><div id="joystick"></div></div><button id="btnE" aria-label="Interagir"><span>E</span><small>interagir</small></button></div>
+<div id="touch"><div id="joyZone"></div><div id="joy"><div id="joystick"></div></div><button id="btnRun" aria-label="Correr (liga e desliga)" aria-pressed="false"><span aria-hidden="true">»</span><small>correr</small></button><button id="btnE" aria-label="Interagir"><span>E</span><small>interagir</small></button></div>
 <button id="btnFullscreen" aria-label="Entrar em tela cheia" title="Tela cheia">⛶</button>
 <div id="rotateHint">↻ Deitado você vê mais da cidade — e a barra do navegador some.</div>
 
@@ -337,7 +399,7 @@ body.touch-device .controls .only-keys{display:none}
     <button class="bigbtn" id="btnContinue">Continuar Investigação</button>
     <button class="bigbtn" id="btnSettings">Configurações</button>
   </div>
-  <div class="controls"><span class="only-keys"><b>W A S D</b> mover &nbsp; <b>E</b> interagir &nbsp; <b>M</b> mural &nbsp; <b>I</b> evidências &nbsp; <b>J</b> diário &nbsp; <b>Esc</b> menu</span><span class="only-touch">Joystick onde seu polegar pousar, botão <b>E</b> para interagir.<br>Deitado e em tela cheia, Vila Serena cabe inteira no olhar.</span></div>
+  <div class="controls"><span class="only-keys"><b>W A S D</b> mover &nbsp; <b>Shift</b> correr &nbsp; <b>E</b> interagir &nbsp; <b>H</b> dica &nbsp; <b>M</b> mural &nbsp; <b>I</b> evidências &nbsp; <b>J</b> diário &nbsp; <b>Esc</b> menu</span><span class="only-touch">Joystick onde seu polegar pousar, botão <b>E</b> para interagir, <b>»</b> para correr.<br> Travou? O botão <b>? Dica</b> mostra o caminho. Deitado e em tela cheia, Vila Serena cabe inteira no olhar.</span></div>
 </div>
 
 <div id="climax"><canvas id="climcv"></canvas><div id="climtext"></div><div id="climhint">clique / E para continuar</div></div>
@@ -367,7 +429,7 @@ body.touch-device .controls .only-keys{display:none}
 
 <div id="ending">
   <h1>FIM.</h1>
-  <div class="msg">Alguns crimes não precisam ser solucionados.<br>Alguns só precisam ser confessados.</div>
+  <div class="msg">Alguns crimes não precisam ser solucionados.<br>Alguns só precisam ser confessados.<br><br>E alguns corações só precisam ser entregues<br>a quem merece ficar com eles. ♥</div>
   <div class="sign">Desenvolvido com carinho, especialmente para Eduardo.</div>
   <div class="menu"><button class="bigbtn gold" id="btnAgain">Jogar de Novo</button>
   <button class="bigbtn" id="btnMenu">Voltar ao Menu</button></div>
@@ -492,8 +554,7 @@ const INGREDIENTS={
  mel:{name:'Mel Dourado',desc:'Do café do Bento. Adoça e conserva.'},
  valeriana:{name:'Raiz de Valeriana',desc:'Raiz amarga do quintal da casa abandonada. Induz sono profundo.'},
  petala:{name:'Pétala de Luna',desc:'Flor que só abre perto do lago, à noite. Guia sonhos.'},
- sal:{name:'Sal de Rio',desc:'Cristais da margem do lago. Purifica — ou estraga tudo.'},
- gengibre:{name:'Gengibre Bravo',desc:'Esquenta o sangue. Nada a ver com sono.'}
+ sal:{name:'Sal de Rio',desc:'Cristais da margem do lago. Purifica — ou estraga tudo.'}
 };
 /* Marcadores da Poção do Sono no mapa da cidade. x/y são coordenadas da
    cidade (tiles): para ingredientes dentro de prédios, o pino fica na porta.
@@ -538,7 +599,15 @@ function normalizeSave(d){if(!validSave(d))return null;const s=Object.assign(fre
  s.items=Array.isArray(s.items)?s.items.filter(x=>typeof x==='string'):[];
  s.lanternSeq=Array.isArray(s.lanternSeq)?s.lanternSeq.filter(x=>typeof x==='string'):[];
  s.reconStep=isFinite(s.reconStep)?s.reconStep:0;s.playSeconds=isFinite(s.playSeconds)?s.playSeconds:0;
- s.started=!!s.started;s.finished=!!s.finished;return s;}
+ s.started=!!s.started;s.finished=!!s.finished;
+ /* recuperação idempotente: se a sequência das lanternas foi resolvida mas o
+    jogo fechou durante o diálogo, a Fita Vermelha entra no inventário ao
+    carregar — nunca fica um save impossível de continuar. */
+ if(s.flags.sequenceDone&&!s.evidence.includes('fita')){
+  s.evidence.push('fita');
+  const note='Evidência encontrada: Fita Vermelha (Fonte da praça / floresta).';
+  if(!s.diary.includes(note))s.diary.push(note);}
+ return s;}
 function loadSave(){try{return normalizeSave(JSON.parse(localStorage.getItem(SAVE_KEY)));}catch(e){return null;}}
 function autosave(silent){if(!S.started)return;S.px=player.x/TILE;S.py=player.y/TILE;S.map=curMapId;S.dir=player.dir;
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}
@@ -582,12 +651,13 @@ function sfx(name){if(!AC)return;switch(name){
  case 'bell':tone(1318,1.1,'sine',.12);tone(1975,.7,'sine',.05,.01);break;
  case 'unlock':tone(392,.2,'square',.05);tone(587,.35,'square',.05,.12);noiseBurst(.1,.06,2000);break;
  case 'deduce':[392,523,659,784].forEach((f,i)=>tone(f,.7,'triangle',.1,i*.13));break;
- case 'shot':noiseBurst(.5,.5,3500);tone(70,.6,'sine',.4,0,40);break;
+ case 'heart':[523,659,784,1046,1318].forEach((f,i)=>tone(f,1.1,'sine',.09,i*.16));tone(262,1.6,'triangle',.07,.1);break;
  case 'page':noiseBurst(.14,.06,2400);break;
 }}
 const CHORDS={town:[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,261.6]],
  mystery:[[146.8,220,261.6],[138.6,207.7,246.9],[130.8,196,261.6],[123.5,185,233.1]],
- climax:[[220,329.6],[174.6,261.6],[196,293.7],[164.8,246.9]]};
+ climax:[[220,329.6],[174.6,261.6],[196,293.7],[164.8,246.9]],
+ ending:[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]]};
 function startMusic(){if(musicTimer)clearInterval(musicTimer);
  const play=()=>{if(!AC||settings.muted)return;const chords=CHORDS[musicMode]||CHORDS.town;
   const ch=chords[chordStep%chords.length];chordStep++;
@@ -624,6 +694,9 @@ function buildTown(){const m=newMap('town','Vila Serena',78,54,'town');
  building(m,24,4,11,8,'Casa Abandonada','#3a3a3a','#8a8078','abandonada',13,14.6,{ruined:true});
  /* cerca da casa abandonada, portão em x=29.5 */
  fenceRun(m,21.5,13,7,.4);fenceRun(m,30.5,13,7,.4);fenceRun(m,21.5,3.6,.4,9.4);fenceRun(m,37.1,3.6,.4,9.4);fenceRun(m,21.5,3.6,16,.4);
+ /* vão do portão (x 28.5–30.5): a colisão é dinâmica em collides() — fechado
+    até Silas abrir (flags.abandonedOpen), para ninguém entrar antes da hora */
+ decor(m,'gate',28.5,12.8,2,.7);
  interact(m,'gate',29.5,13.6,'Portão da casa abandonada',()=>talkSilasGate());
  /* fonte */
  solid(m,36.6,25.6,3.8,3.8,'fountain');decor(m,'fountain',36.6,25.6,3.8,3.8);
@@ -785,7 +858,9 @@ if(window.visualViewport){visualViewport.addEventListener('resize',queueResize);
 document.addEventListener('fullscreenchange',queueResize);
 resize();
 let curMapId='town',mode='title'; /* title | play | climax | ending */
-const player={x:39*TILE,y:33*TILE,dir:'down',phase:0,moving:false,speed:185};
+const player={x:39*TILE,y:33*TILE,dir:'down',phase:0,moving:false,running:false,speed:185};
+let runToggle=false; /* botão » no celular: correr ligado/desligado */
+const dust=[]; /* poeira dos passos ao correr */
 const cam={x:player.x,y:player.y,shake:0};
 let timeNow=0,warpCooldown=0,stepTimer=0;
 let _fogSprite=null;
@@ -984,6 +1059,15 @@ function drawDecor(d,ox,oy){const x=d.x*TILE-ox,y=d.y*TILE-oy,w=(d.w||1)*TILE,h=
    for(let i=0;i<w;i+=17)R(ctx,x+i,y,7,24,'#4c3a28');}
   else{R(ctx,x+3,y,4,h,'#5c4632');R(ctx,x+11,y,4,h,'#5c4632');
    for(let i=0;i<h;i+=17)R(ctx,x,y+i,18,7,'#4c3a28');}}
+ else if(t==='gate'){/* portão da casa abandonada: trancado até o Silas abrir */
+  R(ctx,x-3,y-6,7,34,'#3c2a1a');R(ctx,x+w-4,y-6,7,34,'#3c2a1a');
+  if(S.flags.abandonedOpen){/* folhas abertas, encostadas na cerca */
+   ctx.strokeStyle='#5c4632';ctx.lineWidth=4;ctx.beginPath();
+   ctx.moveTo(x+2,y+2);ctx.lineTo(x-16,y+22);ctx.moveTo(x+w-2,y+2);ctx.lineTo(x+w+16,y+22);ctx.stroke();}
+  else{ctx.strokeStyle='#2c2c38';ctx.lineWidth=4;
+   for(let i=0;i<5;i++){const gx=x+8+i*(w-16)/4;ctx.beginPath();ctx.moveTo(gx,y-4);ctx.lineTo(gx,y+26);ctx.stroke();}
+   R(ctx,x+2,y+4,w-4,4,'#2c2c38');R(ctx,x+2,y+18,w-4,4,'#2c2c38');
+   R(ctx,x+w/2-7,y+9,14,13,'#8a6d3b');circ(ctx,x+w/2,y+15,3.2,'#241a10');}}
  else if(t==='crate'){R(ctx,x,y,w,h,'#7a5a38');ctx.strokeStyle='#4c3420';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,w-4,h-4);
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+h);ctx.moveTo(x+w,y);ctx.lineTo(x,y+h);ctx.stroke();}
  else if(t==='boat'){ctx.fillStyle='#5c3e26';ctx.beginPath();ctx.moveTo(x,y+8);ctx.lineTo(x+w,y+8);ctx.lineTo(x+w-18,y+h);ctx.lineTo(x+18,y+h);ctx.closePath();ctx.fill();
@@ -1082,7 +1166,7 @@ function renderWorld(dt){const m=MAPS[curMapId];
   for(let i=0;i<m.w;i++)R(ctx,i*TILE-ox,-oy,TILE,4,'rgba(255,255,255,.06)');
   R(ctx,-ox,2.2*TILE-oy-7,mw,7,'rgba(0,0,0,.4)');
   R(ctx,-ox,16.4*TILE-oy,mw,.6*TILE,'rgba(0,0,0,.45)');}
- const flat=['rug','flowers','lake','lavanda','valeriana','lunaflower','salt','fence','sign'];
+ const flat=['rug','flowers','lake','lavanda','valeriana','lunaflower','salt','fence','sign','gate'];
  m.decors.filter(d=>flat.includes(d.type)).forEach(d=>drawDecor(d,ox,oy));
  m.buildings.forEach(b=>drawBuilding(b,ox,oy));
  /* entidades ordenadas por Y */
@@ -1098,6 +1182,10 @@ function renderWorld(dt){const m=MAPS[curMapId];
     ctx.fillStyle='#ffe9bb';ctx.fillText(NPCS[n.id].name,n.x-ox,n.y-oy-53);}}}));
  if(mode!=='title')ents.push({y:player.y+16,f:()=>drawChar(ctx,player.x-ox,player.y-oy,1.12,NPCS.detective,player.dir,player.phase,player.moving)});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+ /* poeira levantada ao correr */
+ for(let i=dust.length-1;i>=0;i--){const p=dust[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+  if(p.t>.55){dust.splice(i,1);continue;}
+  circ(ctx,p.x-ox,p.y-oy,2.5+p.t*7,'rgba(216,200,170,'+(.32*(1-p.t/.55))+')');}
  /* indicador de interação */
  if(mode==='play'&&currentInteract&&!dlgOpen&&!panelOpen){const it=currentInteract;
   const ix=it.x*TILE-ox,iy=it.y*TILE-oy-46+Math.sin(timeNow*4)*4;
@@ -1129,10 +1217,16 @@ window.addEventListener('keydown',e=>{
  initAudio();
  if(mode==='climax'){if(k==='e'||k===' '||k==='enter')climaxAdvance();return;}
  if(mode!=='play')return;
- if(dlgOpen){if(k==='e'||k===' '||k==='enter')advanceDialogue();return;}
  if(panelOpen){if(k==='escape')closePanel();
-  if(k==='m')openPanel('mural');if(k==='i')openPanel('inv');if(k==='j')openPanel('diary');return;}
+  /* narração do detetive no mural: só avança apertando (E/espaço/Enter/clique) */
+  else if(muralAuto&&(k==='e'||k===' '||k==='enter')&&!(e.target&&e.target.closest&&e.target.closest('button')))autoAdvance();
+  else if(dlgOpen){/* dica aberta sobre um diálogo: só fechar, a conversa espera */}
+  else if(k==='h')openPanel('hint');
+  else if(k==='m')openPanel('mural');else if(k==='i')openPanel('inv');else if(k==='j')openPanel('diary');return;}
+ if(dlgOpen){if(k==='h')openPanel('hint');
+  else if(k==='e'||k===' '||k==='enter')advanceDialogue();return;}
  if(k==='e'||k===' ')tryInteract();
+ else if(k==='h')openPanel('hint');
  else if(k==='m')openPanel('mural');
  else if(k==='i')openPanel('inv');
  else if(k==='j')openPanel('diary');
@@ -1140,32 +1234,41 @@ window.addEventListener('keydown',e=>{
  else if(k==='escape')openPanel('pause');
 });
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+/* portão da casa abandonada fechado até Silas abrir: bloqueia o vão da cerca */
+function gateLocked(){return curMapId==='town'&&!S.flags.abandonedOpen;}
+function gateBlocks(x,y,r){return gateLocked()&&
+ x+r>28.45*TILE&&x-r<30.55*TILE&&y+r>12.55*TILE&&y-r<13.45*TILE;}
 function collides(x,y){const m=MAPS[curMapId],r=12;
+ if(gateBlocks(x,y,r))return true;
  for(const s of m.solids){const sx=s.x*TILE,sy=s.y*TILE,sw=s.w*TILE,sh=s.h*TILE;
   if(x+r>sx&&x-r<sx+sw&&y+r>sy&&y-r<sy+sh)return true;}
  for(const n of m.npcs){if(dist(x,y,n.x,n.y)<24)return true;}
  return false;}
-function updatePlayer(dt){if(mode!=='play'||dlgOpen||panelOpen){player.moving=false;return;}
+function updatePlayer(dt){if(mode!=='play'||dlgOpen||panelOpen){player.moving=false;player.running=false;return;}
  let dx=0,dy=0;
  if(keys['a']||keys['arrowleft'])dx-=1;if(keys['d']||keys['arrowright'])dx+=1;
  if(keys['w']||keys['arrowup'])dy-=1;if(keys['s']||keys['arrowdown'])dy+=1;
  dx+=joyVec.x;dy+=joyVec.y;
  const len=Math.hypot(dx,dy);
  player.moving=len>.12;
+ /* correr: Shift no teclado, botão » no celular, ou joystick empurrado até a borda */
+ const joyMag=Math.hypot(joyVec.x,joyVec.y);
+ player.running=player.moving&&(keys['shift']||runToggle||joyMag>.93);
  if(player.moving){dx/=Math.max(1,len);dy/=Math.max(1,len);
   player.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
-  /* joystick analógico: empurrar até a borda faz o detetive apertar o passo */
-  const joyMag=Math.hypot(joyVec.x,joyVec.y);
-  const sp=player.speed*(joyMag>.93?1.22:1)*dt;
+  const sp=player.speed*(player.running?1.68:1)*dt;
   if(!collides(player.x+dx*sp,player.y))player.x+=dx*sp;
   if(!collides(player.x,player.y+dy*sp))player.y+=dy*sp;
-  player.phase+=dt*11;stepTimer-=dt;
-  if(stepTimer<=0){stepTimer=.34;sfx('step');}}
+  player.phase+=dt*(player.running?16.5:11);stepTimer-=dt;
+  if(stepTimer<=0){stepTimer=player.running?.21:.34;sfx('step');
+   if(player.running&&dust.length<40)dust.push({x:player.x-dx*10+(Math.random()-.5)*10,
+    y:player.y+12+(Math.random()-.5)*6,vx:-dx*26+(Math.random()-.5)*16,vy:-8-Math.random()*10,t:0});}}
  /* warps */
  warpCooldown-=dt;
  if(warpCooldown<=0){const m=MAPS[curMapId];
   for(const w of m.warps){if(player.x>w.x*TILE&&player.x<(w.x+w.w)*TILE&&player.y>w.y*TILE&&player.y<(w.y+w.h)*TILE){
-   /* portão da casa abandonada é interação, não warp; warps de prédio exigem estar na porta */
+   /* casa abandonada só depois que Silas abre o portão */
+   if(w.to==='abandonada'&&!S.flags.abandonedOpen)continue;
    gotoMap(w.to,w.tx,w.ty);break;}}}
  /* interação mais próxima */
  currentInteract=null;let best=2.05*TILE;
@@ -1189,8 +1292,8 @@ function updateNPCs(dt){const m=MAPS[curMapId];
    n.tx=n.homeX+(Math.random()*2-1)*n.wander*TILE;n.ty=n.homeY+(Math.random()*2-1)*n.wander*TILE;}
   const d=dist(n.x,n.y,n.tx,n.ty);
   if(d>6){const vx=(n.tx-n.x)/d*46*dt,vy=(n.ty-n.y)/d*46*dt;
-   let blocked=false;const mm=MAPS[curMapId];
-   for(const s of mm.solids){if(n.x+vx+11>s.x*TILE&&n.x+vx-11<(s.x+s.w)*TILE&&n.y+vy+11>s.y*TILE&&n.y+vy-11<(s.y+s.h)*TILE){blocked=true;break;}}
+   let blocked=gateBlocks(n.x+vx,n.y+vy,11);const mm=MAPS[curMapId];
+   if(!blocked)for(const s of mm.solids){if(n.x+vx+11>s.x*TILE&&n.x+vx-11<(s.x+s.w)*TILE&&n.y+vy+11>s.y*TILE&&n.y+vy-11<(s.y+s.h)*TILE){blocked=true;break;}}
    if(!blocked){n.x+=vx;n.y+=vy;n.moving=true;n.phase+=dt*8;
     n.dir=Math.abs(vx)>Math.abs(vy)?(vx<0?'left':'right'):(vy<0?'up':'down');}
    else{n.moving=false;n.wait=.4;}}
@@ -1231,6 +1334,12 @@ function tryInteract(){if(currentInteract&&currentInteract.fn){initAudio();curre
   if(mode==='climax')climaxAdvance();
   else if(dlgOpen)advanceDialogue();
   else{if(currentInteract&&navigator.vibrate)navigator.vibrate(12);tryInteract();}});
+ $('btnRun').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();
+  if(mode!=='play'||dlgOpen||panelOpen)return;
+  runToggle=!runToggle;sfx('talk');
+  $('btnRun').classList.toggle('on',runToggle);
+  $('btnRun').setAttribute('aria-pressed',String(runToggle));
+  if(navigator.vibrate)navigator.vibrate(10);});
 })();
 /* ---------------- DIÁLOGO ---------------- */
 let dlgQueue=[],dlgIdx=0,dlgCallback=null,typeTimer=null,dlgFull='',dlgShown=0,dlgChoosing=false;
@@ -1282,13 +1391,89 @@ function objectiveText(){const f=S.flags;
  if(!hasEvidence('frasco'))return 'Examine a prateleira de frascos na loja da Íris (oeste).';
  const need=['lavanda','mel','valeriana','petala'].filter(i=>!S.ingredients.includes(i));
  if(need.length)return 'Colete os ingredientes da poção do sono: '+need.map(i=>INGREDIENTS[i].name).join(', ')+'. (Marcadores no Mapa'+(IS_TOUCH?'':' — Tab')+'; receita no livro da Íris.)';
- if(!f.potionMade)return 'Prepare a poção do sono no caldeirão da Íris, seguindo o livro de receitas.';
+ if(!f.potionMade)return 'Prepare a poção do sono no caldeirão da Íris: manualmente, com a prancheta da receita ao lado, ou deixe o detetive fazer.';
  if(!hasEvidence('chave'))return 'Leve a poção do sono para Helena, no Arquivo.';
  if(!hasDeduction(4))return 'Abra o Mural'+(IS_TOUCH?'':' (M)')+' e conecte a Fita Vermelha à Chave de Latão — com dicas, ou deixe o detetive desvendar.';
  if(!hasEvidence('carta'))return 'Desça ao porão do Arquivo pelo alçapão e abra a caixa de madeira.';
  if(coreDeductions()<5)return 'No Mural'+(IS_TOUCH?'':' (M)')+', forme as 5 deduções centrais ('+coreDeductions()+'/5): desvende manualmente, com dicas, ou deixe o detetive desvendar.';
  return 'O mural está completo. Abra-o'+(IS_TOUCH?'':' (M)')+' e revele o culpado.';}
 function updateObjective(){$('objtxt').textContent=objectiveText();}
+/* ---------------- DICA: ajuda em qualquer parte do jogo ----------------
+   Espelha a progressão do objetivo, mas diz onde ir, com quem falar ou o
+   que examinar, e qual é a próxima ação concreta. x/y = destino na cidade
+   (para a seta de direção); panel = atalho útil (mapa/mural). */
+function hintInfo(){const f=S.flags;
+ const need=['lavanda','mel','valeriana','petala'].filter(i=>!S.ingredients.includes(i));
+ if(S.finished)return{title:'Caso encerrado',body:'O mural guarda a história inteira, fio a fio. O coração já está com quem merece ficar com ele.',extra:'Você pode rever evidências e deduções no mural quando quiser.'};
+ if(!f.helenaMet)return{title:'Comece pelo Arquivo Municipal',x:13.5,y:15,
+  body:'Entre no Arquivo Municipal, o prédio a noroeste da praça, e converse com Helena, a arquivista. Ela apresenta o caso e libera a investigação.',extra:runHintExtra()};
+ if(!hasEvidence('pagina'))return{title:'Examine o Arquivo por dentro',x:13.5,y:15,
+  body:'Dentro do Arquivo, examine a estante de registros antigos (à esquerda, no fundo) e a vitrine do Coração de Vidro. A página arrancada está escondida atrás dos registros.',extra:'Aproxime-se do móvel e aperte '+(IS_TOUCH?'o botão E':'E')+' quando o marcador aparecer.'};
+ if(!f.veraMet)return{title:'Ouça a cidade na praça',x:42.5,y:23.5,
+  body:'Converse com Vera, a prefeita, junto à fonte da praça. No caminho, vale ouvir Noa (a criança que desenha) e Aurora (a musicista): cada uma guarda uma peça.',extra:runHintExtra()};
+ if(!f.reconDone)return{title:'Reconstrua a noite no escritório',x:26,y:51,
+  body:'Vá ao Escritório do Detetive, ao sul, e use a mesa de investigação. Clique nos acontecimentos na ordem dos horários: 19h00, 21h15, 23h47, 23h52 e 00h40.',extra:'Os horários estão escritos em cada cartão — é só seguir o relógio.'};
+ if(!f.abandonedOpen)return{title:'Fale com Silas no portão',x:29.5,y:14.5,
+  body:'Silas espera junto ao portão trancado da casa abandonada, ao norte. Com a noite reconstruída, ele prova o álibi e abre o portão para você.',extra:'O portão só abre depois dessa conversa — não adianta forçar a cerca.'};
+ if(!hasEvidence('foto')||!S.ingredients.includes('valeriana'))return{title:'Investigue a casa abandonada',x:29.5,y:13,
+  body:'Entre na casa abandonada pelo portão aberto. Lá dentro: examine a caixa de fotografias sobre a mesa e colha a raiz de valeriana no quintal interno, no canto inferior esquerdo.',extra:'A valeriana é um dos 4 ingredientes da poção do sono.'};
+ if(!hasEvidence('desenho'))return{title:'Fale com Noa na praça',x:34,y:30.5,
+  body:'Noa, a artista mirim, fica perto dos bancos da fonte, no lado oeste da praça. Converse com ela: o desenho dela é uma evidência.',extra:runHintExtra()};
+ if(!hasEvidence('partitura'))return{title:'Fale com Aurora, a musicista',x:43.6,y:31,
+  body:'Aurora toca violino no lado leste da fonte. Ela entrega a partitura marcada — e a ordem das lanternas: Sol, Lua, Rio, Vento.',extra:'Guarde essa ordem: você vai usá-la nas lanternas da fonte.'};
+ if(!hasEvidence('bilhete'))return{title:'Procure Léo, o mensageiro',x:55.5,y:29,
+  body:'Léo anda pela rua a leste da praça, perto das barracas. Ele guarda cópia do bilhete sem assinatura: “fica mais um pouco”.',extra:runHintExtra()};
+ if(!hasEvidence('registro'))return{title:'Decifre o documento na biblioteca',x:63.5,y:15,
+  body:'Na Biblioteca, a nordeste, examine o documento cifrado sobre a mesa de leitura. Tomás dá a chave: desloque cada letra 3 casas para trás (use o controle deslizante até o texto fazer sentido) e digite a primeira palavra decifrada.',extra:'A palavra é o assunto do documento: horários de conversa.'};
+ if(!hasEvidence('lanterna'))return{title:'Examine o banco da fonte',x:34,y:32.8,
+  body:'No banco a sudoeste da fonte há uma lanterna apagada — mas ainda morna. Examine-a para coletar a evidência.',extra:'Alguém ficou na praça muito depois de a festa acabar.'};
+ if(!hasEvidence('fita'))return{title:'Acenda as lanternas da fonte na ordem',x:38.5,y:27.5,
+  body:'Quatro lanternas cercam a fonte. Acenda-as na ordem da partitura de Aurora: Sol (norte), Lua (leste), Rio (sul) e Vento (oeste). Errar apaga tudo — é só recomeçar.',extra:'Na ordem certa, um compartimento secreto se abre na base da fonte.'};
+ if(!hasEvidence('relogio'))return{title:'Visite Rafael na relojoaria',x:64.5,y:46,
+  body:'A Relojoaria fica a sudeste, com a porta livre em frente ao lago. Dentro, examine a mesa de relógios: um relógio de bolso parou às 23h47.',extra:runHintExtra()};
+ if(!hasEvidence('frasco'))return{title:'Examine os frascos da Íris',x:12.5,y:31,
+  body:'Na Loja de Poções da Íris, a oeste, examine a prateleira de frascos à direita. Um frasco vazio cheira a lavanda e mel — e não foi vendido ali.',extra:'Aproveite e fale com a Íris sobre a poção do sono da Helena.'};
+ if(need.length){const first=INGREDIENT_MARKERS.find(m=>need.includes(m.id));
+  return{title:'Colete os ingredientes da poção',x:first?first.x:undefined,y:first?first.y:undefined,panel:'map',
+   body:'Faltam: '+need.map(i=>INGREDIENTS[i].name).join(', ')+'. '+(first?'O próximo marcador aponta para '+first.label+': '+first.place.toLowerCase()+'.':'')+' Os 4 lugares estão marcados com pinos numerados no mapa da cidade.',
+   extra:'Lavanda a oeste, valeriana na casa abandonada, mel no Café Aurora e pétala de luna na margem do lago.'};}
+ if(!f.potionMade)return{title:'Prepare a poção no caldeirão',x:12.5,y:31,
+  body:'Você tem os 4 ingredientes. No caldeirão da Íris, escolha: fazer manualmente, com a prancheta da receita ao lado marcando cada passo, ou deixar o detetive preparar. Não precisa memorizar nada.',
+  extra:'Ordem da prancheta: valeriana, lavanda, mel e pétala inteira. Etapas: Moer, Aquecer, Mexer, Descansar. Sal de rio não entra.'};
+ if(!hasEvidence('chave'))return{title:'Leve a poção para Helena',x:13.5,y:15,
+  body:'Volte ao Arquivo Municipal e converse com Helena. Com a poção do sono em mãos, ela entrega a chave de latão do porão.',extra:runHintExtra()};
+ if(!hasDeduction(4))return{title:'Ligue a fita à chave no mural',panel:'mural',
+  body:'Abra o Mural e conecte a Fita Vermelha à Chave de Latão — manualmente, pedindo dicas se travar, ou deixando o detetive desvendar no cantinho. Isso abre o caminho do porão.',extra:'No mural, clique numa evidência e depois na que conversa com ela.'};
+ if(!hasEvidence('carta'))return{title:'Desça ao porão do Arquivo',x:13.5,y:15,
+  body:'No Arquivo Municipal, use o alçapão no canto inferior direito para descer ao porão. Lá embaixo, abra a caixa de madeira lacrada com fita.',extra:'A carta nunca enviada está dentro da caixa.'};
+ if(coreDeductions()<5)return{title:'Complete as deduções centrais ('+coreDeductions()+'/5)',panel:'mural',
+  body:'No Mural, forme as 5 deduções centrais ligando os pares certos. Travou? Peça dicas progressivas no modo manual — ou deixe o detetive desvendar e narrar o raciocínio, apertando para avançar cada fala.',
+  extra:'Cada dedução junta duas evidências que repetem a mesma coisa: datas, presença, um minuto, um sentimento, um caminho.'};
+ return{title:'O mural está completo',panel:'mural',
+  body:'Todas as peças estão ligadas. Abra o Mural e aperte REVELAR CULPADO quando estiver pronto. As falas do final só avançam quando você apertar — leia no seu ritmo.',
+  extra:'Respire. Essa parte é importante.'};}
+function runHintExtra(){return IS_TOUCH
+ ?'Para chegar mais rápido, ligue o botão » de correr ou empurre o joystick até a borda.'
+ :'Para chegar mais rápido, segure Shift para correr.';}
+function compassHint(x,y){if(curMapId!=='town'||x===undefined)return'';
+ const dx=x-player.x/TILE,dy=y-player.y/TILE,d=Math.hypot(dx,dy);
+ if(d<2.2)return'Você já está bem aí. ✓';
+ const dirs=[['→','leste'],['↘','sudeste'],['↓','sul'],['↙','sudoeste'],['←','oeste'],['↖','noroeste'],['↑','norte'],['↗','nordeste']];
+ const idx=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;
+ return dirs[idx][0]+' Fica a '+dirs[idx][1]+', a cerca de '+Math.max(2,Math.round(d))+' passos daqui.';}
+function renderHint(){const sh=$('sheet'),h=hintInfo(),where=compassHint(h.x,h.y);
+ let html=sheetHead('Dica do Detetive','Travou? Sem problema — aqui está o próximo passo, seja onde você estiver.');
+ html+='<div class="hintcard"><canvas id="hintportrait" width="84" height="84"></canvas><div style="flex:1;min-width:0">'+
+  '<div class="hwho">Detetive</div><div class="htitle">'+escHtml(h.title)+'</div>'+
+  (where?'<div><span class="hwhere">'+escHtml(where)+'</span></div>':'')+
+  '<p>'+escHtml(h.body)+'</p>'+
+  (h.extra?'<p class="hextra">'+escHtml(h.extra)+'</p>':'')+
+  '<p class="hextra">Objetivo atual: '+escHtml(objectiveText())+'</p></div></div>';
+ if(!dlgOpen&&h.panel==='map')html+='<button class="bigbtn gold" onclick="openPanel(\'map\')">Ver os Marcadores no Mapa</button>';
+ if(!dlgOpen&&h.panel==='mural')html+='<button class="bigbtn gold" onclick="openPanel(\'mural\')">Abrir o Mural Investigativo</button>';
+ if(!dlgOpen)html+='<button class="bigbtn" onclick="openPanel(\'map\')">Mapa de Vila Serena</button>';
+ html+='<button class="bigbtn gold" onclick="closePanel()">'+(dlgOpen?'Entendi, voltar à conversa':'Entendi, voltar ao jogo')+'</button>';
+ sh.innerHTML=html;drawPortrait($('hintportrait').getContext('2d'),'detective');}
 /* ---------------- EXAMES DO MUNDO ---------------- */
 function collectIngredient(id,text){if(S.ingredients.includes(id)){say('detective',['Já coletei '+INGREDIENTS[id].name+' suficiente. Íris diz que alquimia também é saber parar.']);return;}
  say('detective',[text],()=>addIngredient(id));}
@@ -1299,10 +1484,16 @@ function examineBenchLantern(){if(hasEvidence('lanterna')){say('detective',['O b
  say('detective',['Uma lanterna da festa, esquecida no banco. Apagada... mas ainda morna.',
   'Horas depois do fim da festa. Alguém ficou aqui muito tempo, olhando a fonte. Ou olhando alguém.'],
   ()=>addEvidence('lanterna'));}
-function examineFountain(){if(S.flags.sequenceDone&&!hasEvidence('fita'))return;
+function examineFountain(){if(S.flags.sequenceDone&&!hasEvidence('fita')){
+  /* save antigo interrompido no diálogo: a fita continua na fonte, recuperável */
+  say('detective',['O compartimento secreto da fonte continua aberto. Dentro, amarrada com um nó de marinheiro, a fita vermelha de cetim espera por você.'],
+   ()=>addEvidence('fita'));return;}
  say('detective',['A Fonte das Lanternas. Quatro lanternas cerimoniais a cercam: Sol, Lua, Rio e Vento.',
   hasEvidence('partitura')?'A partitura de Aurora marca a ordem: Sol, Lua, Rio, Vento. Vale tentar acendê-las nessa sequência.':'Aurora tocou aqui na noite da festa. Talvez a música dela guarde alguma ordem.']);}
-function lanternPuzzle(key){if(S.flags.sequenceDone){say('detective',['As lanternas ardem em silêncio, na ordem certa. A fonte parece satisfeita.']);return;}
+function lanternPuzzle(key){if(S.flags.sequenceDone){
+  if(!hasEvidence('fita')){say('detective',['As lanternas ardem na ordem certa — e o compartimento da fonte guarda a fita vermelha de cetim, esperando.'],
+   ()=>addEvidence('fita'));return;}
+  say('detective',['As lanternas ardem em silêncio, na ordem certa. A fonte parece satisfeita.']);return;}
  if(!hasEvidence('partitura')){say('detective',['A lanterna cerimonial está fria. Sem saber a ordem certa, acender ao acaso não revela nada. Aurora deve saber.']);return;}
  const order=['sol','lua','rio','vento'];S.lanternSeq.push(key);sfx('bell');
  const pos=S.lanternSeq.length-1;
@@ -1478,13 +1669,20 @@ function talkNPC(id){const f=S.flags;const first=!S.talked[id];S.talked[id]=(S.t
 }
 /* ---------------- PAINÉIS / INTERFACE ---------------- */
 let currentPanel=null;
-function openPanel(name){initAudio();stopDetectiveAuto();currentPanel=name;panelOpen=true;$('prompt').style.display='none';
+function openPanel(name){initAudio();
+ /* não interrompe uma narração/preparo em andamento para abrir a dica:
+    o mural e o caldeirão já têm ajuda própria na tela */
+ if(name==='hint'&&(muralAuto||potionAuto))return;
+ stopDetectiveAuto();stopPotionAuto();currentPanel=name;panelOpen=true;$('prompt').style.display='none';
  const p=$('panel');p.classList.add('open');sfx('page');
- ({inv:renderInventory,diary:renderDiary,mural:renderMural,map:renderMapPanel,
+ ({inv:renderInventory,diary:renderDiary,mural:renderMural,map:renderMapPanel,hint:renderHint,
    pause:renderPause,settings:()=>renderSettings(false)}[name]||renderPause)();}
-function closePanel(){stopDetectiveAuto();panelOpen=false;currentPanel=null;$('panel').classList.remove('open');updateObjective();}
+function closePanel(){stopDetectiveAuto();stopPotionAuto();panelOpen=false;currentPanel=null;$('panel').classList.remove('open');updateObjective();}
 $('panel').addEventListener('pointerdown',e=>{if(e.target===$('panel'))closePanel();});
-document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{initAudio();openPanel(b.dataset.open);}));
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{initAudio();
+ if(mode!=='play')return;
+ if(dlgOpen&&b.dataset.open!=='hint')return; /* durante diálogo, só a dica abre por cima */
+ openPanel(b.dataset.open);}));
 function sheetHead(title,sub){return '<button class="xbtn" onclick="closePanel()" aria-label="Fechar">✕</button><h2>'+title+'</h2><div class="sub">'+sub+'</div>';}
 function renderInventory(){const sh=$('sheet');
  let h=sheetHead('Evidências','Tudo o que Vila Serena deixou escapar. Clique para examinar. ('+S.evidence.length+'/12)');
@@ -1620,7 +1818,7 @@ function renderMural(){stopDetectiveAuto();const sh=$('sheet');muralSel=null;
   '<div id="muralhint" aria-live="polite"></div></div>';
  h+='<div id="autobox" aria-live="polite"><canvas id="autoportrait" width="84" height="84"></canvas>'+
   '<div style="flex:1;min-width:0"><div id="autoname">Detetive</div><div id="autotext"></div>'+
-  '<div id="autohint">'+(IS_TOUCH?'toque para continuar ▸':'clique para continuar ▸')+'</div>'+
+  '<div id="autohint">'+(IS_TOUCH?'toque aqui para continuar ▸':'clique ou aperte E para continuar ▸')+'</div>'+
   '<div class="autoactions" id="autoactions"></div></div></div>';
  h+='<div id="dedlist">'+dedListInner()+'</div>';
  h+='<div id="muralfoot">';
@@ -1747,7 +1945,7 @@ function startDetectiveAuto(){if(muralAuto||currentPanel!=='mural')return;
  /* interface entra no modo detetive; o manual vira a saída no cantinho */
  $('muralwrap').classList.add('auto-on');
  $('hintbar').style.display='none';
- $('muralmsg').textContent='O detetive assume o mural. Os pontos vão se ligar sozinhos...';
+ $('muralmsg').textContent='O detetive assume o mural e narra o raciocínio. Aperte para avançar cada fala — nada passa sozinho.';
  const bm=$('btnManual'),bd=$('btnDetectiveAuto');
  bm.classList.remove('active');bm.setAttribute('aria-pressed','false');
  bm.innerHTML='Assumir manualmente<small>Você volta a ligar os fios.</small>';
@@ -1785,9 +1983,8 @@ function autoBeat(){if(!muralAuto)return;
  muralAuto.typeTimer=setInterval(()=>{shown+=2;el.textContent=text.slice(0,shown);
   if(shown>=text.length){clearInterval(muralAuto.typeTimer);muralAuto.typing=false;
    if(beat.end)showAutoActions(beat.end);}},16);
- clearTimeout(muralAuto.timer);
- if(!beat.end)muralAuto.timer=setTimeout(autoAdvance,
-  clamp(text.length*42,2400,5200));}
+ /* sem avanço automático: a próxima fala só vem quando o jogador apertar
+    (clique/toque na caixa de narração ou E/espaço/Enter) */}
 function autoAdvance(){if(!muralAuto)return;
  const beat=muralAuto.beats[muralAuto.i];if(!beat)return;
  if(muralAuto.typing){clearInterval(muralAuto.typeTimer);muralAuto.typing=false;
@@ -1816,6 +2013,7 @@ window.addEventListener('resize',()=>{if(currentPanel==='mural')drawMuralLines()
 function renderPause(){const sh=$('sheet');
  sh.innerHTML=sheetHead('Pausa','O caso espera. Vila Serena também. Evidências: '+S.evidence.length+'/12 · Deduções: '+coreDeductions()+'/5')+
  '<button class="bigbtn gold" onclick="closePanel()">Continuar Investigando</button>'+
+ '<button class="bigbtn" onclick="openPanel(\'hint\')">? Dica — o que fazer agora</button>'+
  '<button class="bigbtn" onclick="openPanel(\'mural\')">Mural Investigativo</button>'+
  '<button class="bigbtn" onclick="openPanel(\'inv\')">Evidências</button>'+
  '<button class="bigbtn" onclick="openPanel(\'diary\')">Diário do Detetive</button>'+
@@ -1872,61 +2070,152 @@ function openRecipeBook(){panelOpen=true;currentPanel='recipe';$('panel').classL
  'Em seguida, o <b>mel dourado</b>, para adoçar o que a noite amargou.<br>'+
  'Por último, a <b>pétala de luna</b>, inteira, sem moer: sonhos não se moem.<br><br>'+
  'Etapas, nesta ordem: <b>Moer → Aquecer → Mexer → Descansar</b>.<br>'+
- 'Sal de rio e gengibre são para outras dores. Não confunda.”</div>'+
+ 'Sal de rio é para outras dores. Não confunda.”</div>'+
+ '<div class="sub">Não precisa decorar: no caldeirão, uma prancheta com esta receita fica ao seu lado enquanto você prepara — ou, se preferir, o detetive faz a poção por você.</div>'+
  '<div class="sub">Ingredientes que você já tem: '+(S.ingredients.length?S.ingredients.map(i=>INGREDIENTS[i].name).join(', '):'nenhum ainda')+'.</div>'+
  '<button class="bigbtn gold" onclick="openPotion()">Ir ao Caldeirão</button>'+
  '<button class="bigbtn" onclick="openPanel(\'map\')">Ver Marcadores dos Ingredientes no Mapa</button>'+
  '<button class="bigbtn" onclick="closePanel()">Fechar o Livro</button>';}
-let potionIng=[],potionSteps=[];
-function openPotion(){panelOpen=true;currentPanel='potion';$('panel').classList.add('open');
+/* Poção do Sono: manual com prancheta da receita ao lado (sem memorizar
+   ordem nem etapas) ou deixar o detetive preparar, narrando o preparo. */
+const POTION_ING=['valeriana','lavanda','mel','petala'];
+const POTION_STEPS=['Moer','Aquecer','Mexer','Descansar'];
+const POTION_CLIP_ING=[
+ {id:'valeriana',t:'Raiz de Valeriana',s:'moída até virar pó de lua'},
+ {id:'lavanda',t:'Lavanda',s:'o cheiro chega antes do sono'},
+ {id:'mel',t:'Mel Dourado',s:'adoça o que a noite amargou'},
+ {id:'petala',t:'Pétala de Luna',s:'inteira, sem moer: sonhos não se moem'}];
+const POTION_CLIP_STEPS=[
+ {t:'Moer',s:'a valeriana, até virar pó'},
+ {t:'Aquecer',s:'fogo baixo, sem ferver o sonho'},
+ {t:'Mexer',s:'devagar, no sentido das lanternas'},
+ {t:'Descansar',s:'deixar a noite assentar'}];
+let potionIng=[],potionSteps=[],potionMode='manual',potionAuto=null,potionMsgText='';
+function stopPotionAuto(){if(potionAuto){clearTimeout(potionAuto);potionAuto=null;}}
+function openPotion(){stopPotionAuto();panelOpen=true;currentPanel='potion';$('panel').classList.add('open');
  S.flags.potionKnown=true;autosave(true);
- potionIng=[];potionSteps=[];renderPotion();}
-function renderPotion(){const sh=$('sheet');
- const ingBtns=Object.keys(INGREDIENTS).map(id=>{
+ potionIng=[];potionSteps=[];potionMode='manual';potionMsgText='';renderPotion();}
+function potionMissing(){return POTION_ING.filter(id=>!S.ingredients.includes(id));}
+/* quantos itens certos, em sequência desde o começo (para a prancheta marcar) */
+function potionPrefix(list,right){let n=0;while(n<list.length&&n<right.length&&list[n]===right[n])n++;return n;}
+function clipboardHtml(){const ingDone=potionPrefix(potionIng,POTION_ING),
+ stepDone=potionPrefix(potionSteps,POTION_STEPS);
+ const ingNext=potionIng.length<4?ingDone:-1,stepNext=potionIng.length>=4&&potionSteps.length<4?stepDone:-1;
+ const li=(item,i,done,next)=>'<li class="'+(i<done?'done':i===next?'next':'')+'"><span class="ct">'+item.t+'</span><small>'+item.s+'</small></li>';
+ return '<div class="clipboard" aria-label="Prancheta com a receita da poção do sono">'+
+  '<h3>Poção do Sono</h3><div class="csub">prancheta da Íris · página 47</div>'+
+  '<h4>Ingredientes, nesta ordem</h4><ol>'+POTION_CLIP_ING.map((it,i)=>li(it,i,ingDone,ingNext)).join('')+'</ol>'+
+  '<h4>Etapas, nesta ordem</h4><ol>'+POTION_CLIP_STEPS.map((it,i)=>li(it,i,stepDone,stepNext)).join('')+'</ol>'+
+  '<div class="cnote">Sal de rio é para outras dores — não entra. O item aceso é o próximo passo.</div></div>';}
+function renderPotion(){const sh=$('sheet'),missing=potionMissing(),auto=!!potionAuto;
+ if(S.flags.potionMade){sh.innerHTML=sheetHead('Caldeirão da Íris','A Poção do Sono já está pronta e perfumando a loja.')+
+  '<div class="cauldron">Lavanda, mel e um sono profundo esperando a Helena no Arquivo Municipal.</div>'+
+  '<button class="bigbtn gold" onclick="closePanel()">Afastar-se do Caldeirão</button>';return;}
+ const ingIds=POTION_ING.concat(S.ingredients.includes('sal')?['sal']:[]);
+ const ingBtns=ingIds.map(id=>{
   const have=S.ingredients.includes(id),used=potionIng.includes(id);
-  return '<button class="chip '+(have?'have':'')+(used?' used':'')+'" data-ing="'+id+'" '+(used?'disabled':'')+'>'+
-   INGREDIENTS[id].name+(have?'':' (não coletado)')+'</button>';}).join('');
- const stepBtns=['Moer','Aquecer','Mexer','Descansar'].map(s=>
-  '<button class="chip" data-step="'+s+'">'+s+'</button>').join('');
- sh.innerHTML=sheetHead('Caldeirão da Íris','Poção do Sono para Helena. Escolha 4 ingredientes na ordem da receita e depois as 4 etapas.')+
- '<div class="cauldron">O caldeirão borbulha em verde-menta, esperando suas decisões.</div>'+
+  return '<button class="chip '+(have?'have':'missing')+(used?' used':'')+'" data-ing="'+id+'" '+(used||auto||potionMode!=='manual'?'disabled':'')+'>'+
+   INGREDIENTS[id].name+(have?'':' (falta coletar)')+'</button>';}).join('');
+ const stepBtns=POTION_STEPS.map(s=>'<button class="chip'+(potionSteps.includes(s)?' used':'')+
+  '" data-step="'+s+'" '+(potionSteps.includes(s)||auto||potionMode!=='manual'?'disabled':'')+'>'+s+'</button>').join('');
+ const brewLabel=potionMode==='detective'
+  ?(auto?'O detetive está preparando…':'Deixar o detetive preparar a poção')
+  :'Preparar a Poção';
+ sh.innerHTML=sheetHead('Caldeirão da Íris','Poção do Sono para Helena. Faça manualmente com a prancheta ao lado — sem decorar nada — ou deixe o detetive fazer.')+
+ '<div class="potionmodes" role="group" aria-label="Como preparar a poção">'+
+  '<button class="modebtn'+(potionMode==='manual'?' active':'')+'" id="btnPotionManual" aria-pressed="'+(potionMode==='manual')+'">Fazer manualmente<small>Você prepara, seguindo a prancheta.</small></button>'+
+  '<button class="modebtn'+(potionMode==='detective'?' active':'')+'" id="btnPotionDetective" aria-pressed="'+(potionMode==='detective')+'">Deixar o detetive fazer<small>Ele segue a receita e narra o preparo.</small></button></div>'+
+ '<div class="potionwrap">'+clipboardHtml()+'<div class="potionmain">'+
+ '<div class="cauldron" id="cauldronMsg">'+(auto?'O caldeirão borbulha em verde-menta, nas mãos do detetive.':
+   potionMode==='detective'?'O detetive arregaça as mangas e lê a prancheta em voz alta.':
+   'O caldeirão borbulha em verde-menta. Siga o item aceso na prancheta.')+'</div>'+
  '<label class="sl">1 · Ingredientes, na ordem em que entram no caldeirão</label><div class="ingrow">'+ingBtns+'</div>'+
  '<div class="seqbox" id="ingSeq">'+(potionIng.length?potionIng.map(i=>INGREDIENTS[i].name).join(' → '):'Nenhum ingrediente ainda.')+'</div>'+
  '<label class="sl">2 · Etapas do preparo, na ordem</label><div class="ingrow">'+stepBtns+'</div>'+
  '<div class="seqbox" id="stepSeq">'+(potionSteps.length?potionSteps.join(' → '):'Nenhuma etapa ainda.')+'</div>'+
- '<div id="potionMsg" class="cauldron"></div>'+
- '<button class="bigbtn gold" id="btnBrew">Preparar a Poção</button>'+
- (INGREDIENT_MARKERS.some(m=>!S.ingredients.includes(m.id))
-  ?'<button class="bigbtn" onclick="openPanel(\'map\')">Ver Onde Estão os Ingredientes no Mapa</button>':'')+
- '<button class="bigbtn" onclick="openRecipeBook()">Consultar o Livro de Receitas</button>'+
- '<button class="bigbtn" onclick="closePanel()">Afastar-se do Caldeirão</button>';
+ '<div id="potionMsg" class="cauldron" aria-live="polite">'+escHtml(potionMsgText)+'</div>'+
+ (potionMode==='manual'
+  ?'<div class="potionrow"><button class="bigbtn" id="btnUndoPotion" '+((potionIng.length||potionSteps.length)?'':'disabled')+'>Desfazer último</button>'+
+   '<button class="bigbtn" id="btnClearPotion" '+((potionIng.length||potionSteps.length)?'':'disabled')+'>Recomeçar</button></div>'
+  :'')+
+ '<button class="bigbtn gold" id="btnBrew" '+(auto?'disabled':'')+'>'+brewLabel+'</button>'+
+ (missing.length?'<button class="bigbtn" onclick="openPanel(\'map\')">Ver Onde Estão os Ingredientes no Mapa</button>':'')+
+ '<button class="bigbtn" onclick="closePanel()">Afastar-se do Caldeirão</button>'+
+ '</div></div>';
+ $('btnPotionManual').onclick=()=>{if(potionMode==='manual'&&!auto)return;
+  stopPotionAuto();potionMode='manual';potionIng=[];potionSteps=[];
+  potionMsgText='Você assume o caldeirão. A prancheta acende o próximo passo.';sfx('page');renderPotion();};
+ $('btnPotionDetective').onclick=()=>{if(potionMode==='detective')return;
+  potionMode='detective';potionIng=[];potionSteps=[];
+  potionMsgText=missing.length
+   ?'O detetive confere a prancheta: ainda faltam '+missing.map(id=>INGREDIENTS[id].name).join(', ')+'. Os marcadores estão no mapa.'
+   :'O detetive confere a prancheta: os 4 ingredientes estão aqui. É só mandar preparar.';
+  sfx('page');renderPotion();};
  sh.querySelectorAll('[data-ing]').forEach(b=>b.onclick=()=>{const id=b.dataset.ing;
-  if(!S.ingredients.includes(id)){$('potionMsg').textContent='Você ainda não coletou '+INGREDIENTS[id].name+'. Íris aponta para a porta com a colher — o marcador está no seu mapa.';sfx('bad');return;}
-  if(potionIng.length>=4)return;potionIng.push(id);sfx('bubble');renderPotionKeep();});
- sh.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{if(potionSteps.length>=4)return;
-  potionSteps.push(b.dataset.step);sfx('bubble');renderPotionKeep();});
- $('btnBrew').onclick=brewPotion;}
-function renderPotionKeep(){const msg=$('potionMsg')?$('potionMsg').textContent:'';renderPotion();
- if(msg)$('potionMsg').textContent=msg;}
-function brewPotion(){const rightIng=['valeriana','lavanda','mel','petala'];
- const rightSteps=['Moer','Aquecer','Mexer','Descansar'];
+  if(!S.ingredients.includes(id)){potionMsgText='Você ainda não coletou '+INGREDIENTS[id].name+'. O marcador dela está no mapa da cidade.';sfx('bad');renderPotion();return;}
+  if(potionIng.length>=4)return;
+  const expected=POTION_ING[potionIng.length];
+  potionIng.push(id);sfx('bubble');
+  potionMsgText=id===expected
+   ?INGREDIENTS[id].name+' no caldeirão. A prancheta marca o passo. ✓'
+   :'Íris levanta a sobrancelha: “Confira a prancheta, detetive.” Agora era '+INGREDIENTS[expected].name+'. Dá para desfazer.';
+  renderPotion();});
+ sh.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+  if(potionSteps.length>=4)return;
+  const expected=POTION_STEPS[potionSteps.length],step=b.dataset.step;
+  potionSteps.push(step);sfx('bubble');
+  potionMsgText=step===expected
+   ?step+' — feito. A prancheta marca o passo. ✓'
+   :'Íris tosse de leve: “A prancheta, detetive.” A etapa agora era '+expected+'. Dá para desfazer.';
+  renderPotion();});
+ const undo=$('btnUndoPotion');if(undo)undo.onclick=()=>{
+  if(potionSteps.length)potionSteps.pop();else potionIng.pop();
+  potionMsgText='Desfeito. A prancheta volta a acender o passo certo.';sfx('page');renderPotion();};
+ const clear=$('btnClearPotion');if(clear)clear.onclick=()=>{
+  potionIng=[];potionSteps=[];potionMsgText='Caldeirão limpo. Começamos de novo, com a prancheta ao lado.';sfx('page');renderPotion();};
+ $('btnBrew').onclick=()=>{if(potionMode==='detective')detectiveBrew();else brewPotion();};}
+function potionSuccess(byDetective){stopPotionAuto();setFlag('potionMade');sfx('good');closePanel();
+ talk(byDetective
+  ?[L('detective','Valeriana moída, lavanda, mel e a pétala inteira. Moer, aquecer, mexer, descansar. Pronto, Íris.'),
+    L('iris','Seguiu a prancheta direitinho, detetive. A Poção do Sono está pronta — leve para a Helena antes que ela organize o Arquivo inteiro pela terceira vez esta semana.'),
+    L('detective','Obrigado, Íris.'),
+    L('iris','Não agradeça. Quem prepara sono para os outros geralmente está fugindo do próprio.')]
+  :[L('iris','Lavanda depois da valeriana, mel antes da pétala, e a pétala inteira... Detetive, você fez alquimia de verdade.'),
+    L('iris','A Poção do Sono está pronta. Leve para a Helena antes que ela organize o Arquivo inteiro pela terceira vez esta semana.'),
+    L('detective','Obrigado, Íris.'),
+    L('iris','Não agradeça. Quem prepara sono para os outros geralmente está fugindo do próprio.')],
+  ()=>{addDiary('Poção do sono preparada no caldeirão da Íris.');updateObjective();});}
+/* o detetive prepara sozinho, passo a passo, marcando a prancheta */
+function detectiveBrew(){const missing=potionMissing();
+ if(missing.length){potionMsgText='O detetive balança a cabeça: faltam '+missing.map(id=>INGREDIENTS[id].name).join(', ')+'. Sem ingrediente, sem poção — os marcadores estão no mapa.';sfx('bad');renderPotion();return;}
+ potionIng=[];potionSteps=[];
+ const beats=[
+  ...POTION_ING.map((id,i)=>({ing:id,msg:['Primeiro, a raiz de valeriana, moída até virar pó de lua.','Agora a lavanda — o cheiro precisa chegar antes do sono.','Mel dourado, para adoçar o que a noite amargou.','E a pétala de luna, inteira. Sonhos não se moem.'][i]})),
+  ...POTION_STEPS.map((s,i)=>({step:s,msg:['Moer, com calma.','Aquecer em fogo baixo, sem ferver o sonho.','Mexer devagar, no sentido das lanternas.','Descansar. Deixar a noite assentar.'][i]}))];
+ let i=0;
+ const next=()=>{if(currentPanel!=='potion'){stopPotionAuto();return;}
+  if(i>=beats.length){potionAuto=null;potionSuccess(true);return;}
+  const beat=beats[i++];sfx('bubble');
+  if(beat.ing)potionIng.push(beat.ing);else potionSteps.push(beat.step);
+  potionMsgText='Detetive: “'+beat.msg+'”';renderPotion();
+  potionAuto=setTimeout(next,1050);};
+ potionMsgText='Detetive: “Deixe comigo. Prancheta na mão, sem decorar nada.”';renderPotion();
+ potionAuto=setTimeout(next,800);}
+function brewPotion(){
  if(potionIng.length<4||potionSteps.length<4){
-  $('potionMsg').textContent='Faltam ingredientes ou etapas. O caldeirão boceja, entediado.';sfx('bad');return;}
- const okIng=JSON.stringify(potionIng)===JSON.stringify(rightIng);
- const okSteps=JSON.stringify(potionSteps)===JSON.stringify(rightSteps);
- if(okIng&&okSteps){setFlag('potionMade');sfx('good');closePanel();
-  talk([L('iris','Lavanda depois da valeriana, mel antes da pétala, e a pétala inteira... Detetive, você fez alquimia de verdade.'),
-   L('iris','A Poção do Sono está pronta. Leve para a Helena antes que ela organize o Arquivo inteiro pela terceira vez esta semana.'),
-   L('detective','Obrigado, Íris.'),
-   L('iris','Não agradeça. Quem prepara sono para os outros geralmente está fugindo do próprio.')],
-   ()=>{addDiary('Poção do sono preparada no caldeirão da Íris.');updateObjective();});
-  return;}
+  potionMsgText='Faltam ingredientes ou etapas — a prancheta mostra o que ainda não foi marcado. O caldeirão boceja, entediado.';sfx('bad');renderPotion();return;}
+ const okIng=JSON.stringify(potionIng)===JSON.stringify(POTION_ING);
+ const okSteps=JSON.stringify(potionSteps)===JSON.stringify(POTION_STEPS);
+ if(okIng&&okSteps){potionSuccess(false);return;}
  sfx('bad');cam.shake=6;
- const fails=['O caldeirão cospe uma nuvem roxa com cheiro de bolo queimado. Íris anota: "perfume nº 4, não repetir".',
+ const fails=['O caldeirão cospe uma nuvem roxa com cheiro de bolo queimado. Íris anota: “perfume nº 4, não repetir”.',
   'A mistura vira uma geleia brilhante que tenta fugir da panela. Íris a captura com uma colher e um olhar.',
-  'Um espirro coletivo sacode a loja. "Ordem errada", diz Íris, rindo. "A receita perdoa. Tente de novo."'];
- potionIng=[];potionSteps=[];renderPotion();
- $('potionMsg').textContent=fails[Math.floor(Math.random()*fails.length)];}
+  'Um espirro coletivo sacode a loja. Íris ri: “A receita perdoa. Tente de novo.”'];
+ potionMsgText=fails[Math.floor(Math.random()*fails.length)]+' '+
+  (!okIng&&!okSteps?'A ordem dos ingredientes e das etapas saiu da prancheta.'
+   :!okIng?'As etapas estavam certas — foi a ordem dos ingredientes que fugiu da prancheta.'
+   :'Os ingredientes estavam certos — foi a ordem das etapas que fugiu da prancheta.');
+ potionIng=[];potionSteps=[];renderPotion();}
 /* cifra de César */
 const CIPHER_TEXT='KRUDULRV GH FRQYHUVD: 22K14, 23K02, 23K47, 00K31, 01K15';
 function caesar(txt,shift){return txt.replace(/[A-Z]/g,ch=>{
@@ -1980,48 +2269,66 @@ function openReconstruction(){if(S.flags.reconDone){openPanel('mural');return;}
   }else{sfx('bad');cam.shake=4;
    $('reconMsg').textContent='Fora de ordem. Os horários não mentem, detetive — leia-os de novo.';}});}
 /* ---------------- CLÍMAX ---------------- */
-let climStage=0,climT=0,climAuto=null,climWalk=0,shotT=0;
+/* Clímax: as falas só avançam quando o jogador aperta (clique/toque/E).
+   Sem tiro e sem sangue: depois do "É VOCÊ", o detetive baixa a mão e
+   entrega o coração a quem merece ficar com ele. */
+let climStage=0,climT=0,climWalk=0,heartT=0,climHeart=false;
 const CLIM_LINES=[
- {stage:0,text:'O mural está completo. Fio vermelho, página arrancada, bilhete sem assinatura...',wait:3400},
- {stage:1,text:'Espera.',wait:2200},
- {stage:2,text:'A página apagava uma chegada. Alguém que apareceu do nada... e ficou.',wait:3800},
- {stage:2,text:'Conversas até tarde, anotadas como tesouro. Risadas das pequenas besteiras. Mensagens guardadas uma a uma.',wait:4400},
- {stage:3,text:'Você não está mais falando com um NPC, não é?',wait:3200},
- {stage:3,text:'Eu sei que você está aí. Do outro lado da tela. Lendo cada pista como quem lê a própria história.',wait:4600},
- {stage:4,text:'"Fica mais um pouco." A carta que nunca foi enviada. A lanterna ainda morna porque alguém não queria que a noite acabasse.',wait:5000},
- {stage:4,text:'O relógio parou às 23h47, no compasso em que ele sorriu. Para você.',wait:4200},
- {stage:5,text:'O culpado por roubar o coração do Matheus…',wait:3600},
- {stage:6,text:'É VOCÊ.',wait:3000}];
-function startClimax(){mode='climax';climStage=0;climT=0;climWalk=0;shotT=0;
+ {stage:0,text:'O mural está completo. Fio vermelho, página arrancada, bilhete sem assinatura...'},
+ {stage:1,text:'Espera.'},
+ {stage:2,text:'A página apagava uma chegada. Alguém que apareceu do nada... e ficou.'},
+ {stage:2,text:'Conversas até tarde, anotadas como tesouro. Risadas das pequenas besteiras. Mensagens guardadas uma a uma.'},
+ {stage:3,text:'Você não está mais falando com um NPC, não é?'},
+ {stage:3,text:'Eu sei que você está aí. Do outro lado da tela. Lendo cada pista como quem lê a própria história.'},
+ {stage:4,text:'"Fica mais um pouco." A carta que nunca foi enviada. A lanterna ainda morna porque alguém não queria que a noite acabasse.'},
+ {stage:4,text:'O relógio parou às 23h47, no compasso em que ele sorriu. Para você.'},
+ {stage:5,text:'O culpado por roubar o coração do Matheus…'},
+ {stage:6,text:'É VOCÊ.'},
+ {stage:7,text:'Mas calma. Eu não vim aqui para prender ninguém.'},
+ {stage:7,text:'Um coração não se rouba como uma relíquia, Eduardo. Ele se entrega — aos pouquinhos, conversa após conversa, até tarde.'},
+ {stage:8,text:'Então o caso se encerra assim: sem algemas, sem culpado punido.'},
+ {stage:8,text:'Mas você merece ficar com esse coração. Cuida bem dele — ele já escolheu você faz tempo.'}];
+function startClimax(){mode='climax';climStage=0;climT=0;climWalk=0;heartT=0;climHeart=false;
  $('hud').style.display='none';
  $('climax').style.display='block';setMusic('climax');sfx('deduce');
  climShow(0);}
 let climIdx=0;
-function climShow(i){climIdx=i;const L=CLIM_LINES[i];if(!L){climaxShot();return;}
+function climShow(i){climIdx=i;const L=CLIM_LINES[i];if(!L){climaxHeart();return;}
  climStage=L.stage;$('climtext').textContent='';
  let shown=0;clearInterval(climShow._t);
  climShow._t=setInterval(()=>{shown+=2;$('climtext').textContent=L.text.slice(0,shown);
   if(shown>=L.text.length)clearInterval(climShow._t);},26);
- $('climhint').style.display='block';
- clearTimeout(climAuto);climAuto=setTimeout(()=>climShow(i+1),L.wait+1400);}
+ $('climhint').textContent=IS_TOUCH?'toque para continuar':'clique / E para continuar';
+ $('climhint').style.display='block';}
 $('climax').addEventListener('pointerdown',()=>{initAudio();if(mode==='climax')climaxAdvance();});
-if(IS_TOUCH)$('climhint').textContent='toque para continuar';
-function climaxAdvance(){const L=CLIM_LINES[climIdx];if(!L)return;
+function climaxAdvance(){if(climHeart){
+  /* cena do coração: só encerra apertando, depois de ela respirar um pouco */
+  if(heartT>1.1)showEnding();return;}
+ const L=CLIM_LINES[climIdx];if(!L)return;
  if($('climtext').textContent.length<L.text.length){clearInterval(climShow._t);
   $('climtext').textContent=L.text;return;}
- clearTimeout(climAuto);climShow(climIdx+1);}
-function climaxShot(){climStage=7;$('climtext').textContent='';$('climhint').style.display='none';
- setTimeout(()=>{sfx('shot');cam.shake=26;climStage=8;
-  if(AC&&masterGain){const v=masterGain.gain.value;masterGain.gain.setValueAtTime(0,AC.currentTime);
-   setTimeout(()=>{if(masterGain)masterGain.gain.value=settings.muted?0:settings.volume*.9;},2600);}
-  setTimeout(()=>{climStage=9;shotT=0;},900);
-  setTimeout(showEnding,4200);},700);}
+ climShow(climIdx+1);}
+/* a entrega do coração: luz quente, coração pulsando nas mãos do detetive
+   e coraçõezinhos subindo — até o jogador apertar para encerrar */
+function climaxHeart(){climHeart=true;climStage=9;heartT=0;
+ $('climtext').textContent='♥';
+ $('climhint').textContent=IS_TOUCH?'toque para guardar o coração':'clique / E para guardar o coração';
+ $('climhint').style.display='block';
+ setMusic('ending');sfx('heart');}
+function drawHeartShape(g,x,y,s,fill){g.save();g.translate(x,y);g.scale(s,s);
+ g.beginPath();g.moveTo(0,10);
+ g.bezierCurveTo(-16,-4,-10,-18,0,-9);
+ g.bezierCurveTo(10,-18,16,-4,0,10);
+ g.closePath();g.fillStyle=fill;g.fill();g.restore();}
 function renderClimax(dt){const c=$('climcv'),g=c.getContext('2d');
  if(c.width!==VW*DPR){c.width=VW*DPR;c.height=VH*DPR;}
  g.setTransform(DPR,0,0,DPR,0,0);climT+=dt;
- const dark=clamp(climT/6,0,1);
+ if(climHeart)heartT+=dt;
+ const warm=climStage>=7?clamp((climStage-6)/3,0,1):0;
+ const dark=clamp(climT/6,0,1)*(1-warm*.55);
  const grad=g.createRadialGradient(VW/2,VH*.42,60,VW/2,VH*.5,VW*.75);
- grad.addColorStop(0,'#2a203e');grad.addColorStop(1,'#05050f');
+ grad.addColorStop(0,warm>.5?'#4a2438':'#2a203e');
+ grad.addColorStop(1,warm>.5?'#160a14':'#05050f');
  g.fillStyle=grad;g.fillRect(0,0,VW,VH);
  /* mural ao fundo, esmaecendo */
  if(climStage<7){g.globalAlpha=.55*(1-dark*.75);
@@ -2039,15 +2346,13 @@ function renderClimax(dt){const c=$('climcv'),g=c.getContext('2d');
  const scale=lerp(2.1,5.6,walk)*(VH/760+.35);
  const dx=VW/2,dy=lerp(VH*.78,VH*1.02,walk);
  const moving=climStage>=2&&climStage<5;
- let shakeX=0,shakeY=0;
- if(climStage===8){shakeX=(Math.random()-.5)*22;shakeY=(Math.random()-.5)*22;}
- g.save();g.translate(shakeX,shakeY);
- /* halo de luz */
- const halo=g.createRadialGradient(dx,dy-90*scale/3,10,dx,dy-90*scale/3,300*scale/3);
- halo.addColorStop(0,'rgba(255,220,160,.28)');halo.addColorStop(1,'rgba(255,220,160,0)');
+ /* halo de luz (esquenta quando o coração aparece) */
+ const halo=g.createRadialGradient(dx,dy-90*scale/3,10,dx,dy-90*scale/3,320*scale/3);
+ halo.addColorStop(0,warm>.3?'rgba(255,190,170,'+(.18+warm*.14)+')':'rgba(255,220,160,.28)');
+ halo.addColorStop(1,'rgba(255,220,160,0)');
  g.fillStyle=halo;g.fillRect(0,0,VW,VH);
  drawChar(g,dx,dy,scale,NPCS.detective,'down',climT*7,moving);
- if(climStage>=6&&climStage<8){/* braço apontando para a câmera */
+ if(climStage===6){/* braço apontando para a câmera: "É VOCÊ" */
   const px=dx+13*scale,py=dy-22*scale;
   g.strokeStyle=NPCS.detective.coat;g.lineWidth=7*scale/2.4;g.lineCap='round';
   g.beginPath();g.moveTo(px,py);g.lineTo(dx+30*scale/2.2,dy-8*scale);g.stroke();
@@ -2055,19 +2360,34 @@ function renderClimax(dt){const c=$('climcv'),g=c.getContext('2d');
   g.strokeStyle=NPCS.detective.skin;g.lineWidth=3.4*scale/2.4;
   g.beginPath();g.moveTo(dx+34*scale/2.2,dy-8*scale);g.lineTo(dx+44*scale/2.2,dy-10*scale);g.stroke();
   circ(g,dx+46*scale/2.2,dy-10*scale,3*scale/2.4,'rgba(255,233,187,.9)');}
- g.restore();
- if(climStage===8){g.fillStyle='rgba(255,246,230,'+clamp(1-(climT%10)*.1,.25,.9)+')';g.fillRect(0,0,VW,VH);}
- if(climStage>=9){shotT+=dt;const p=clamp(shotT/2.6,0,1);
-  g.fillStyle='rgba(5,3,8,'+clamp(p*1.2,0,.94)+')';g.fillRect(0,0,VW,VH);
-  for(let i=0;i<9;i++){const rx=VW*(.06+i*.11)+Math.sin(i*7)*16;
-   const len=VH*clamp(p*1.25-hash(i,4)*.35,0,1);
-   const rg=g.createLinearGradient(0,0,0,len);
-   rg.addColorStop(0,'rgba(140,18,32,.92)');rg.addColorStop(1,'rgba(90,8,20,.55)');
-   g.fillStyle=rg;g.beginPath();g.moveTo(rx-13,0);g.lineTo(rx+13,0);
-   g.quadraticCurveTo(rx+9,len*.7,rx,len);g.quadraticCurveTo(rx-9,len*.7,rx-13,0);g.fill();
-   circ(g,rx,len,10,'rgba(120,12,26,.8)');}}}
+ if(climStage>=7){/* mãos estendidas segurando o coração, pulsando */
+  const pulse=1+Math.sin(climT*3.2)*.07;
+  const hx=dx,hy=dy-17*scale-Math.sin(climT*1.8)*3;
+  const hs=(climHeart?1.32:.92)*scale/2.2*pulse;
+  g.strokeStyle=NPCS.detective.coat;g.lineWidth=7*scale/2.4;g.lineCap='round';
+  g.beginPath();g.moveTo(dx-13*scale,dy-22*scale);g.lineTo(hx-9*hs,hy+8*hs);g.stroke();
+  g.beginPath();g.moveTo(dx+13*scale,dy-22*scale);g.lineTo(hx+9*hs,hy+8*hs);g.stroke();
+  circ(g,hx-9*hs,hy+8*hs,5.5*scale/2.4,NPCS.detective.skin);
+  circ(g,hx+9*hs,hy+8*hs,5.5*scale/2.4,NPCS.detective.skin);
+  const hg=g.createRadialGradient(hx,hy,4,hx,hy,64*hs);
+  hg.addColorStop(0,'rgba(255,150,170,.55)');hg.addColorStop(1,'rgba(255,120,150,0)');
+  g.fillStyle=hg;g.beginPath();g.arc(hx,hy,64*hs,0,7);g.fill();
+  drawHeartShape(g,hx,hy,hs*1.4,'#d94a5a');
+  drawHeartShape(g,hx-3.4*hs,hy-4.2*hs,hs*.55,'rgba(255,190,200,.85)');
+  /* coraçõezinhos subindo ao redor */
+  for(let i=0;i<16;i++){const p=(climT*.14+i/16)%1;
+   const fx=hx+Math.sin(i*7.3+climT*.7)*(46+p*130)*scale/2.6;
+   const fy=hy-p*VH*.52;
+   g.globalAlpha=.75*(1-p);
+   drawHeartShape(g,fx,fy,(.5+hash(i,3)*.8)*scale/2.6*(0.6+p*.7),
+    i%3?'#e86a7e':'#ffd98a');}
+  g.globalAlpha=1;
+  /* brilhos dourados */
+  for(let i=0;i<22;i++){const px=hash(i,7)*VW,py=(hash(7,i)+climT*.015)%1*VH;
+   const a=.25+.55*Math.abs(Math.sin(climT*1.6+i*1.9));
+   circ(g,px,py,1.8,'rgba(255,233,187,'+a+')');}}}
 function showEnding(){mode='ending';S.finished=true;autosave(true);
- $('climax').style.display='none';$('ending').style.display='flex';setMusic('climax');}
+ $('climax').style.display='none';$('ending').style.display='flex';setMusic('ending');}
 /* ---------------- FLUXO PRINCIPAL ---------------- */
 function showTitle(){mode='title';curMapId='town';
  $('title').style.display='flex';$('hud').style.display='none';$('ending').style.display='none';
@@ -2085,7 +2405,7 @@ function startGame(save){initAudio();dlgOpen=false;dlgQueue=[];$('dlg').style.di
  if(!save){addDiary('Cheguei a Vila Serena para investigar o desaparecimento do Coração de Vidro.');
   talk([L('detective','Vila Serena. Festa das Lanternas, uma relíquia desaparecida e uma página arrancada do Livro de Registros.'),
    L('detective','Sem arrombamento. Sem testemunhas. Só uma cidade inteira acordada até tarde — e alguém que não queria que a noite acabasse.'),
-   L('detective','Primeiro passo: o Arquivo Municipal, a noroeste. Helena, a arquivista, está me esperando. '+(IS_TOUCH?'(Joystick para andar, botão E para interagir.)':'(WASD para andar, E para interagir.)'))]);}}
+   L('detective','Primeiro passo: o Arquivo Municipal, a noroeste. Helena, a arquivista, está me esperando. '+(IS_TOUCH?'(Joystick para andar, botão » para correr, E para interagir. Travou? Botão ? Dica.)':'(WASD para andar, Shift para correr, E para interagir. Travou? Aperte H para uma dica.)'))]);}}
 /* ---------------- MOBILE: tela cheia, orientação e recomendação ----------
    No celular, começar o jogo pede tela cheia (some a barra do navegador)
    e, em aparelho deitado, trava a orientação como um jogo de verdade.
@@ -2159,7 +2479,8 @@ function syncUiState(){
   b.toggle('mode-play',mode==='play');b.toggle('dlg-open',dlgOpen);
   b.toggle('panel-open',panelOpen);b.toggle('is-fullscreen',!!document.fullscreenElement);
   $('touch').style.display=(IS_TOUCH&&mode==='play')?'block':'none';}
- $('btnE').classList.toggle('ready',mode==='play'&&!!currentInteract&&!dlgOpen&&!panelOpen);}
+ $('btnE').classList.toggle('ready',mode==='play'&&!!currentInteract&&!dlgOpen&&!panelOpen);
+ $('joy').classList.toggle('running',mode==='play'&&player.running);}
 $('btnNew').onclick=()=>requestStart(()=>{const sv=loadSave();
  if(sv&&sv.evidence.length){panelOpen=true;$('panel').classList.add('open');
   $('sheet').innerHTML=sheetHead('Começar um novo caso?','Existe uma investigação em andamento com '+sv.evidence.length+' evidências. Começar de novo apaga esse progresso.')+
@@ -2184,8 +2505,10 @@ function loop(now){requestAnimationFrame(loop);
 showTitle();updateObjective();
 if(isPhonePortrait())openGate(); /* celular em pé: recomenda deitar antes de começar */
 window.__game={get state(){return S;},get mode(){return mode;},get gateOpen(){return gateOpen;},
- IS_TOUCH,startGame,openPanel,addEvidence,talkNPC,gotoMap,startClimax,
- startDetectiveAuto,askHint,formDeduction,connectableDeductions,
+ get muralAuto(){return muralAuto;},get climHeart(){return climHeart;},
+ IS_TOUCH,startGame,openPanel,closePanel,addEvidence,talkNPC,gotoMap,startClimax,climaxAdvance,
+ startDetectiveAuto,autoAdvance,askHint,formDeduction,connectableDeductions,
+ openPotion,hintInfo,collides,normalizeSave,advanceDialogue,
  player,objectiveText,DEDUCTIONS,EVIDENCE};
 requestAnimationFrame(loop);
 </script>
