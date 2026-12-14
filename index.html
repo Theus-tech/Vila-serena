@@ -494,8 +494,11 @@ function buildTown(){const m=newMap('town','Vila Serena',78,54,'town');
  interact(m,'gate',29.5,13.6,'Portão da casa abandonada',()=>talkSilasGate());
  /* fonte */
  solid(m,36.6,25.6,3.8,3.8,'fountain');decor(m,'fountain',36.6,25.6,3.8,3.8);
- /* lago */
- solid(m,63,43.5,13,8,'water');decor(m,'lake',61.5,42.5,15.5,9.5);
+ /* lago: ao sul da relojoaria, com margem livre em frente à porta (64.5,45).
+    A colisão usa três retângulos que acompanham a elipse desenhada, para não
+    criar parede invisível na grama nem deixar o detetive andar sobre a água. */
+ solid(m,66.5,47.6,8,4.8,'water');solid(m,64.2,48.8,2.6,2.4,'water');solid(m,74,48.8,2.6,2.4,'water');
+ decor(m,'lake',63.5,46.5,14,7);
  /* lanternas da sequência */
  const seq=[['sol','Lanterna do Sol',38.5,23.6,'#ffd98a'],['lua','Lanterna da Lua',41.8,27.5,'#cfd8ff'],['rio','Lanterna do Rio',38.5,31.4,'#8ae0d9'],['vento','Lanterna do Vento',35.2,27.5,'#d9a8ff']];
  seq.forEach(s=>{decor(m,'seqlantern',s[2]-.3,s[3]-.3,.6,.6,{color:s[4],key:s[0]});solid(m,s[2]-.25,s[3]-.1,.5,.5,'lamp');
@@ -512,9 +515,9 @@ function buildTown(){const m=newMap('town','Vila Serena',78,54,'town');
  /* ingredientes e natureza */
  decor(m,'lavanda',3.4,17.4,1.6,1.2);interact(m,'lavanda',4.2,18.2,'Canteiro de lavanda',()=>collectIngredient('lavanda','Você colhe flores de lavanda na beira da floresta. O cheiro acalma até o detetive.'));
  decor(m,'lunaflower',60.6,49.6,1.4,1.1);interact(m,'petala',61.3,50.4,'Flor de luna do lago',()=>collectIngredient('petala','A pétala de luna brilha fraquinho na sua mão, como um sonho acordado.'));
- decor(m,'salt',72.6,42.6,1.3,.9);interact(m,'sal',73.2,43.4,'Cristais de sal de rio',()=>collectIngredient('sal','Cristais de sal de rio, frios e perfeitos. Íris aprovaria a coleta.'));
- interact(m,'lake',63,46,'Margem do lago',()=>say('detective',['A água do lago reflete as lanternas da cidade. Na noite da festa, alguém esteve aqui — há pegadas na lama, duas pegadas lado a lado, paradas por muito tempo.']));
- decor(m,'boat',66,49.5,2.6,1.2);solid(m,66,49.7,2.6,.9,'boat');
+ decor(m,'salt',73.5,45.8,1.3,.9);interact(m,'sal',74,46.6,'Cristais de sal de rio',()=>collectIngredient('sal','Cristais de sal de rio, frios e perfeitos. Íris aprovaria a coleta.'));
+ interact(m,'lake',63.6,49.2,'Margem do lago',()=>say('detective',['A água do lago reflete as lanternas da cidade. Na noite da festa, alguém esteve aqui — há pegadas na lama, duas pegadas lado a lado, paradas por muito tempo.']));
+ decor(m,'boat',68.2,49.4,2.6,1.2);solid(m,68.2,49.6,2.6,.9,'boat');
  [[4,32],[72,20],[48,44],[16,48],[52,10],[4,8]].forEach(p=>{decor(m,'crate',p[0],p[1],1,1);solid(m,p[0],p[1],1,1,'crate');});
  [[18,18],[50,18],[18,36],[50,36],[44,47]].forEach(p=>decor(m,'flowers',p[0],p[1],2,1));
  /* árvores: bordas e bosque, evitando ruas/prédios/praça */
@@ -529,7 +532,7 @@ function buildTown(){const m=newMap('town','Vila Serena',78,54,'town');
  solid(m,-2,-2,82,2,'edge');solid(m,-2,54,82,2,'edge');solid(m,-2,-2,2,58,'edge');solid(m,78,-2,2,58,'edge');
  /* NPCs da cidade */
  npcAt(m,'vera',42.5,22.8,1.6);npcAt(m,'noa',33.8,30.2,.9);npcAt(m,'aurora',43.6,30.6,.5);
- npcAt(m,'leo',55.5,28.6,2.6);npcAt(m,'marina',62.4,45.2,1.2);npcAt(m,'silas',31.8,14.8,1.4);
+ npcAt(m,'leo',55.5,28.6,2.6);npcAt(m,'marina',61.9,47.6,.9);npcAt(m,'silas',31.8,14.8,1.4);
  npcAt(m,'cida',13.5,48.6,1.8);
  return m;}
 function interior(id,name,floor,wall,exitTo,ex,ey){const m=newMap(id,name,26,17,'interior');
@@ -1385,12 +1388,12 @@ function renderMapPanel(){const sh=$('sheet');
  const c=$('mapcv').getContext('2d'),sx=860/78,sy=560/54;
  R(c,0,0,860,560,'#22382a');R(c,31*sx,20*sy,15.5*sx,15.5*sy,'#554d63');
  R(c,36.8*sx,0,3.4*sx,560,'#4c4459');R(c,0,26.2*sy,860,3.2*sy,'#4c4459');
- c.fillStyle='#274b68';c.beginPath();c.ellipse(69*sx,47*sy,7.5*sx,4.5*sy,0,0,7);c.fill();
+ c.fillStyle='#274b68';c.beginPath();c.ellipse(70.5*sx,50*sy,7*sx,3.5*sy,0,0,7);c.fill();
  MAPS.town.buildings.forEach(b=>{R(c,b.x*sx,b.y*sy,b.w*sx,b.h*sy,b.roof);
   c.fillStyle='#ffe9bb';c.font='bold 12px Georgia';c.textAlign='center';
   c.fillText(b.name,(b.x+b.w/2)*sx,(b.y+b.h/2)*sy+4);});
  circ(c,38.5*sx,27.5*sy,13,'#2c5a74');c.fillStyle='#ffe9bb';c.font='12px Georgia';
- c.fillText('Fonte',38.5*sx,27.5*sy+26);c.fillText('Lago',69*sx,47*sy+4);
+ c.fillText('Fonte',38.5*sx,27.5*sy+26);c.fillText('Lago',70.5*sx,50*sy+4);
  for(let i=0;i<90;i++)circ(c,hash(i,9)*860,hash(9,i)*120,5,'rgba(47,90,62,.8)');
  if(curMapId==='town'){const px=player.x/TILE*sx,py=player.y/TILE*sy;
   circ(c,px,py,9,'rgba(217,164,65,.35)');circ(c,px,py,4.5,'#ffd98a');
